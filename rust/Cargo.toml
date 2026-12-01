@@ -22,7 +22,7 @@ libc = "0.2.191"
 num_enum = "0.7.6"
 num-traits = "0.2.19"
 proptest = "1.12.0"
-rstest = "0.29.0"
+rstest = "0.29.1"
 serde = { version = "1.0.229", features = ["derive"] }
 strum = { version = "0.28", features = ["derive"] }
 thiserror = "2.0.21"

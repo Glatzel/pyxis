@@ -1,6 +1,6 @@
 # proj
 
-![PROJ](https://img.shields.io/badge/Proj-9.9.0-blue?logo=rust)
+![PROJ](https://img.shields.io/badge/Proj-9.9.1-blue?logo=rust)
 
 **Safe Rust bindings for [PROJ](https://proj.org/)** – the definitive library for cartographic projections and coordinate transformations.
 

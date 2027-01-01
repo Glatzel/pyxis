@@ -627,7 +627,7 @@ mod test {
         let data = ctx
             .get_database_metadata(DatabaseMetadataKey::ProjVersion)?
             .expect("invalid element");
-        insta::assert_snapshot!(data,@"9.9.0");
+        insta::assert_snapshot!(data,@"9.9.1");
         Ok(())
     }
     #[test]
@@ -761,7 +761,7 @@ mod test {
         let ctx = crate::new_test_ctx()?;
         let list = ctx.get_crs_info_list_from_database(Some("EPSG"), None)?;
         println!("{:?}", list.first().expect("invalid element"));
-        assert_snapshot!(list.len(),@"8021");
+        assert_snapshot!(list.len(),@"9499");
         Ok(())
     }
 

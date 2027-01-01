@@ -28,6 +28,6 @@ jobs:
             exit 0
           fi
           git commit -m "Update proj bindings"
-          git pull --rebase origin ${{ github.ref_name }}
+          git pull --rebase --autostash origin ${{ github.ref_name }}
           git push
         shell: bash

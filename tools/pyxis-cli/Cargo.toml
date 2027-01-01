@@ -9,7 +9,7 @@ path = "src/main.rs"
 
 [dependencies]
 clerk = { git = "https://github.com/Glatzel/toolbox", tag = "v2026.12.1", features = ["tracing"] }
-mischief = { git = "https://github.com/Glatzel/toolbox", tag = "v2026.10.11" }
+mischief = { git = "https://github.com/Glatzel/toolbox", tag = "v2026.12.1" }
 
 proj = { path = "../../rust/crates/proj" }
 pyxis = { path = "../../rust/crates/pyxis", features = ["serde"] }

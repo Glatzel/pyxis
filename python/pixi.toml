@@ -18,7 +18,7 @@ scipy = "==1.18.1"
 [feature.test.dependencies]
 pytest = "==9.2.0"
 pytest-cov = "==7.1.0"
-syrupy = "==7.0.4"
+syrupy = "==8.0.2"
 
 [feature.bench]
 platforms = ["linux-64"]

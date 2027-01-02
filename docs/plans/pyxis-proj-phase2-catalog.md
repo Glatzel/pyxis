@@ -12,7 +12,7 @@ Enable `Transformer.from_crs` / `Transformer::from_crs` to resolve full EPSG/ESR
 - [ ] `#![no_std]` WKT1 / WKT2 parser and serializer.
 - [ ] `serde`-backed PROJJSON parser and serializer.
 - [ ] Area-of-use (`Area`) bounding-box ranking in `Transformer`.
-- [ ] Differential parity tests in `pyxis-proj-parity` across sampled EPSG pairs.
+- [ ] Parity tests in `pyxis-proj-parity` across sampled EPSG pairs using frozen golden fixtures (generated offline via `pyproj` / `proj` CLI).
 
 ## Validation
 

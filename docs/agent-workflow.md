@@ -33,11 +33,12 @@ Run checks scoped to the subprojects you touched:
 # Documentation links
 python3 scripts/check-doc-links.py
 
-# Rust workspace (pure-Rust no_std + PROJ parity)
+# Rust workspace (pure-Rust no_std + frozen PROJ golden-vector parity)
 cd rust
 cargo check -p pyxis --no-default-features --features libm
+cargo check -p pyxis-fit --no-default-features --features libm
 cargo check -p pyxis-proj --no-default-features --features libm
-pixi run bash -c 'export PROJ_ROOT=$CONDA_PREFIX LD_LIBRARY_PATH=$CONDA_PREFIX/lib; cargo run -p pyxis-proj-parity -- --check && cargo test --workspace --all-features'
+cargo run -p pyxis-proj-parity -- --check && cargo test --workspace --all-features
 
 # Python package
 cd python

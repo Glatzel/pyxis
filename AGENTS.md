@@ -2,26 +2,22 @@
 
 ## Repository Overview
 
-**pyxis** is a multi-language coordinate conversion and geodetic processing repository with four independent subprojects, each with its own `Cargo.lock` and `pixi.toml`:
+**pyxis** is a pure-Rust, multi-language coordinate conversion and geodetic processing repository with four independent subprojects, each with its own `Cargo.lock`:
 
-- `rust/` — Rust workspace (edition 2024, resolver 3):
-  - `rust/crates/pyxis` — Pure-Rust, `#![no_std]` (`alloc` + optional `std`/`libm`/`serde`) coordinate & geodetic library (`crypto`, `datum_compensate`, `ellipsoid`, `gauss_kruger`, `geodetic`, `linear`, `migrate`, `space`, `error`).
+- `rust/` — Pure-Rust workspace (edition 2024, resolver 3):
+  - `rust/crates/pyxis` — Pure-Rust, `#![no_std]` (`alloc` + optional `std`/`libm`/`serde`) coordinate & geodetic library (`angle`, `crypto`, `datum_compensate`, `ellipsoid`, `gauss_kruger`, `geodetic`, `linear`, `migrate`, `space`, `error`).
+  - `rust/crates/pyxis-fit` — Pure-Rust, `#![no_std]` (`alloc`) `faer`-backed nonlinear least-squares fitting library (3/6/7-parameter Helmert transforms).
   - `rust/crates/pyxis-proj` — Pure-Rust, `#![no_std]` (`alloc`) PROJ-compatible coordinate transformation engine built on `pyxis` (coverage tracked in `docs/reference/proj-coverage.md`).
-  - `rust/crates/pyxis-proj-parity` — Internal differential test oracle against `proj` and generator for `docs/reference/proj-coverage.{md,json}`.
-  - `rust/crates/proj-sys` — Raw FFI bindings to PROJ (`bindgen`).
-  - `rust/crates/proj` — Safe Rust wrapper over `proj-sys`.
-- `python/` — PyO3 + `numpy` + `rayon` Python extension (`pyxis-py` / `pyxis`) and `pytest` suite.
+  - `rust/crates/pyxis-proj-parity` — Internal golden-vector test suite (frozen from PROJ `9.9.1`) and generator for `docs/reference/proj-coverage.{md,json}`.
+- `python/` — PyO3 + `numpy` + `rayon` Python extension (`pyxis-py` / `pyxis`) and `pytest` suite (managed with `pixi`).
 - `tools/pyxis-cli/` — CLI tool (`pyxis`) built on `pyxis` and `pyxis-proj`.
 - `tools/gnss-receiver/` — TUI/CLI GNSS receiver tool built on `pyxis`, `pyxis-proj`, `rax-nmea`, and `ratatui`.
 
 ## Environment Setup
 
-- Each subproject manages its native/Python dependencies via `pixi`:
-  - `rust/`, `tools/pyxis-cli/`, and `tools/gnss-receiver/` provide `proj-dev == 9.9.1`.
-  - When building or testing crates that link `proj-sys` inside `pixi run`, ensure `PROJ_ROOT=$CONDA_PREFIX` and `LD_LIBRARY_PATH=$CONDA_PREFIX/lib` are exported so `proj-sys/build.rs` and the dynamic linker find `libproj`.
-  - `proj` grid tests (`functions::info::test::test_grid_info`) require the `rust/external/ntv2-file-routines` git submodule (`git submodule update --init`).
-  - `tools/gnss-receiver` requires `libudev` + `pkg-config` on Linux.
-- In `python/`, `maturin develop` needs `rustc`/`cargo` on `PATH` (with `RUSTUP_TOOLCHAIN` set if using `rustup`).
+- `rust/`, `tools/pyxis-cli/`, and `tools/gnss-receiver/` are pure Rust and require no `libproj`, `pixi`, `PROJ_ROOT`, or `LD_LIBRARY_PATH`.
+- `tools/gnss-receiver` requires `libudev` + `pkg-config` on Linux.
+- `python/` manages Python/maturin dependencies via `pixi`; `maturin develop` needs `rustc`/`cargo` on `PATH` (with `RUSTUP_TOOLCHAIN` set if using `rustup`).
 
 ## Build, Lint, Doc, and Test Commands
 
@@ -29,12 +25,15 @@
 
 ```bash
 cd rust
-# no_std check for pyxis
+# no_std checks
 cargo check -p pyxis --no-default-features --features libm
-# pyxis unit, doctest, and property tests
-cargo test -p pyxis --all-features
-# Full workspace (requires PROJ_ROOT and LD_LIBRARY_PATH)
-pixi run bash -c 'export PROJ_ROOT=$CONDA_PREFIX LD_LIBRARY_PATH=$CONDA_PREFIX/lib; cargo clippy --workspace --all-targets --all-features && cargo doc --workspace --no-deps --all-features && cargo test --workspace --all-features'
+cargo check -p pyxis-fit --no-default-features --features libm
+cargo check -p pyxis-proj --no-default-features --features libm
+# Full workspace
+cargo clippy --workspace --all-targets --all-features
+cargo doc --workspace --no-deps --all-features
+cargo test --workspace --all-features
+cargo run -p pyxis-proj-parity -- --check
 ```
 
 ### Python Package (`python/`)
@@ -50,17 +49,17 @@ pixi run pytest tests
 
 ```bash
 cd tools/pyxis-cli
-pixi run bash -c 'export PROJ_ROOT=$CONDA_PREFIX LD_LIBRARY_PATH=$CONDA_PREFIX/lib; cargo clippy --all-targets && cargo test'
+cargo clippy --all-targets && cargo test
 
 cd tools/gnss-receiver
-pixi run bash -c 'export PROJ_ROOT=$CONDA_PREFIX LD_LIBRARY_PATH=$CONDA_PREFIX/lib; cargo clippy --all-targets'
+cargo clippy --all-targets
 ```
 
 ## Error Handling Conventions
 
-- **Libraries (`proj`, `pyxis`)**: Use `mischief-api` with `#[derive(IDiagnosis)]` and `#[diagnosis(display, error)]` on public error enums (`ProjError`, `PyxisError`). Never depend on `thiserror` or internal `mischief-core`/`mischief-macros`/`mischief-render` crates.
+- **Libraries (`pyxis`, `pyxis-fit`, `pyxis-proj`)**: Use `mischief-api` with `#[derive(IDiagnosis)]` and `#[diagnosis(display, error)]` on public error enums (`PyxisError`, `FitError`, `PyxisProjError`). Never depend on `thiserror` or internal `mischief-core`/`mischief-macros`/`mischief-render` crates.
 - **CLIs, examples, and tests**: Use `mischief::Result<T>` (`mischief::Report`).
-- Only attach `#[diagnosis(code)]` when wrapping a real external/FFI/system error code (such as `ProjErrorCode`); do not invent synthetic error codes for internal Rust variants.
+- Only attach `#[diagnosis(code)]` when wrapping a real external/FFI/system error code; do not invent synthetic error codes for internal Rust variants.
 
 ## Snapshot Testing & Commit Conventions
 

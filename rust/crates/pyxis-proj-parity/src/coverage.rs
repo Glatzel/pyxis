@@ -1,14 +1,13 @@
 //! Generates and verifies `docs/reference/proj-coverage.md` and
 //! `docs/reference/proj-coverage.json` by comparing `pyxis_proj::registry`
-//! against live `proj` (C++ PROJ).
+//! against the frozen PROJ `9.9.1` reference snapshot in
+//! `docs/reference/proj-coverage.json`.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
+use std::fs;
 use std::path::{Path, PathBuf};
 
-use proj::functions::{
-    info as proj_info, list_ellps, list_operations, list_prime_meridians, list_units,
-};
 use pyxis_proj::{OpCapabilities, registry};
 use serde::{Deserialize, Serialize};
 
@@ -43,8 +42,7 @@ pub struct CategorySummary {
     pub proj_total: usize,
 }
 
-/// Reference PROJ inventory snapshot (preserved so coverage tracking remains
-/// functional after `proj` / `proj-sys` are removed).
+/// Frozen reference PROJ inventory snapshot.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ProjReferenceInventory {
     pub proj_version: String,
@@ -66,17 +64,20 @@ pub struct CoverageReport {
     pub reference: ProjReferenceInventory,
 }
 
-/// Generates a [`CoverageReport`] from live `proj` and `pyxis_proj::registry`.
+/// Generates a [`CoverageReport`] by combining the frozen PROJ reference
+/// inventory in `docs/reference/proj-coverage.json` with live metadata from
+/// `pyxis_proj::registry`.
 ///
 /// # Errors
 ///
-/// Returns an error if querying `proj` fails.
+/// Returns an error if the reference snapshot cannot be read or parsed.
 pub fn generate_report() -> mischief::Result<CoverageReport> {
-    let p_info = proj_info()?;
-    let proj_ops = list_operations()?;
-    let proj_ellps = list_ellps()?;
-    let proj_units = list_units()?;
-    let proj_pms = list_prime_meridians()?;
+    let snapshot_path = repo_root()
+        .join("docs")
+        .join("reference")
+        .join("proj-coverage.json");
+    let raw = fs::read_to_string(&snapshot_path)?.replace("\r\n", "\n");
+    let snapshot: CoverageReport = serde_json::from_str(&raw)?;
 
     let mut impl_ops_map: BTreeMap<&'static str, &pyxis_proj::OpMeta> = BTreeMap::new();
     for meta in registry::operations() {
@@ -86,18 +87,17 @@ pub fn generate_report() -> mischief::Result<CoverageReport> {
         }
     }
 
-    let mut operations = Vec::with_capacity(proj_ops.len());
+    let mut operations = Vec::with_capacity(snapshot.operations.len());
     let mut ops_implemented = 0usize;
-    for op in &proj_ops {
-        let id = op.id().clone();
-        let meta = impl_ops_map.get(id.as_str()).copied();
+    for op in &snapshot.operations {
+        let meta = impl_ops_map.get(op.id.as_str()).copied();
         if meta.is_some() {
             ops_implemented += 1;
         }
         let caps = meta.map_or(OpCapabilities::default(), |m| m.capabilities);
         operations.push(OperationCoverage {
-            id,
-            proj_description: op.descr().lines().next().unwrap_or("").trim().to_string(),
+            id: op.id.clone(),
+            proj_description: op.proj_description.clone(),
             implemented: meta.is_some(),
             forward: caps.contains(OpCapabilities::FORWARD),
             inverse: caps.contains(OpCapabilities::INVERSE),
@@ -109,108 +109,46 @@ pub fn generate_report() -> mischief::Result<CoverageReport> {
         });
     }
 
-    let ellps_implemented = proj_ellps
+    let ellps_implemented = snapshot
+        .reference
+        .ellipsoids
         .iter()
-        .filter(|e| registry::lookup_ellipsoid(e.id()).is_some())
+        .filter(|id| registry::lookup_ellipsoid(id.as_str()).is_some())
         .count();
-    let units_implemented = proj_units
+    let units_implemented = snapshot
+        .reference
+        .units
         .iter()
-        .filter(|u| registry::lookup_unit(u.id()).is_some())
+        .filter(|id| registry::lookup_unit(id.as_str()).is_some())
         .count();
-    let pms_implemented = proj_pms
+    let pms_implemented = snapshot
+        .reference
+        .prime_meridians
         .iter()
-        .filter(|pm| registry::lookup_prime_meridian(pm.id()).is_some())
+        .filter(|id| registry::lookup_prime_meridian(id.as_str()).is_some())
         .count();
-
-    let subsystems = vec![
-        SubsystemStatus {
-            name: "Core Coordinate & Zero-Copy Batch/Chunk API".into(),
-            status: "Implemented".into(),
-            phase: "Phase 1".into(),
-            notes: "Coord, CoordBufferMut, CoordBatchMut, CoordChunk".into(),
-        },
-        SubsystemStatus {
-            name: "Pipelines (+proj=pipeline +step, push/pop)".into(),
-            status: "Implemented".into(),
-            phase: "Phase 1".into(),
-            notes: "Static & dynamic pipelines, stack-allocated push/pop".into(),
-        },
-        SubsystemStatus {
-            name: "PROJ-String Parser (+key=value, DMS)".into(),
-            status: "Implemented".into(),
-            phase: "Phase 1".into(),
-            notes: "#![no_std] parser with byte-offset diagnostics".into(),
-        },
-        SubsystemStatus {
-            name: "Built-in EPSG Catalog & Transformer".into(),
-            status: "Partial".into(),
-            phase: "Phase 1".into(),
-            notes: "WGS84, NAD83, CGCS2000 GK, UTM, WebMercator, EPSG:2230/26946".into(),
-        },
-        SubsystemStatus {
-            name: "Full EPSG/proj.db Catalog & Operation Planner".into(),
-            status: "Planned".into(),
-            phase: "Phase 2".into(),
-            notes: "Generated compact catalog + optional runtime proj.db".into(),
-        },
-        SubsystemStatus {
-            name: "WKT1 / WKT2 / PROJJSON Parsers".into(),
-            status: "Planned".into(),
-            phase: "Phase 2".into(),
-            notes: "ISO-19111 serialization and parsing".into(),
-        },
-        SubsystemStatus {
-            name: "Upstream .gie Conformance Suite".into(),
-            status: "Planned".into(),
-            phase: "Phase 3".into(),
-            notes: "Automated execution of PROJ .gie test vectors".into(),
-        },
-        SubsystemStatus {
-            name: "Grid Shifts (NTv2 / GeoTIFF / GTX)".into(),
-            status: "Planned".into(),
-            phase: "Phase 4".into(),
-            notes: "hgridshift, vgridshift, deformation".into(),
-        },
-        SubsystemStatus {
-            name: "Ellipsoidal Geodesics (Karney)".into(),
-            status: "Planned".into(),
-            phase: "Phase 4".into(),
-            notes: "geod, geod_direct".into(),
-        },
-        SubsystemStatus {
-            name: "SIMD Batch Kernels (f64x4 / f64x8)".into(),
-            status: "Planned".into(),
-            phase: "Future".into(),
-            notes: "Overrides Operation::forward_batch / inverse_batch".into(),
-        },
-    ];
 
     Ok(CoverageReport {
-        proj_version: p_info.version().clone(),
+        proj_version: snapshot.proj_version,
         operations_summary: CategorySummary {
             implemented: ops_implemented,
-            proj_total: proj_ops.len(),
+            proj_total: operations.len(),
         },
         ellipsoids_summary: CategorySummary {
             implemented: ellps_implemented,
-            proj_total: proj_ellps.len(),
+            proj_total: snapshot.reference.ellipsoids.len(),
         },
         units_summary: CategorySummary {
             implemented: units_implemented,
-            proj_total: proj_units.len(),
+            proj_total: snapshot.reference.units.len(),
         },
         prime_meridians_summary: CategorySummary {
             implemented: pms_implemented,
-            proj_total: proj_pms.len(),
+            proj_total: snapshot.reference.prime_meridians.len(),
         },
-        subsystems,
+        subsystems: snapshot.subsystems,
         operations,
-        reference: ProjReferenceInventory {
-            proj_version: p_info.version().clone(),
-            ellipsoids: proj_ellps.iter().map(|e| e.id().clone()).collect(),
-            units: proj_units.iter().map(|u| u.id().clone()).collect(),
-            prime_meridians: proj_pms.iter().map(|p| p.id().clone()).collect(),
-        },
+        reference: snapshot.reference,
     })
 }
 

@@ -124,10 +124,10 @@ pub fn generate_report() -> mischief::Result<CoverageReport> {
 
     let subsystems = vec![
         SubsystemStatus {
-            name: "Core Coordinate & Zero-Copy SoA/Tiled AoS API".into(),
+            name: "Core Coordinate & Zero-Copy Batch/Chunk API".into(),
             status: "Implemented".into(),
             phase: "Phase 1".into(),
-            notes: "Coord, CoordBufferMut, CoordBatchMut, SoaTile<64>".into(),
+            notes: "Coord, CoordBufferMut, CoordBatchMut, CoordChunk".into(),
         },
         SubsystemStatus {
             name: "Pipelines (+proj=pipeline +step, push/pop)".into(),

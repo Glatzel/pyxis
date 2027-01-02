@@ -18,10 +18,10 @@
   },
   "subsystems": [
     {
-      "name": "Core Coordinate & Zero-Copy SoA/Tiled AoS API",
+      "name": "Core Coordinate & Zero-Copy Batch/Chunk API",
       "status": "Implemented",
       "phase": "Phase 1",
-      "notes": "Coord, CoordBufferMut, CoordBatchMut, SoaTile<64>"
+      "notes": "Coord, CoordBufferMut, CoordBatchMut, CoordChunk"
     },
     {
       "name": "Pipelines (+proj=pipeline +step, push/pop)",

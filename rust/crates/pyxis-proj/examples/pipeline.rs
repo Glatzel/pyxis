@@ -32,7 +32,7 @@ fn proj_string_pipeline() -> mischief::Result<()> {
     assert_approx_eq!(f64, back.1, input.1, epsilon = 1e-11);
     assert_approx_eq!(f64, back.2, input.2, epsilon = 1e-12);
 
-    // Zero-copy SoA batch through the same push/pop pipeline
+    // Zero-copy columnar batch through the same push/pop pipeline
     let mut xs = vec![input.0, 121.0_f64.to_radians()];
     let mut ys = vec![input.1, 31.0_f64.to_radians()];
     let mut zs = vec![50.0, 60.0];

@@ -4,7 +4,9 @@ use alloc::sync::Arc;
 use alloc::vec::Vec;
 
 use crate::PyxisProjError;
-use crate::coord::{Coord, Coord4D, CoordBatchMut, CoordBufferMut, Direction, SoaTile, TILE_LEN};
+use crate::coord::{
+    CHUNK_LEN, Coord, Coord4D, CoordBatchMut, CoordBufferMut, CoordChunk, Direction,
+};
 use crate::op::Operation;
 use crate::parse::proj_str;
 
@@ -52,8 +54,8 @@ pub enum PipelineStep {
     Pop(StackMask),
 }
 
-/// Ordered sequence of transformation steps executed on scalar, SoA, or AoS
-/// coordinates.
+/// Ordered sequence of transformation steps executed on scalar, columnar, or
+/// AoS coordinates.
 #[derive(Debug, Clone, Default)]
 pub struct Pipeline {
     steps: Vec<PipelineStep>,
@@ -138,7 +140,7 @@ impl Pipeline {
     ///
     /// # Errors
     ///
-    /// Returns [`PyxisProjError`] on mismatched SoA lengths or step failure.
+    /// Returns [`PyxisProjError`] on mismatched column lengths or step failure.
     pub fn transform_mut<B: CoordBufferMut + ?Sized>(
         &self,
         coords: &mut B,
@@ -151,7 +153,7 @@ impl Pipeline {
     ///
     /// # Errors
     ///
-    /// Returns [`PyxisProjError`] on mismatched SoA lengths or step failure.
+    /// Returns [`PyxisProjError`] on mismatched column lengths or step failure.
     pub fn inverse_mut<B: CoordBufferMut + ?Sized>(
         &self,
         coords: &mut B,
@@ -262,13 +264,13 @@ impl Pipeline {
             return Ok(());
         }
 
-        if let Some(mut batch) = coords.as_soa_mut() {
+        if let Some(mut batch) = coords.as_batch_mut() {
             if !self.has_stack_ops {
                 return self.run_batch_no_stack(&mut batch, dir);
             }
             let mut offset = 0;
             while offset < len {
-                let end = (offset + TILE_LEN).min(len);
+                let end = (offset + CHUNK_LEN).min(len);
                 let mut sub = batch.slice_mut(offset, end);
                 self.run_batch_with_stack(&mut sub, dir)?;
                 offset = end;
@@ -276,17 +278,17 @@ impl Pipeline {
             return Ok(());
         }
 
-        let mut tile = SoaTile::new();
+        let mut chunk = CoordChunk::new();
         let mut offset = 0;
         while offset < len {
-            let n = coords.load_tile(offset, &mut tile);
-            let mut batch = tile.as_batch_mut(n);
+            let n = coords.load_chunk(offset, &mut chunk);
+            let mut batch = chunk.as_batch_mut(n);
             if self.has_stack_ops {
                 self.run_batch_with_stack(&mut batch, dir)?;
             } else {
                 self.run_batch_no_stack(&mut batch, dir)?;
             }
-            coords.store_tile(offset, &tile, n);
+            coords.store_chunk(offset, &chunk, n);
             offset += n;
         }
         Ok(())
@@ -329,10 +331,10 @@ impl Pipeline {
     ) -> Result<(), PyxisProjError> {
         const MAX_STACK: usize = 8;
         let n = batch.len();
-        let mut stack_x = [[0.0; TILE_LEN]; MAX_STACK];
-        let mut stack_y = [[0.0; TILE_LEN]; MAX_STACK];
-        let mut stack_z = [[0.0; TILE_LEN]; MAX_STACK];
-        let mut stack_t = [[f64::INFINITY; TILE_LEN]; MAX_STACK];
+        let mut stack_x = [[0.0; CHUNK_LEN]; MAX_STACK];
+        let mut stack_y = [[0.0; CHUNK_LEN]; MAX_STACK];
+        let mut stack_z = [[0.0; CHUNK_LEN]; MAX_STACK];
+        let mut stack_t = [[f64::INFINITY; CHUNK_LEN]; MAX_STACK];
         let mut sp = 0usize;
 
         let iter: Vec<&PipelineStep> = match dir {
@@ -412,10 +414,10 @@ const fn apply_mask(dst: &mut Coord4D, saved: Coord4D, mask: StackMask) {
 
 fn push_batch<const MAX_STACK: usize>(
     batch: &CoordBatchMut<'_>,
-    stack_x: &mut [[f64; TILE_LEN]; MAX_STACK],
-    stack_y: &mut [[f64; TILE_LEN]; MAX_STACK],
-    stack_z: &mut [[f64; TILE_LEN]; MAX_STACK],
-    stack_t: &mut [[f64; TILE_LEN]; MAX_STACK],
+    stack_x: &mut [[f64; CHUNK_LEN]; MAX_STACK],
+    stack_y: &mut [[f64; CHUNK_LEN]; MAX_STACK],
+    stack_z: &mut [[f64; CHUNK_LEN]; MAX_STACK],
+    stack_t: &mut [[f64; CHUNK_LEN]; MAX_STACK],
     sp: &mut usize,
     n: usize,
 ) -> Result<(), PyxisProjError> {
@@ -425,12 +427,12 @@ fn push_batch<const MAX_STACK: usize>(
             reason: "pipeline stack depth exceeded".into(),
         });
     }
-    stack_x[*sp][..n].copy_from_slice(&batch.x[..n]);
-    stack_y[*sp][..n].copy_from_slice(&batch.y[..n]);
-    if let Some(z) = batch.z.as_deref() {
+    stack_x[*sp][..n].copy_from_slice(&batch.x()[..n]);
+    stack_y[*sp][..n].copy_from_slice(&batch.y()[..n]);
+    if let Some(z) = batch.z() {
         stack_z[*sp][..n].copy_from_slice(&z[..n]);
     }
-    if let Some(t) = batch.t.as_deref() {
+    if let Some(t) = batch.t() {
         stack_t[*sp][..n].copy_from_slice(&t[..n]);
     }
     *sp += 1;
@@ -440,10 +442,10 @@ fn push_batch<const MAX_STACK: usize>(
 #[allow(clippy::too_many_arguments)]
 fn pop_batch<const MAX_STACK: usize>(
     batch: &mut CoordBatchMut<'_>,
-    stack_x: &[[f64; TILE_LEN]; MAX_STACK],
-    stack_y: &[[f64; TILE_LEN]; MAX_STACK],
-    stack_z: &[[f64; TILE_LEN]; MAX_STACK],
-    stack_t: &[[f64; TILE_LEN]; MAX_STACK],
+    stack_x: &[[f64; CHUNK_LEN]; MAX_STACK],
+    stack_y: &[[f64; CHUNK_LEN]; MAX_STACK],
+    stack_z: &[[f64; CHUNK_LEN]; MAX_STACK],
+    stack_t: &[[f64; CHUNK_LEN]; MAX_STACK],
     sp: &mut usize,
     n: usize,
     mask: StackMask,
@@ -452,19 +454,20 @@ fn pop_batch<const MAX_STACK: usize>(
         return Err(PyxisProjError::PipelineStackUnderflow);
     }
     *sp -= 1;
+    let (bx, by, bz, bt) = batch.axes_mut();
     if mask.x {
-        batch.x[..n].copy_from_slice(&stack_x[*sp][..n]);
+        bx[..n].copy_from_slice(&stack_x[*sp][..n]);
     }
     if mask.y {
-        batch.y[..n].copy_from_slice(&stack_y[*sp][..n]);
+        by[..n].copy_from_slice(&stack_y[*sp][..n]);
     }
     if mask.z
-        && let Some(z) = batch.z.as_deref_mut()
+        && let Some(z) = bz
     {
         z[..n].copy_from_slice(&stack_z[*sp][..n]);
     }
     if mask.t
-        && let Some(t) = batch.t.as_deref_mut()
+        && let Some(t) = bt
     {
         t[..n].copy_from_slice(&stack_t[*sp][..n]);
     }

@@ -29,7 +29,8 @@ pub mod transformer;
 
 pub use catalog::{BuiltinCatalog, Catalog};
 pub use coord::{
-    Coord, Coord2D, Coord3D, Coord4D, CoordBatchMut, CoordBufferMut, Direction, SoaCoordsMut,
+    CHUNK_LEN, Coord, Coord2D, Coord3D, Coord4D, CoordBatchMut, CoordBufferMut, CoordChunk,
+    Direction,
 };
 pub use crs::{AxisOrder, Crs, CrsKind};
 pub use error::PyxisProjError;

@@ -1,6 +1,6 @@
 use float_cmp::assert_approx_eq;
 use proj::{Area, Context};
-use pyxis_proj::{Coord4D, Pipeline, SoaCoordsMut, Transformer};
+use pyxis_proj::{Coord4D, CoordBatchMut, Pipeline, Transformer};
 
 fn proj_transform(proj_str: &str, inv: bool, c: Coord4D) -> mischief::Result<Coord4D> {
     let ctx = Context::new()?;
@@ -204,7 +204,7 @@ fn differential_tools_and_batch_layouts() -> mischief::Result<()> {
         assert_approx_eq!(f64, r.1, p.1, epsilon = 1e-6);
     }
 
-    // 4. Bit-identical results across scalar, AoS, and zero-copy SoA
+    // 4. Bit-identical results across scalar, AoS, and zero-copy columnar batch
     let t = Transformer::from_crs("EPSG:4326", "EPSG:32650")?.always_xy(true)?;
     let input = [(117.0, 30.0), (118.5, 25.5), (120.0, 31.2)];
     let scalar: Vec<(f64, f64)> = t.transform_iter(input).collect::<Result<_, _>>()?;
@@ -212,8 +212,8 @@ fn differential_tools_and_batch_layouts() -> mischief::Result<()> {
     t.transform_mut(&mut aos)?;
     let mut xs = vec![117.0, 118.5, 120.0];
     let mut ys = vec![30.0, 25.5, 31.2];
-    let mut soa = SoaCoordsMut::new_2d(&mut xs, &mut ys)?;
-    t.transform_mut(&mut soa)?;
+    let mut batch = CoordBatchMut::new_2d(&mut xs, &mut ys)?;
+    t.transform_mut(&mut batch)?;
 
     for i in 0..input.len() {
         assert_eq!(aos[i].0, scalar[i].0);

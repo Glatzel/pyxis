@@ -18,7 +18,7 @@ def test_transformer_crs_and_always_xy():
     assert (lon, lat) == pytest.approx((120.0, 30.0), abs=1e-11)
 
 
-def test_transformer_zero_copy_soa_and_3d():
+def test_transformer_zero_copy_batch_and_3d():
     t_gk = pyxis.Transformer.from_crs("EPSG:4326", "EPSG:4496", always_xy=True)
     xs = np.array([120.0, 121.0], dtype=np.float64)
     ys = np.array([30.0, 31.0], dtype=np.float64)

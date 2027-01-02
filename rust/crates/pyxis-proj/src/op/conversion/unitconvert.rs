@@ -120,23 +120,24 @@ impl Operation for UnitConvert {
     }
 
     fn forward_batch(&self, batch: &mut CoordBatchMut<'_>) -> Result<(), PyxisProjError> {
+        let (xs, ys, zs, ts) = batch.axes_mut();
         if self.xy_factor != 1.0 {
-            for x in batch.x.iter_mut() {
+            for x in xs.iter_mut() {
                 *x *= self.xy_factor;
             }
-            for y in batch.y.iter_mut() {
+            for y in ys.iter_mut() {
                 *y *= self.xy_factor;
             }
         }
         if self.z_factor != 1.0
-            && let Some(zs) = batch.z.as_deref_mut()
+            && let Some(zs) = zs
         {
             for z in zs.iter_mut() {
                 *z *= self.z_factor;
             }
         }
         if self.t_factor != 1.0
-            && let Some(ts) = batch.t.as_deref_mut()
+            && let Some(ts) = ts
         {
             for t in ts.iter_mut() {
                 if t.is_finite() {
@@ -148,23 +149,24 @@ impl Operation for UnitConvert {
     }
 
     fn inverse_batch(&self, batch: &mut CoordBatchMut<'_>) -> Result<(), PyxisProjError> {
+        let (xs, ys, zs, ts) = batch.axes_mut();
         if self.xy_factor != 1.0 {
-            for x in batch.x.iter_mut() {
+            for x in xs.iter_mut() {
                 *x /= self.xy_factor;
             }
-            for y in batch.y.iter_mut() {
+            for y in ys.iter_mut() {
                 *y /= self.xy_factor;
             }
         }
         if self.z_factor != 1.0
-            && let Some(zs) = batch.z.as_deref_mut()
+            && let Some(zs) = zs
         {
             for z in zs.iter_mut() {
                 *z /= self.z_factor;
             }
         }
         if self.t_factor != 1.0
-            && let Some(ts) = batch.t.as_deref_mut()
+            && let Some(ts) = ts
         {
             for t in ts.iter_mut() {
                 if t.is_finite() {

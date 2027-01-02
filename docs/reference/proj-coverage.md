@@ -15,7 +15,7 @@
 
 | Subsystem | Status | Target | Notes |
 | :--- | :--- | :--- | :--- |
-| Core Coordinate & Zero-Copy SoA/Tiled AoS API | Implemented | Phase 1 | Coord, CoordBufferMut, CoordBatchMut, SoaTile<64> |
+| Core Coordinate & Zero-Copy Batch/Chunk API | Implemented | Phase 1 | Coord, CoordBufferMut, CoordBatchMut, CoordChunk |
 | Pipelines (+proj=pipeline +step, push/pop) | Implemented | Phase 1 | Static & dynamic pipelines, stack-allocated push/pop |
 | PROJ-String Parser (+key=value, DMS) | Implemented | Phase 1 | #![no_std] parser with byte-offset diagnostics |
 | Built-in EPSG Catalog & Transformer | Partial | Phase 1 | WGS84, NAD83, CGCS2000 GK, UTM, WebMercator, EPSG:2230/26946 |

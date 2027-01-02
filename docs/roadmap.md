@@ -4,7 +4,7 @@ Phased roadmap for replacing C++ PROJ with pure-Rust `pyxis-proj` across the Pyx
 
 ## Phase 1: Pure-Rust Core, Coverage Tracker & Tool Migration (Completed)
 
-- `pyxis-proj` (`#![no_std]` + `alloc`, `#![forbid(unsafe_code)]`) with zero-copy SoA (`CoordBatchMut`) and L1-tiled AoS (`SoaTile<64>`) APIs (`transform` / `transform_mut` / `transform_iter`).
+- `pyxis-proj` (`#![no_std]` + `alloc`, `#![forbid(unsafe_code)]`) with zero-copy columnar (`CoordBatchMut`) and L1-chunked AoS (`CoordChunk`) APIs (`transform` / `transform_mut` / `transform_iter`).
 - Core coordinate conversions (`tmerc`/`etmerc`, `utm`, `lcc`, `merc`, `webmerc`, `laea`, `stere`, `aea`, `longlat`, `cart`, `unitconvert`, `axisswap`, `noop`, `helmert`, `molodensky`).
 - `#![no_std]` PROJ-string parser (`+proj=pipeline +step`, `push`/`pop`, DMS angles), `BuiltinCatalog`, and `Transformer`.
 - Automated differential parity & coverage generator (`pyxis-proj-parity` -> `docs/reference/proj-coverage.{md,json}`).
@@ -27,7 +27,7 @@ Phased roadmap for replacing C++ PROJ with pure-Rust `pyxis-proj` across the Pyx
 - Pure-Rust grid loaders (NTv2 `.gsb`, GeoTIFF, `.gtx`) for `hgridshift` / `vgridshift`.
 - Karney ellipsoidal geodesics (`geod`, `geod_direct`).
 - SIMD batch kernels (`f64x4` / `f64x8`) overriding `Operation::forward_batch` / `inverse_batch` with zero public API changes.
-- Expose full `pyxis` + `pyxis-proj` API in `python/` with zero-copy NumPy SoA buffers.
+- Expose full `pyxis` + `pyxis-proj` API in `python/` with zero-copy NumPy columnar buffers.
 
 ## Phase 5: Retire `proj` & `proj-sys`
 

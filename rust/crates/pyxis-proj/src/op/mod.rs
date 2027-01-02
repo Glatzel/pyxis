@@ -8,7 +8,7 @@ pub mod projection;
 use core::fmt::Debug;
 
 use crate::PyxisProjError;
-use crate::coord::{Coord, Coord4D, CoordBatchMut, CoordBufferMut, SoaTile};
+use crate::coord::{Coord, Coord4D, CoordBatchMut, CoordBufferMut, CoordChunk};
 
 /// High-level PROJ operation category.
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
@@ -77,8 +77,8 @@ pub struct OpMeta {
 
 /// Core trait implemented by all PROJ operations.
 ///
-/// Batch methods operate directly on zero-copy SoA [`CoordBatchMut`] views,
-/// allowing future SIMD implementations without breaking public APIs.
+/// Batch methods operate directly on zero-copy columnar [`CoordBatchMut`]
+/// views, allowing future SIMD implementations without breaking public APIs.
 pub trait Operation: Send + Sync + Debug {
     /// Returns static metadata for this operation.
     fn meta(&self) -> &'static OpMeta;
@@ -99,7 +99,7 @@ pub trait Operation: Send + Sync + Debug {
     /// or inverse direction is unsupported.
     fn inverse_one(&self, c: Coord4D) -> Result<Coord4D, PyxisProjError>;
 
-    /// Transforms a zero-copy SoA batch in the forward direction.
+    /// Transforms a zero-copy columnar batch in the forward direction.
     ///
     /// # Errors
     ///
@@ -112,7 +112,7 @@ pub trait Operation: Send + Sync + Debug {
         Ok(())
     }
 
-    /// Transforms a zero-copy SoA batch in the inverse direction.
+    /// Transforms a zero-copy columnar batch in the inverse direction.
     ///
     /// # Errors
     ///
@@ -152,15 +152,15 @@ pub trait OperationExt: Operation {
         if len == 0 {
             return Ok(());
         }
-        if let Some(mut batch) = coords.as_soa_mut() {
+        if let Some(mut batch) = coords.as_batch_mut() {
             return self.forward_batch(&mut batch);
         }
-        let mut tile = SoaTile::new();
+        let mut chunk = CoordChunk::new();
         let mut offset = 0;
         while offset < len {
-            let n = coords.load_tile(offset, &mut tile);
-            self.forward_batch(&mut tile.as_batch_mut(n))?;
-            coords.store_tile(offset, &tile, n);
+            let n = coords.load_chunk(offset, &mut chunk);
+            self.forward_batch(&mut chunk.as_batch_mut(n))?;
+            coords.store_chunk(offset, &chunk, n);
             offset += n;
         }
         Ok(())
@@ -190,15 +190,15 @@ pub trait OperationExt: Operation {
         if len == 0 {
             return Ok(());
         }
-        if let Some(mut batch) = coords.as_soa_mut() {
+        if let Some(mut batch) = coords.as_batch_mut() {
             return self.inverse_batch(&mut batch);
         }
-        let mut tile = SoaTile::new();
+        let mut chunk = CoordChunk::new();
         let mut offset = 0;
         while offset < len {
-            let n = coords.load_tile(offset, &mut tile);
-            self.inverse_batch(&mut tile.as_batch_mut(n))?;
-            coords.store_tile(offset, &tile, n);
+            let n = coords.load_chunk(offset, &mut chunk);
+            self.inverse_batch(&mut chunk.as_batch_mut(n))?;
+            coords.store_chunk(offset, &chunk, n);
             offset += n;
         }
         Ok(())

@@ -11,7 +11,7 @@ use pyxis_proj::op::projection::{
     TransverseMercator, Utm, WebMercator,
 };
 use pyxis_proj::{
-    Coord, Coord2D, Coord3D, Coord4D, Pipeline, PyxisProjError, SoaCoordsMut, Transformer,
+    Coord, Coord2D, Coord3D, Coord4D, CoordBatchMut, Pipeline, PyxisProjError, Transformer,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -61,8 +61,8 @@ fn coord_scalar_and_buffer_layouts() -> Result<(), PyxisProjError> {
     })?;
     assert_eq!((custom.lon, custom.lat, custom.h), (x0, y0, 12.0));
 
-    // Multi-tile batch (> TILE_LEN = 64): 150 points bit-identical across
-    // scalar, AoS, and zero-copy SoA
+    // Multi-chunk batch (> CHUNK_LEN = 64): 150 points bit-identical across
+    // scalar, AoS, and zero-copy columnar batch
     let pts: Vec<(f64, f64)> = (0..150)
         .map(|i| (116.0 + f64::from(i) * 0.01, 29.0 + f64::from(i) * 0.01))
         .collect();
@@ -84,7 +84,7 @@ fn coord_scalar_and_buffer_layouts() -> Result<(), PyxisProjError> {
         assert_eq!(ys[i], scalar[i].1);
     }
 
-    // Fixed-size array AoS and f32 SoA
+    // Fixed-size array AoS and f32 columnar slices
     let mut arr = [[117.0_f64, 30.0], [118.0, 31.0]];
     t.transform_mut(&mut arr)?;
     assert_eq!(arr[0], [x0, y0]);
@@ -94,11 +94,11 @@ fn coord_scalar_and_buffer_layouts() -> Result<(), PyxisProjError> {
     t.transform_mut(&mut (fx.as_mut_slice(), fy.as_mut_slice()))?;
     assert_approx_eq!(f32, fx[0], x0 as f32, epsilon = 1.0);
 
-    // SoaCoordsMut mismatched length error
+    // CoordBatchMut mismatched length error
     let mut x3 = [1.0, 2.0, 3.0];
     let mut y2 = [1.0, 2.0];
     assert!(matches!(
-        SoaCoordsMut::new_2d(&mut x3, &mut y2),
+        CoordBatchMut::new_2d(&mut x3, &mut y2),
         Err(PyxisProjError::MismatchedBufferLengths { axis: "y", .. })
     ));
 

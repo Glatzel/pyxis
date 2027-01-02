@@ -1,5 +1,5 @@
 use float_cmp::assert_approx_eq;
-use pyxis_proj::{Coord, Coord4D, SoaCoordsMut, Transformer};
+use pyxis_proj::{Coord, Coord4D, CoordBatchMut, Transformer};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct GpsPoint {
@@ -25,7 +25,7 @@ impl Coord for GpsPoint {
 fn main() -> mischief::Result<()> {
     convert_scalar()?;
     convert_aos_batch()?;
-    convert_soa_zero_copy()?;
+    convert_columnar_batch()?;
     Ok(())
 }
 
@@ -63,23 +63,23 @@ fn convert_aos_batch() -> mischief::Result<()> {
     Ok(())
 }
 
-fn convert_soa_zero_copy() -> mischief::Result<()> {
+fn convert_columnar_batch() -> mischief::Result<()> {
     let t = Transformer::from_crs("EPSG:4326", "EPSG:4496")?.always_xy(true)?;
 
-    // Zero-copy 2D SoA
+    // Zero-copy 2D columnar batch
     let mut xs = vec![120.0, 50.0];
     let mut ys = vec![30.0, -80.0];
     t.transform_mut(&mut (xs.as_mut_slice(), ys.as_mut_slice()))?;
     assert_approx_eq!(f64, xs[0], 19_955_590.738_889_01, epsilon = 1e-6);
     assert_approx_eq!(f64, ys[0], 3_416_780.562_127_255, epsilon = 1e-6);
 
-    // Zero-copy 3D SoA + streaming iterator
+    // Zero-copy 3D columnar batch + streaming iterator
     let t_ecef = Transformer::from_crs("EPSG:4326", "EPSG:4978")?.always_xy(true)?;
     let mut lon = vec![120.0, 121.0];
     let mut lat = vec![30.0, 31.0];
     let mut h = vec![10.0, 20.0];
-    let mut soa = SoaCoordsMut::new_3d(&mut lon, &mut lat, &mut h)?;
-    t_ecef.transform_mut(&mut soa)?;
+    let mut batch = CoordBatchMut::new_3d(&mut lon, &mut lat, &mut h)?;
+    t_ecef.transform_mut(&mut batch)?;
 
     let streamed: Vec<_> = t_ecef
         .transform_iter([(120.0, 30.0, 10.0), (121.0, 31.0, 20.0)])
@@ -97,4 +97,4 @@ fn test_convert_scalar() -> mischief::Result<()> { convert_scalar() }
 fn test_convert_aos_batch() -> mischief::Result<()> { convert_aos_batch() }
 
 #[test]
-fn test_convert_soa_zero_copy() -> mischief::Result<()> { convert_soa_zero_copy() }
+fn test_convert_columnar_batch() -> mischief::Result<()> { convert_columnar_batch() }

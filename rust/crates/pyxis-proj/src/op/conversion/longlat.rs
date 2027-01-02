@@ -61,10 +61,11 @@ impl Operation for LongLat {
 
     fn forward_batch(&self, batch: &mut CoordBatchMut<'_>) -> Result<(), PyxisProjError> {
         if (self.scale - 1.0).abs() > 0.0 {
-            for x in batch.x.iter_mut() {
+            let (xs, ys, _, _) = batch.axes_mut();
+            for x in xs.iter_mut() {
                 *x *= self.scale;
             }
-            for y in batch.y.iter_mut() {
+            for y in ys.iter_mut() {
                 *y *= self.scale;
             }
         }
@@ -73,10 +74,11 @@ impl Operation for LongLat {
 
     fn inverse_batch(&self, batch: &mut CoordBatchMut<'_>) -> Result<(), PyxisProjError> {
         if (self.scale - 1.0).abs() > 0.0 {
-            for x in batch.x.iter_mut() {
+            let (xs, ys, _, _) = batch.axes_mut();
+            for x in xs.iter_mut() {
                 *x /= self.scale;
             }
-            for y in batch.y.iter_mut() {
+            for y in ys.iter_mut() {
                 *y /= self.scale;
             }
         }

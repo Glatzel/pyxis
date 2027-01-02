@@ -4,7 +4,7 @@ use std::hash::{Hash, Hasher};
 use numpy::{PyArrayMethods, PyUntypedArrayMethods};
 use pyo3::exceptions::{PyTypeError, PyValueError};
 use pyo3::prelude::*;
-use pyxis_proj::{Coord4D, Pipeline, SoaCoordsMut, Transformer, registry};
+use pyxis_proj::{Coord4D, CoordBatchMut, Pipeline, Transformer, registry};
 
 use crate::array::{BufferOrScalar, ensure_distinct_ptrs, extract_input};
 use crate::error::proj_err;
@@ -85,11 +85,11 @@ fn run_pipeline<'py>(
             let ys = unsafe { ya.as_slice_mut() }
                 .map_err(|_| PyValueError::new_err("y array must be C-contiguous"))?;
             py.detach(|| {
-                let mut soa = SoaCoordsMut::new_2d(xs, ys).map_err(proj_err)?;
+                let mut batch = CoordBatchMut::new_2d(xs, ys).map_err(proj_err)?;
                 if inv {
-                    pipe.inverse_mut(&mut soa)
+                    pipe.inverse_mut(&mut batch)
                 } else {
-                    pipe.transform_mut(&mut soa)
+                    pipe.transform_mut(&mut batch)
                 }
                 .map_err(proj_err)
             })?;
@@ -114,11 +114,11 @@ fn run_pipeline<'py>(
             let zs = unsafe { za.as_slice_mut() }
                 .map_err(|_| PyValueError::new_err("z array must be C-contiguous"))?;
             py.detach(|| {
-                let mut soa = SoaCoordsMut::new_3d(xs, ys, zs).map_err(proj_err)?;
+                let mut batch = CoordBatchMut::new_3d(xs, ys, zs).map_err(proj_err)?;
                 if inv {
-                    pipe.inverse_mut(&mut soa)
+                    pipe.inverse_mut(&mut batch)
                 } else {
-                    pipe.transform_mut(&mut soa)
+                    pipe.transform_mut(&mut batch)
                 }
                 .map_err(proj_err)
             })?;
@@ -152,11 +152,11 @@ fn run_pipeline<'py>(
             let ts = unsafe { ta.as_slice_mut() }
                 .map_err(|_| PyValueError::new_err("t array must be C-contiguous"))?;
             py.detach(|| {
-                let mut soa = SoaCoordsMut::new_4d(xs, ys, zs, ts).map_err(proj_err)?;
+                let mut batch = CoordBatchMut::new_4d(xs, ys, zs, ts).map_err(proj_err)?;
                 if inv {
-                    pipe.inverse_mut(&mut soa)
+                    pipe.inverse_mut(&mut batch)
                 } else {
-                    pipe.transform_mut(&mut soa)
+                    pipe.transform_mut(&mut batch)
                 }
                 .map_err(proj_err)
             })?;

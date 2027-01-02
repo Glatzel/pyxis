@@ -5,14 +5,16 @@ Read this when starting a branch, changing validation, or preparing a PR. Root
 
 ## Choosing work
 
+All future PRs and agent sessions **MUST** use a git worktree under `.worktree/<name>` rather than switching or creating branches in the main checkout.
+
 | Request | Branch | Worktree | Pull request |
 | --- | --- | --- | --- |
-| GitHub issue number | `fix/<number>-<slug>` | `.worktrees/fix-<number>-<slug>` | Read that issue via `gh issue view <number>`; include `Fixes #<number>`. |
-| General feature or chore | `feat/<slug>` or `chore/<slug>` | `.worktrees/<slug>` | Summarize scope, validation, and links in the PR body. |
+| GitHub issue number | `fix/<number>-<slug>` | `.worktree/fix-<number>-<slug>` | Read that issue via `gh issue view <number>`; include `Fixes #<number>`. |
+| General feature or chore | `feat/<slug>` or `chore/<slug>` | `.worktree/<slug>` | Summarize scope, validation, and links in the PR body. |
 
 ```bash
 git fetch origin
-git worktree add -b "<branch>" ".worktrees/<worktree>" origin/main
+git worktree add -b "<branch>" ".worktree/<worktree>" origin/main
 ```
 
 ## Plans and archive

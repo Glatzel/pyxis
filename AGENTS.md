@@ -68,6 +68,7 @@ cargo clippy --all-targets
 
 ## Documentation & Agent Workflow
 
+- **Git Worktree Policy**: All future PRs and agent sessions MUST create and work inside a git worktree under `.worktree/<name>` (e.g., `git worktree add -b "<branch>" ".worktree/<name>" origin/main`) instead of switching or creating branches in the main checkout.
 - Entry point: `docs/README.md` (architecture, roadmap, plans, references).
 - Agent workflow & validation: `docs/agent-workflow.md` and `docs/CONVENTIONS.md`.
 - Check all doc and path links after doc edits: `python3 scripts/check-doc-links.py`.

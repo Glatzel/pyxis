@@ -5,10 +5,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    types:
-      - opened
-      - synchronize
-      - ready_for_review
   schedule:
     - cron: 0 16 * * *
 
@@ -27,14 +23,16 @@ jobs:
       pull-requests: write
   changed:
     outputs:
-      changed-benchmark: ${{steps.main.outputs.benchmark_any_changed}}
+      changed-benchmark-pyxis: ${{ steps.main.outputs.benchmark-pyxis_any_changed }}
+      changed-benchmark-pyxis-nmea: ${{ steps.main.outputs.benchmark-pyxis-nmea_any_changed }}
+      changed-benchmark-python: ${{ steps.main.outputs.benchmark-python_any_changed }}
       changed-fuzz-pyxis-nmea: ${{ steps.main.outputs.fuzz-pyxis-nmea_any_changed }}
       changed-python: ${{steps.main.outputs.python_any_changed}}
       changed-rust: ${{steps.main.outputs.rust_any_changed}}
       changed-tool-pyxis-gnss: ${{steps.main.outputs.tool-pyxis-gnss_any_changed}}
       changed-tool-pyxis-cli: ${{steps.main.outputs.tool-pyxis-cli_any_changed}}
 
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     steps:
       - if: ${{github.event_name == 'pull_request' }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -43,9 +41,15 @@ jobs:
         uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
         with:
           files_yaml: |
-            benchmark:
+            benchmark-pyxis:
+              - ./rust/crates/pyxis/**
+            benchmark-pyxis-nmea:
+              - ./rust/crates/pyxis-nmea/**
+            benchmark-python:
               - ./python/**
-              - ./rust/**
+              - ./rust/crates/pyxis/**
+              - ./rust/crates/pyxis-fit/**
+              - ./rust/crates/pyxis-proj/**
             fuzz-pyxis-nmea:
               - ./fuzz/fuzz-pyxis-nmea/**
               - ./rust/crates/pyxis-nmea/**
@@ -174,20 +178,37 @@ jobs:
 
   benchmark:
     needs: changed
-    if: ${{ needs.changed.outputs.changed-benchmark == 'true' && (github.event_name != 'pull_request' || contains(join(github.event.pull_request.labels.*.name, ','), 'perf'))}}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - package: pyxis
+            changed: ${{ needs.changed.outputs.changed-benchmark-pyxis }}
+          - package: pyxis-nmea
+            changed: ${{ needs.changed.outputs.changed-benchmark-pyxis-nmea }}
+    steps:
+      - name: Skip unchanged benchmark
+        if: ${{ matrix.changed != 'false' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: ${{ matrix.package == 'pyxis-nmea' && matrix.changed != 'false' }}
+        run: git submodule update --init
+      - if: ${{ matrix.changed != 'false' }}
+        uses: Glatzel/template/.github/actions/rust/setup-rust@68fcd0f9c27b21be4801a516e242213ba5a8e4ac # v2027.1.0
+      - if: ${{ matrix.changed != 'false' }}
+        uses: Glatzel/template/.github/actions/rust/cargo-bench@68fcd0f9c27b21be4801a516e242213ba5a8e4ac # v2027.1.0
+        with:
+          working-directory: ./rust
+          options: -p ${{ matrix.package }} --all-features
+
+  benchmark-python:
+    needs: changed
+    if: ${{ needs.changed.outputs.changed-benchmark-python != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - parallel:
-        - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        - uses: Glatzel/template/.github/actions/rust/setup-rust@68fcd0f9c27b21be4801a516e242213ba5a8e4ac # v2027.1.0
-      - name: Init submodules
-        run: git submodule update --init
-      #rust
-      - uses: Glatzel/template/.github/actions/rust/cargo-bench@68fcd0f9c27b21be4801a516e242213ba5a8e4ac # v2027.1.0
-        with:
-          working-directory: ./rust
-          options: -p pyxis -p pyxis-nmea --all-features
-      # python
+          - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+          - uses: Glatzel/template/.github/actions/rust/setup-rust@68fcd0f9c27b21be4801a516e242213ba5a8e4ac # v2027.1.0
       - run: pixi run maturin develop --profile release
         shell: pwsh
         working-directory: ./python
@@ -236,6 +257,7 @@ jobs:
       [
         lefthook,
         benchmark,
+        benchmark-python,
         fuzz,
         tool-pyxis-gnss,
         changed,

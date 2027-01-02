@@ -20,6 +20,10 @@ pub enum PyxisError {
     #[diagnosis(description = "invalid datum compensation parameters: {reason}")]
     InvalidDatumCompensate { reason: &'static str },
 
+    /// Invalid parameters were supplied when constructing a [`crate::GaussKruger`] projection.
+    #[diagnosis(description = "invalid Gauss-Krüger parameters: {reason}")]
+    InvalidGaussKruger { reason: &'static str },
+
     /// An iterative solver did not reach the requested tolerance within `max_iter` iterations.
     #[diagnosis(description = "iterative solver did not converge within {max_iter} iterations")]
     ConvergenceFailed { max_iter: usize },

@@ -5,7 +5,7 @@
 **pyxis** is a multi-language coordinate conversion and geodetic processing repository with four independent subprojects, each with its own `Cargo.lock` and `pixi.toml`:
 
 - `rust/` — Rust workspace (edition 2024, resolver 3):
-  - `rust/crates/pyxis` — Pure-Rust, `#![no_std]` (`alloc` + optional `std`/`libm`/`serde`) coordinate & geodetic library (`crypto`, `datum_compensate`, `ellipsoid`, `geodetic`, `linear`, `migrate`, `space`, `error`).
+  - `rust/crates/pyxis` — Pure-Rust, `#![no_std]` (`alloc` + optional `std`/`libm`/`serde`) coordinate & geodetic library (`crypto`, `datum_compensate`, `ellipsoid`, `gauss_kruger`, `geodetic`, `linear`, `migrate`, `space`, `error`).
   - `rust/crates/proj-sys` — Raw FFI bindings to PROJ (`bindgen`).
   - `rust/crates/proj` — Safe Rust wrapper over `proj-sys`.
 - `python/` — PyO3 + `numpy` + `rayon` Python extension (`pyxis-py` / `pyxis`) and `pytest` suite.

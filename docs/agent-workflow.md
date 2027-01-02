@@ -39,6 +39,7 @@ python3 scripts/check-doc-links.py
 cd rust
 cargo check -p pyxis --no-default-features --features libm
 cargo check -p pyxis-fit --no-default-features --features libm
+cargo check -p pyxis-nmea --no-default-features
 cargo check -p pyxis-proj --no-default-features --features libm
 cargo run -p pyxis-proj-parity -- --check && cargo test --workspace --all-features
 

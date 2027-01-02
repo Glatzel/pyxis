@@ -1,8 +1,8 @@
 use std::collections::VecDeque;
 
 use crossterm::event::KeyEvent;
+use pyxis_nmea::common::{Identifier, Talker};
 use ratatui::widgets::{Block, Paragraph, Wrap};
-use rax_nmea::common::{Identifier, Talker};
 
 use crate::settings::SETTINGS;
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]

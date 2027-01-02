@@ -1,0 +1,12 @@
+---
+source: crates/pyxis-nmea/src/rules/coord.rs
+expression: result
+---
+Ok(
+    (
+        Some(
+            -123.31871666666666,
+        ),
+        "foo",
+    ),
+)

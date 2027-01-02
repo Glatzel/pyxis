@@ -1,0 +1,37 @@
+use core::str::FromStr;
+
+use derive_getters::Getters;
+use rax::text::StrParser;
+
+use crate::PyxisNmeaError;
+use crate::common::SmallString;
+use crate::rules::{UNTIL_COMMA_DISCARD, UNTIL_STAR_DISCARD};
+use crate::utils::ParseOptionPrimitive;
+
+/// Poll a standard message (talker GN).
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[derive(Debug, Clone, Getters)]
+pub struct Gnq {
+    /// Message ID of the message to be polled
+    msg_id: Option<SmallString>,
+}
+impl FromStr for Gnq {
+    type Err = PyxisNmeaError;
+    fn from_str(input: &str) -> Result<Self, PyxisNmeaError> {
+        let mut parser = StrParser::new(input);
+        let msg_id = parser
+            .skip(&UNTIL_COMMA_DISCARD)?
+            .take(&UNTIL_STAR_DISCARD)?
+            .parse_option()?;
+
+        Ok(Self { msg_id })
+    }
+}
+
+#[cfg(test)]
+mod test {
+    use super::*;
+    use crate::test_sentence;
+
+    test_sentence!(test_gnq, 1, Gnq, "$EIGNQ,RMC*24");
+}

@@ -1,0 +1,10 @@
+---
+source: crates/pyxis-nmea/src/rules/coord.rs
+expression: result
+---
+Ok(
+    (
+        None,
+        "bar",
+    ),
+)

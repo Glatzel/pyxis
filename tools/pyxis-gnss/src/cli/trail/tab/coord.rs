@@ -2,12 +2,12 @@ use std::collections::VecDeque;
 
 use crossterm::event::KeyEvent;
 use pyxis::crypto;
+use pyxis_nmea::common::{Identifier, Talker};
+use pyxis_nmea::sentence::Gga;
 use pyxis_proj::Transformer;
 use ratatui::layout::{Constraint, Direction, Layout};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::widgets::{Block, Borders, Cell, Paragraph, Row, Table, Wrap};
-use rax_nmea::common::{Identifier, Talker};
-use rax_nmea::sentence::Gga;
 
 use crate::SETTINGS;
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]

@@ -1,0 +1,9 @@
+---
+source: crates/pyxis-nmea/src/rules/date.rs
+expression: result
+---
+Err(
+    RuleError {
+        reason: "parameter 'day' for `2024-02` is invalid, must be in range `1..=29`",
+    },
+)

@@ -14,3 +14,8 @@ __pycache__
 .coverage
 junit.xml
 tests_report
+
+# fuzz
+fuzz/**/corpus
+fuzz/**/artifacts
+fuzz/**/coverage

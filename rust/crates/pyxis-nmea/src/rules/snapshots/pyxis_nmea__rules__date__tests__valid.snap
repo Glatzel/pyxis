@@ -1,0 +1,12 @@
+---
+source: crates/pyxis-nmea/src/rules/date.rs
+expression: result
+---
+Ok(
+    (
+        Some(
+            2024-03-11,
+        ),
+        "foo,bar",
+    ),
+)

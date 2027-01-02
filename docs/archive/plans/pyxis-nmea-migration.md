@@ -8,11 +8,11 @@ Consolidate GNSS/NMEA parsing inside Pyxis so `pyxis-nmea` evolves alongside `py
 
 ## Checklist
 
-- [ ] Create `rust/crates/pyxis-nmea` as a workspace member (`#![no_std]` where applicable, `mischief-api` error types).
-- [ ] Port `rax-nmea` sentence parsers, types, fixtures, and unit/snapshot tests from `Glatzel/toolbox`.
-- [ ] Update `tools/pyxis-gnss` to depend on `pyxis-nmea` instead of `rax-nmea`.
-- [ ] Verify workspace clippy, rustdoc, and test suites across `rust/` and `tools/pyxis-gnss/`.
-- [ ] Deprecate or remove upstream `rax-nmea` in `Glatzel/toolbox`.
+- [x] Create `rust/crates/pyxis-nmea` as a workspace member (`#![no_std]` where applicable, `mischief-api` error types).
+- [x] Port `rax-nmea` sentence parsers, types, fixtures, and unit/snapshot tests from `Glatzel/toolbox`.
+- [x] Update `tools/pyxis-gnss` to depend on `pyxis-nmea` instead of `rax-nmea`.
+- [x] Verify workspace clippy, rustdoc, and test suites across `rust/` and `tools/pyxis-gnss/`.
+- [x] Deprecate or remove upstream `rax-nmea` in `Glatzel/toolbox`.
 
 ## Validation
 

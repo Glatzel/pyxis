@@ -1,0 +1,35 @@
+[package]
+name = "pyxis-nmea"
+version.workspace = true
+edition.workspace = true
+
+[features]
+default = ["std"]
+serde = ["dep:serde", "jiff/serde"]
+std = ["mischief-api/std", "strum/std"]
+
+[[bench]]
+harness = false
+name = "nmea"
+
+[[bench]]
+harness = false
+name = "rules"
+
+[[bench]]
+harness = false
+name = "parser_api"
+
+[dependencies]
+derive-getters.workspace = true
+jiff = { workspace = true, features = ["alloc"] }
+mischief-api = { workspace = true, default-features = false }
+rax = { workspace = true, default-features = false }
+serde = { workspace = true, optional = true }
+strum = { workspace = true, default-features = false }
+
+[dev-dependencies]
+criterion.workspace = true
+insta = { workspace = true, features = ["filters", "json"] }
+mischief.workspace = true
+rstest.workspace = true

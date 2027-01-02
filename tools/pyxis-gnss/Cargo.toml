@@ -23,10 +23,10 @@ path = "tools/list_devices.rs"
 clerk = { git = "https://github.com/Glatzel/toolbox", tag = "v2026.12.1", features = ["tracing"] }
 mischief = { git = "https://github.com/Glatzel/toolbox", tag = "v2026.12.1" }
 rax = { git = "https://github.com/Glatzel/toolbox", tag = "v2026.12.1" }
-rax-nmea = { git = "https://github.com/Glatzel/toolbox", tag = "v2026.12.1" }
 serialport-ext = { git = "https://github.com/Glatzel/toolbox", tag = "v2026.12.1" }
 
 pyxis = { path = "../../rust/crates/pyxis", features = ["serde"] }
+pyxis-nmea = { path = "../../rust/crates/pyxis-nmea" }
 pyxis-proj = { path = "../../rust/crates/pyxis-proj" }
 
 bpaf = { version = "0.9.29", features = ["batteries", "derive"] }

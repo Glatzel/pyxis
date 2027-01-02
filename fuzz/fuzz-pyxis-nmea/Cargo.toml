@@ -1,0 +1,18 @@
+[package]
+name = "fuzz"
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[[bin]]
+bench = false
+doc = false
+name = "fuzz-pyxis-nmea"
+path = "fuzz_targets/fuzz_pyxis_nmea.rs"
+test = false
+
+[dependencies]
+libfuzzer-sys = "0.4.13"
+pyxis-nmea = { path = "../../rust/crates/pyxis-nmea" }
+rax = { git = "https://github.com/Glatzel/toolbox", tag = "v2026.12.1" }

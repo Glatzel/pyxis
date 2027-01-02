@@ -4,8 +4,8 @@ pub use coord::TabCoord;
 use crossterm::event::{KeyEvent, MouseEvent};
 pub use info::TabInfo;
 pub use nmea::TabNmea;
+use pyxis_nmea::common::{Identifier, Talker};
 use ratatui::Frame;
-use rax_nmea::common::{Identifier, Talker};
 pub use settings::TabSettings;
 
 mod coord;

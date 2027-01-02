@@ -1,11 +1,11 @@
 use std::collections::VecDeque;
 use std::str::FromStr;
 
+use pyxis_nmea::common::{Identifier, Talker};
+use pyxis_nmea::sentence::{Gga, Gsa, Gst, Rmc};
 use ratatui::layout::Constraint;
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::widgets::{Cell, Row, Table};
-use rax_nmea::common::{Identifier, Talker};
-use rax_nmea::sentence::{Gga, Gsa, Gst, Rmc};
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]
 pub struct TabInfo;

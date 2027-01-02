@@ -56,7 +56,7 @@ dependencies = [
 [[package]]
 name = "arbor"
 version = "2026.12.1"
-source = "git+https://github.com/Glatzel/toolbox?tag=v2026.12.1#026f290e4fc6c3055ecfc3ca14beb4f27e05bbc3"
+source = "git+https://github.com/Glatzel/toolbox?tag=v2026.12.1#6588253a61bfe9889dd628a4a28af2744dfe9b12"
 dependencies = [
  "textwrap",
 ]
@@ -398,6 +398,17 @@ name = "defer"
 version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "930c7171c8df9fb1782bdf9b918ed9ed2d33d1d22300abb754f9085bc48bf8e8"
+
+[[package]]
+name = "derive-getters"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "74ef43543e701c01ad77d3a5922755c6a1d71b22d942cb8042be4994b380caff"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
 
 [[package]]
 name = "displaydoc"
@@ -746,7 +757,7 @@ checksum = "e4eba85ea1d0a966a983acd07deee566e67395d2d96b6fb39e62b5a833f1eb0b"
 [[package]]
 name = "gloss"
 version = "2026.12.1"
-source = "git+https://github.com/Glatzel/toolbox?tag=v2026.12.1#026f290e4fc6c3055ecfc3ca14beb4f27e05bbc3"
+source = "git+https://github.com/Glatzel/toolbox?tag=v2026.12.1#6588253a61bfe9889dd628a4a28af2744dfe9b12"
 dependencies = [
  "owo-colors",
 ]
@@ -888,7 +899,10 @@ checksum = "b67d3d2e287e4b86c10b3f3b641033d1f89b74bdb39d05f34952e2b9a6fe21cd"
 dependencies = [
  "console",
  "once_cell",
+ "regex",
+ "serde",
  "similar",
+ "strip-ansi-escapes",
  "tempfile",
 ]
 
@@ -930,6 +944,40 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
 
 [[package]]
+name = "jiff"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a0555a5f2ac759c253a55f129e234c771e6fc23d9c904f4ac86b58a6628f1318"
+dependencies = [
+ "jiff-core",
+ "jiff-static",
+ "portable-atomic",
+ "portable-atomic-util",
+ "serde_core",
+]
+
+[[package]]
+name = "jiff-core"
+version = "1.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5696afae4d60b0c721d361e00360451209d2319fcf23867ad0563e6931f04726"
+dependencies = [
+ "log",
+]
+
+[[package]]
+name = "jiff-static"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d9a9558b2642928ea592329a003faa905f360fd458e4abf7d5e9b801c67d300b"
+dependencies = [
+ "jiff-core",
+ "proc-macro2",
+ "quote",
+ "syn 3.0.15",
+]
+
+[[package]]
 name = "js-sys"
 version = "0.3.109"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -966,6 +1014,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "47d9d19d1d6efa0109d2f65ff4c85cddd50bd572e5a00127ab10987290bcefae"
 
 [[package]]
+name = "log"
+version = "0.4.35"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
+
+[[package]]
 name = "memchr"
 version = "2.8.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -983,7 +1037,7 @@ dependencies = [
 [[package]]
 name = "mischief"
 version = "2026.12.1"
-source = "git+https://github.com/Glatzel/toolbox?tag=v2026.12.1#026f290e4fc6c3055ecfc3ca14beb4f27e05bbc3"
+source = "git+https://github.com/Glatzel/toolbox?tag=v2026.12.1#6588253a61bfe9889dd628a4a28af2744dfe9b12"
 dependencies = [
  "mischief-api",
  "mischief-core",
@@ -994,7 +1048,7 @@ dependencies = [
 [[package]]
 name = "mischief-api"
 version = "2026.12.1"
-source = "git+https://github.com/Glatzel/toolbox?tag=v2026.12.1#026f290e4fc6c3055ecfc3ca14beb4f27e05bbc3"
+source = "git+https://github.com/Glatzel/toolbox?tag=v2026.12.1#6588253a61bfe9889dd628a4a28af2744dfe9b12"
 dependencies = [
  "mischief-core",
  "mischief-macros",
@@ -1003,7 +1057,7 @@ dependencies = [
 [[package]]
 name = "mischief-core"
 version = "2026.12.1"
-source = "git+https://github.com/Glatzel/toolbox?tag=v2026.12.1#026f290e4fc6c3055ecfc3ca14beb4f27e05bbc3"
+source = "git+https://github.com/Glatzel/toolbox?tag=v2026.12.1#6588253a61bfe9889dd628a4a28af2744dfe9b12"
 dependencies = [
  "gloss",
 ]
@@ -1011,7 +1065,7 @@ dependencies = [
 [[package]]
 name = "mischief-macros"
 version = "2026.12.1"
-source = "git+https://github.com/Glatzel/toolbox?tag=v2026.12.1#026f290e4fc6c3055ecfc3ca14beb4f27e05bbc3"
+source = "git+https://github.com/Glatzel/toolbox?tag=v2026.12.1#6588253a61bfe9889dd628a4a28af2744dfe9b12"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
@@ -1023,7 +1077,7 @@ dependencies = [
 [[package]]
 name = "mischief-render"
 version = "2026.12.1"
-source = "git+https://github.com/Glatzel/toolbox?tag=v2026.12.1#026f290e4fc6c3055ecfc3ca14beb4f27e05bbc3"
+source = "git+https://github.com/Glatzel/toolbox?tag=v2026.12.1#6588253a61bfe9889dd628a4a28af2744dfe9b12"
 dependencies = [
  "arbor",
  "backtrace",
@@ -1213,6 +1267,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "portable-atomic"
+version = "1.15.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "05c8b63e8d9609db387f0324918f81d68fe27748f084ef092fb35954d0539a85"
+
+[[package]]
+name = "portable-atomic-util"
+version = "0.2.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "10ab3eb7f3becc3a1cbc4f2c6f20267996cfc1a6467a873763411b136a122715"
+dependencies = [
+ "portable-atomic",
+]
+
+[[package]]
 name = "potential_utf"
 version = "0.1.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1325,6 +1394,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "pyxis-nmea"
+version = "0.0.46"
+dependencies = [
+ "codspeed-criterion-compat",
+ "derive-getters",
+ "insta",
+ "jiff",
+ "mischief",
+ "mischief-api",
+ "rax",
+ "rstest",
+ "serde",
+ "strum",
+]
+
+[[package]]
 name = "pyxis-proj"
 version = "0.0.46"
 dependencies = [
@@ -1412,6 +1497,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "498cd0dc59d73224351ee52a95fee0f1a617a2eae0e7d9d720cc622c73a54186"
 dependencies = [
  "bitflags",
+]
+
+[[package]]
+name = "rax"
+version = "2026.12.1"
+source = "git+https://github.com/Glatzel/toolbox?tag=v2026.12.1#6588253a61bfe9889dd628a4a28af2744dfe9b12"
+dependencies = [
+ "mischief-api",
+ "strum",
 ]
 
 [[package]]
@@ -1661,6 +1755,36 @@ dependencies = [
 ]
 
 [[package]]
+name = "strip-ansi-escapes"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2a8f8038e7e7969abb3f1b7c2a811225e9296da208539e0f79c5251d6cac0025"
+dependencies = [
+ "vte",
+]
+
+[[package]]
+name = "strum"
+version = "0.28.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9628de9b8791db39ceda2b119bbe13134770b56c138ec1d3af810d045c04f9bd"
+dependencies = [
+ "strum_macros",
+]
+
+[[package]]
+name = "strum_macros"
+version = "0.28.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ab85eea0270ee17587ed4156089e10b9e6880ee688791d45a905f5b1ca36f664"
+dependencies = [
+ "heck",
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
 name = "syn"
 version = "1.0.109"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1870,6 +1994,15 @@ name = "version_check"
 version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
+
+[[package]]
+name = "vte"
+version = "0.14.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "231fdcd7ef3037e8330d8e17e61011a2c244126acc0a982f4040ac3f9f0bc077"
+dependencies = [
+ "memchr",
+]
 
 [[package]]
 name = "wait-timeout"

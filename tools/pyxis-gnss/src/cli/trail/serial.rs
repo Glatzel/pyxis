@@ -1,6 +1,6 @@
+use pyxis_nmea::common::{Identifier, Talker};
+use pyxis_nmea::rules::{NmeaGsvLineCount, NmeaIdentifier, NmeaTalker, NmeaTxtLineCount};
 use rax::text::StrParser;
-use rax_nmea::common::{Identifier, Talker};
-use rax_nmea::rules::{NmeaGsvLineCount, NmeaIdentifier, NmeaTalker, NmeaTxtLineCount};
 use tokio::io::{AsyncBufReadExt, BufReader};
 use tokio::sync::mpsc::Sender;
 use tokio_serial::SerialPortBuilderExt;

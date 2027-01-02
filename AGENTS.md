@@ -11,12 +11,12 @@
   - `rust/crates/pyxis-proj-parity` — Internal golden-vector test suite (frozen from PROJ `9.9.1`) and generator for `docs/reference/proj-coverage.{md,json}`.
 - `python/` — PyO3 + `numpy` + `rayon` Python extension (`pyxis-py` / `pyxis`) and `pytest` suite (managed with `pixi`).
 - `tools/pyxis-cli/` — CLI tool (`pyxis`) built on `pyxis` and `pyxis-proj`.
-- `tools/gnss-receiver/` — TUI/CLI GNSS receiver tool built on `pyxis`, `pyxis-proj`, `rax-nmea`, and `ratatui`.
+- `tools/pyxis-gnss/` — TUI/CLI GNSS receiver tool built on `pyxis`, `pyxis-proj`, `rax-nmea`, and `ratatui`.
 
 ## Environment Setup
 
-- `rust/`, `tools/pyxis-cli/`, and `tools/gnss-receiver/` are pure Rust and require no `libproj`, `pixi`, `PROJ_ROOT`, or `LD_LIBRARY_PATH`.
-- `tools/gnss-receiver` requires `libudev` + `pkg-config` on Linux.
+- `rust/`, `tools/pyxis-cli/`, and `tools/pyxis-gnss/` are pure Rust and require no `libproj`, `pixi`, `PROJ_ROOT`, or `LD_LIBRARY_PATH`.
+- `tools/pyxis-gnss` requires `libudev` + `pkg-config` on Linux.
 - `python/` manages Python/maturin dependencies via `pixi`; `maturin develop` needs `rustc`/`cargo` on `PATH` (with `RUSTUP_TOOLCHAIN` set if using `rustup`).
 
 ## Build, Lint, Doc, and Test Commands
@@ -45,13 +45,13 @@ pixi run maturin develop
 pixi run pytest tests
 ```
 
-### CLI Tools (`tools/pyxis-cli/`, `tools/gnss-receiver/`)
+### CLI Tools (`tools/pyxis-cli/`, `tools/pyxis-gnss/`)
 
 ```bash
 cd tools/pyxis-cli
 cargo clippy --all-targets && cargo test
 
-cd tools/gnss-receiver
+cd tools/pyxis-gnss
 cargo clippy --all-targets
 ```
 

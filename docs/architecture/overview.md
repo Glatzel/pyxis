@@ -12,7 +12,7 @@ Pyxis is a pure-Rust, multi-language coordinate conversion and geodetic processi
 | `rust/crates/pyxis-proj-parity` | Internal golden-vector & coverage crate | Verifies `pyxis-proj` against frozen PROJ `9.9.1` vectors and generates `proj-coverage.{md,json}` |
 | `python/` | Python 3.13+ PyO3 + NumPy package | Exposes `pyxis`, `pyxis-fit`, and `pyxis-proj` via `pyxis._core` submodules |
 | `tools/pyxis-cli/` | CLI coordinate transformation tool | Uses `pyxis` and `pyxis-proj` (zero `libproj` dependency) |
-| `tools/gnss-receiver/` | TUI/CLI GNSS receiver tool | Uses `pyxis`, `pyxis-proj`, `rax-nmea`, and `ratatui` |
+| `tools/pyxis-gnss/` | TUI/CLI GNSS receiver tool | Uses `pyxis`, `pyxis-proj`, `rax-nmea`, and `ratatui` |
 
 ## Conventions
 

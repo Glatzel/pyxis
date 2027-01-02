@@ -8,7 +8,7 @@ Phased roadmap for replacing C++ PROJ with pure-Rust `pyxis-proj` across the Pyx
 - Core coordinate conversions (`tmerc`/`etmerc`, `utm`, `lcc`, `merc`, `webmerc`, `laea`, `stere`, `aea`, `longlat`, `cart`, `unitconvert`, `axisswap`, `noop`, `helmert`, `molodensky`).
 - `#![no_std]` PROJ-string parser (`+proj=pipeline +step`, `push`/`pop`, DMS angles), `BuiltinCatalog`, and `Transformer`.
 - Automated differential parity & coverage generator (`pyxis-proj-parity` -> `docs/reference/proj-coverage.{md,json}`).
-- Migrated `tools/pyxis-cli` and `tools/gnss-receiver` from FFI `proj` to `pyxis-proj`.
+- Migrated `tools/pyxis-cli` and `tools/pyxis-gnss` from FFI `proj` to `pyxis-proj`.
 
 ## Phase 2: Full EPSG Catalog, WKT2/PROJJSON & Planner
 
@@ -32,4 +32,4 @@ Phased roadmap for replacing C++ PROJ with pure-Rust `pyxis-proj` across the Pyx
 ## Phase 5: Retire `proj` & `proj-sys` (Completed)
 
 - Froze PROJ `9.9.1` reference inventory (`docs/reference/proj-coverage.{md,json}`) and IEEE-754 golden vectors in `pyxis-proj-parity`.
-- Removed `rust/crates/proj`, `rust/crates/proj-sys`, `rust/external/ntv2-file-routines`, `.github/workflows/proj-bindgen.yml`, and `proj-dev` from `rust/`, `tools/pyxis-cli/`, and `tools/gnss-receiver/`.
+- Removed `rust/crates/proj`, `rust/crates/proj-sys`, `rust/external/ntv2-file-routines`, `.github/workflows/proj-bindgen.yml`, and `proj-dev` from `rust/`, `tools/pyxis-cli/`, and `tools/pyxis-gnss/`.

@@ -1,8 +1,8 @@
 #[tokio::main]
 async fn main() -> mischief::Result<()> {
-    gnss_receiver::logging::init_log(clerk::LevelFilter::TRACE);
+    pyxis_gnss::logging::init_log(clerk::LevelFilter::TRACE);
     start_deadlock_detection();
-    gnss_receiver::cli::execute().await?;
+    pyxis_gnss::cli::execute().await?;
     Ok(())
 }
 pub fn start_deadlock_detection() {

@@ -640,31 +640,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "gnss-receiver"
-version = "0.0.46"
-dependencies = [
- "bpaf",
- "chrono",
- "clerk",
- "crossterm",
- "directories",
- "mischief",
- "parking_lot 0.13.0",
- "pyxis",
- "pyxis-proj",
- "ratatui",
- "rax",
- "rax-nmea",
- "schemars",
- "serde",
- "serde_json",
- "serialport-ext",
- "tokio",
- "tokio-serial",
- "toml",
-]
-
-[[package]]
 name = "hashbrown"
 version = "0.15.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1608,6 +1583,31 @@ dependencies = [
  "mischief-api",
  "num-traits",
  "serde",
+]
+
+[[package]]
+name = "pyxis-gnss"
+version = "0.0.46"
+dependencies = [
+ "bpaf",
+ "chrono",
+ "clerk",
+ "crossterm",
+ "directories",
+ "mischief",
+ "parking_lot 0.13.0",
+ "pyxis",
+ "pyxis-proj",
+ "ratatui",
+ "rax",
+ "rax-nmea",
+ "schemars",
+ "serde",
+ "serde_json",
+ "serialport-ext",
+ "tokio",
+ "tokio-serial",
+ "toml",
 ]
 
 [[package]]

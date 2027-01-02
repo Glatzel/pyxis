@@ -30,7 +30,7 @@ jobs:
       changed-benchmark: ${{steps.main.outputs.benchmark_any_changed}}
       changed-python: ${{steps.main.outputs.python_any_changed}}
       changed-rust: ${{steps.main.outputs.rust_any_changed}}
-      changed-tool-gnss-receiver: ${{steps.main.outputs.tool-gnss-receiver_any_changed}}
+      changed-tool-pyxis-gnss: ${{steps.main.outputs.tool-pyxis-gnss_any_changed}}
       changed-tool-pyxis-cli: ${{steps.main.outputs.tool-pyxis-cli_any_changed}}
 
     runs-on: ubuntu-latest
@@ -51,8 +51,8 @@ jobs:
             rust:
               - ./.github/workflows/ci-rust.yml
               - ./rust/**
-            tool-gnss-receiver:
-              - ./tools/gnss-receiver/**
+            tool-pyxis-gnss:
+              - ./tools/pyxis-gnss/**
               - ./rust/**
             tool-pyxis-cli:
               - ./tools/pyxis-cli/**
@@ -125,9 +125,9 @@ jobs:
       - uses: Glatzel/template/.github/actions/common/codecov@68fcd0f9c27b21be4801a516e242213ba5a8e4ac # v2027.1.0
         if: ${{!cancelled()}}
 
-  tool-gnss-receiver:
+  tool-pyxis-gnss:
     needs: changed
-    if: ${{ needs.changed.outputs.changed-tool-gnss-receiver != 'false' }}
+    if: ${{ needs.changed.outputs.changed-tool-pyxis-gnss != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - parallel:
@@ -138,10 +138,10 @@ jobs:
               components: clippy
       - uses: Glatzel/template/.github/actions/rust/cargo-clippy@68fcd0f9c27b21be4801a516e242213ba5a8e4ac # v2027.1.0
         with:
-          working-directory: ./tools/gnss-receiver
+          working-directory: ./tools/pyxis-gnss
       # - uses: Glatzel/template/.github/actions/rust/cargo-test@87fb72378e1351f8e78d884443e60f6dcbf15df8 # v2026.9.3
       #   with:
-      #     working-directory: ./tools/gnss-receiver
+      #     working-directory: ./tools/pyxis-gnss
       # - uses: Glatzel/template/.github/actions/common/codecov@87fb72378e1351f8e78d884443e60f6dcbf15df8 # v2026.9.3
       #   if: ${{!cancelled()}}
 
@@ -196,7 +196,7 @@ jobs:
       [
         lefthook,
         benchmark,
-        tool-gnss-receiver,
+        tool-pyxis-gnss,
         changed,
         python,
         rust,

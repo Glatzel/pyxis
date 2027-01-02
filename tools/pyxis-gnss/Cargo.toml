@@ -1,10 +1,10 @@
 [package]
-name = "gnss-receiver"
+name = "pyxis-gnss"
 version = "0.0.46"
 edition = "2024"
 
 [[bin]]
-name = "gnss-receiver"
+name = "pyxis-gnss"
 path = "src/main.rs"
 
 [[bin]]

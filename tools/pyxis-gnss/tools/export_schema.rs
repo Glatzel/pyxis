@@ -2,7 +2,7 @@ use std::fs::File;
 use std::io::Write;
 use std::path::PathBuf;
 
-use gnss_receiver::Settings;
+use pyxis_gnss::Settings;
 use schemars::schema_for;
 fn main() {
     let schema = schema_for!(Settings);

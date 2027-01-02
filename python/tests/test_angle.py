@@ -1,14 +1,14 @@
+import numpy as np
 import pytest
 import pyxis
 
 
-def test_angle2dms():
-    d, m, s = pyxis.angle2dms(angle=30.76)
-    assert int(d) == 30
-    assert int(m) == 45
-    assert int(s) == 36
+def test_angle_dms_scalar_and_array():
+    d, m, s = pyxis.angle_to_dms(30.76)
+    assert (int(d), int(m), s) == (30, 45, pytest.approx(36.0))
+    assert pyxis.dms_to_angle(30, 45, 36) == pytest.approx(30.76)
 
-
-def test_dms2angle():
-    a = pyxis.dms2angle(deg=30, min=45, sec=36)
-    assert a == pytest.approx(30.76)
+    angles = np.array([30.76, 45.5], dtype=np.float64)
+    da, ma, sa = pyxis.angle_to_dms(angles)
+    back = pyxis.dms_to_angle(da, ma, sa)
+    np.testing.assert_allclose(back, angles)

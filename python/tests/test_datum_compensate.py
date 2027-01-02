@@ -3,48 +3,34 @@ import pytest
 import pyxis
 
 
-def test_datum_compensate_scalar():
-    expected_x, expected_y = 469706.56912942487, 2821763.831232311
-    test_x, test_y = pyxis.datum_compensate(
-        xc=469704.6693,
-        yc=2821940.796,
-        hb=400,
-        radius=6378_137,
-        x0=500_000,
-        y0=0,
-    )
+def test_datum_compensate_scalar_and_class():
+    expected_x, expected_y = 469_706.56912942487, 2_821_763.831232311
+    tx, ty = pyxis.datum_compensate(469_704.6693, 2_821_940.796, hb=400.0, radius=6_378_137.0, x0=500_000.0, y0=0.0)
+    assert tx == pytest.approx(expected_x)
+    assert ty == pytest.approx(expected_y)
 
-    assert test_x == pytest.approx(expected_x)
-    assert test_y == pytest.approx(expected_y)
+    dc = pyxis.DatumCompensate(400.0, 6_378_137.0, 500_000.0, 0.0)
+    rx, ry = dc.inverse(tx, ty)
+    assert rx == pytest.approx(469_704.6693, abs=1e-9)
+    assert ry == pytest.approx(2_821_940.796, abs=1e-9)
 
 
-@pytest.mark.parametrize(
-    ("x", "y"),
-    [
-        pytest.param(
-            np.array([469704.6693], np.float64),
-            np.array([2821940.796], np.float64),
-            id="ndarry1-ndarry1",
-        ),
-        pytest.param(
-            np.array([469704.6693, 469704.6693], np.float64),
-            np.array([2821940.796, 2821940.796], np.float64),
-            id="ndarry2-ndarry2",
-        ),
-    ],
-)
-def test_datum_compensate_vector(x, y):
-    expected_x = 469706.56912942487
-    expected_y = 2821763.831232311
+def test_datum_compensate_arrays_and_validation():
+    x = np.array([[469_704.6693, 469_704.6693]], dtype=np.float64)
+    y = np.array([[2_821_940.796, 2_821_940.796]], dtype=np.float64)
+    ox, _oy = pyxis.datum_compensate(x, y, 400.0, 6_378_137.0, 500_000.0, 0.0, copy=True)
+    assert not np.shares_memory(ox, x)
+    assert ox[0, 0] == pytest.approx(469_706.56912942487)
 
-    test_x, test_y = pyxis.datum_compensate(
-        xc=x,
-        yc=y,
-        hb=400,
-        radius=6378_137,
-        x0=500_000,
-        y0=0,
-    )
+    ox2, oy2 = pyxis.datum_compensate(x, y, 400.0, 6_378_137.0, 500_000.0, 0.0, copy=False)
+    assert np.shares_memory(ox2, x)
+    assert np.shares_memory(oy2, y)
 
-    assert test_x[0] == pytest.approx(expected_x)
-    assert test_y[0] == pytest.approx(expected_y)
+    # Non-contiguous slice fails copy=False
+    big = np.zeros(10, dtype=np.float64)
+    with pytest.raises(ValueError, match="C-contiguous"):
+        pyxis.datum_compensate(big[::2], big[1::2], 400.0, 6_378_137.0, 500_000.0, 0.0, copy=False)
+
+    # Mismatched shapes fail
+    with pytest.raises(ValueError, match="mismatched array shapes"):
+        pyxis.datum_compensate(np.zeros(2), np.zeros(3), 400.0, 6_378_137.0, 500_000.0, 0.0)

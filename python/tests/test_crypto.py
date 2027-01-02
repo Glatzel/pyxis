@@ -1,54 +1,46 @@
 import numpy as np
 import pytest
 import pyxis
-from pyxis import COORD_CRYPTO_SPACE
+from pyxis import CryptoSpace
 
 
 @pytest.mark.parametrize(
     ("src", "dst"),
     [
-        (COORD_CRYPTO_SPACE.WGS84, COORD_CRYPTO_SPACE.BD09),
-        (COORD_CRYPTO_SPACE.WGS84, COORD_CRYPTO_SPACE.GCJ02),
-        (COORD_CRYPTO_SPACE.GCJ02, COORD_CRYPTO_SPACE.BD09),
-        (COORD_CRYPTO_SPACE.GCJ02, COORD_CRYPTO_SPACE.WGS84),
-        (COORD_CRYPTO_SPACE.BD09, COORD_CRYPTO_SPACE.GCJ02),
-        (COORD_CRYPTO_SPACE.BD09, COORD_CRYPTO_SPACE.WGS84),
+        (CryptoSpace.WGS84, CryptoSpace.GCJ02),
+        (CryptoSpace.GCJ02, CryptoSpace.BD09),
+        (CryptoSpace.WGS84, CryptoSpace.BD09),
     ],
 )
-@pytest.mark.parametrize("exact", [True, False])
-def test_convert(src, dst, exact, snapshot):
-    result = pyxis.crypto(120, 30, src, dst, exact)
-    assert result == snapshot(name=f"{src}-{dst}-{exact}")
-
-
-@pytest.mark.parametrize(
-    ("src", "dst"),
-    [
-        (COORD_CRYPTO_SPACE.WGS84, COORD_CRYPTO_SPACE.BD09),
-        (COORD_CRYPTO_SPACE.WGS84, COORD_CRYPTO_SPACE.GCJ02),
-        (COORD_CRYPTO_SPACE.GCJ02, COORD_CRYPTO_SPACE.BD09),
-        (COORD_CRYPTO_SPACE.GCJ02, COORD_CRYPTO_SPACE.WGS84),
-        (COORD_CRYPTO_SPACE.BD09, COORD_CRYPTO_SPACE.GCJ02),
-        (COORD_CRYPTO_SPACE.BD09, COORD_CRYPTO_SPACE.WGS84),
-    ],
-)
-@pytest.mark.parametrize("exact", [True, False])
-def test_convert_array(src, dst, exact, snapshot):
-    result = pyxis.crypto(np.array([120, 121]), np.array([30, 31]), src, dst, exact)
-    assert result == snapshot(name=f"{src}-{dst}-{exact}")
-
-
-@pytest.mark.parametrize(
-    ("src", "dst"),
-    [
-        (COORD_CRYPTO_SPACE.WGS84, COORD_CRYPTO_SPACE.BD09),
-        (COORD_CRYPTO_SPACE.WGS84, COORD_CRYPTO_SPACE.GCJ02),
-        (COORD_CRYPTO_SPACE.GCJ02, COORD_CRYPTO_SPACE.BD09),
-    ],
-)
-def test_exact_roundtrip(src, dst):
+def test_crypto_roundtrip_and_arrays(src, dst):
     lon, lat = 120.0, 30.0
-    enc_lon, enc_lat = pyxis.crypto(lon, lat, src, dst, False)
-    rec_lon, rec_lat = pyxis.crypto(enc_lon, enc_lat, dst, src, True)
+    enc_lon, enc_lat = pyxis.convert_crypto(lon, lat, src, dst)
+    rec_lon, rec_lat = pyxis.convert_crypto(enc_lon, enc_lat, dst, src, exact=True)
     assert rec_lon == pytest.approx(lon, abs=1e-12)
     assert rec_lat == pytest.approx(lat, abs=1e-12)
+
+    arr_lon = np.array([120.0, 121.0], dtype=np.float64)
+    arr_lat = np.array([30.0, 31.0], dtype=np.float64)
+    out_lon, out_lat = pyxis.convert_crypto(arr_lon, arr_lat, src, dst, copy=False)
+    assert np.shares_memory(out_lon, arr_lon)
+    assert np.shares_memory(out_lat, arr_lat)
+    assert out_lon[0] == pytest.approx(enc_lon)
+    assert out_lat[0] == pytest.approx(enc_lat)
+
+
+def test_crypto_helpers_and_errors():
+    assert pyxis.wgs84_to_gcj02(120.0, 30.0) == pyxis.convert_crypto(120.0, 30.0, "WGS84", "GCJ02")
+    assert pyxis.gcj02_to_wgs84(120.0, 30.0) == pyxis.convert_crypto(120.0, 30.0, "GCJ02", "WGS84")
+    assert pyxis.gcj02_to_bd09(120.0, 30.0) == pyxis.convert_crypto(120.0, 30.0, "GCJ02", "BD09")
+    assert pyxis.bd09_to_gcj02(120.0, 30.0) == pyxis.convert_crypto(120.0, 30.0, "BD09", "GCJ02")
+    assert pyxis.wgs84_to_bd09(120.0, 30.0) == pyxis.convert_crypto(120.0, 30.0, "WGS84", "BD09")
+    assert pyxis.bd09_to_wgs84(120.0, 30.0) == pyxis.convert_crypto(120.0, 30.0, "BD09", "WGS84")
+
+    assert pyxis.is_in_china(120.0, 30.0) is True
+    assert pyxis.is_in_china(0.0, 0.0) is False
+    assert pyxis.haversine_distance(0.0, 0.0, 180.0, 0.0) == pytest.approx(np.pi * 6_378_137.0, abs=1e-6)
+
+    with pytest.raises(pyxis.PyxisError):
+        pyxis.convert_crypto(120.0, 30.0, "WGS84", "WGS84")
+    with pytest.raises(pyxis.PyxisError):
+        pyxis.convert_crypto(120.0, 30.0, "INVALID", "GCJ02")

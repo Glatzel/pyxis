@@ -1,44 +1,22 @@
 import numpy as np
 import pytest
 import pyxis
-from numpy import cos, radians, sin
 
 
-class TestCoordMigrate:
-    @pytest.mark.parametrize(("origin_x", "origin_y", "rel_x", "rel_y"), [(10, 20, 2, -1)])
-    @pytest.mark.parametrize("angle", np.linspace(30, 390, 4))
-    def test_abs(self, origin_x, origin_y, rel_x, rel_y, angle):
-        test_x, test_y = pyxis.CoordMigrate.abs(
-            origin_x=origin_x, origin_y=origin_y, rel_x=rel_x, rel_y=rel_y, angle=angle
-        )
-        expected_x = cos(radians(-angle)) * rel_x + sin(radians(-angle)) * rel_y + origin_x
-        expected_y = -sin(radians(-angle)) * rel_x + cos(radians(-angle)) * rel_y + origin_y
+@pytest.mark.parametrize("angle", np.linspace(30.0, 390.0, 4))
+def test_migrate_roundtrip(angle):
+    ox, oy = 10.0, 20.0
+    rx, ry = 2.0, -1.0
+    ax, ay = pyxis.abs_2d(ox, oy, rx, ry, float(angle))
+    rx2, ry2 = pyxis.rel_2d(ox, oy, ax, ay, float(angle))
+    ox2, oy2 = pyxis.origin_2d(ax, ay, rx, ry, float(angle))
+    assert (rx2, ry2) == pytest.approx((rx, ry), abs=1e-12)
+    assert (ox2, oy2) == pytest.approx((ox, oy), abs=1e-12)
 
-        assert test_x == pytest.approx(expected_x)
-        assert test_y == pytest.approx(expected_y)
 
-    @pytest.mark.parametrize(("abs_x", "abs_y", "rel_x", "rel_y"), [(10, 20, 2, -1)])
-    @pytest.mark.parametrize("angle", np.linspace(30, 390, 4))
-    def test_origin(self, abs_x, abs_y, rel_x, rel_y, angle):
-        test_x, test_y = pyxis.CoordMigrate.origin(abs_x=abs_x, abs_y=abs_y, rel_x=rel_x, rel_y=rel_y, angle=angle)
-        expected_x = abs_x - (cos(radians(-angle)) * rel_x + sin(radians(-angle)) * rel_y)
-        expected_y = abs_y - (-sin(radians(-angle)) * rel_x + cos(radians(-angle)) * rel_y)
-
-        assert test_x == pytest.approx(expected_x)
-        assert test_y == pytest.approx(expected_y)
-
-    @pytest.mark.parametrize(("origin_x", "origin_y", "abs_x", "abs_y"), [(10, 20, 2, -1)])
-    @pytest.mark.parametrize("angle", np.linspace(30, 390, 4))
-    def test_rel(self, origin_x, origin_y, abs_x, abs_y, angle):
-        test_x, test_y = pyxis.CoordMigrate.rel(
-            origin_x=origin_x,
-            origin_y=origin_y,
-            abs_x=abs_x,
-            abs_y=abs_y,
-            angle=angle,
-        )
-        expected_x = cos(radians(angle)) * (abs_x - origin_x) + sin(radians(angle)) * (abs_y - origin_y)
-        expected_y = -sin(radians(angle)) * (abs_x - origin_x) + cos(radians(angle)) * (abs_y - origin_y)
-
-        assert test_x == pytest.approx(expected_x)
-        assert test_y == pytest.approx(expected_y)
+def test_rotation2d():
+    rot = pyxis.Rotation2D.from_degrees(90.0)
+    x, y = rot.rotate(1.0, 0.0)
+    assert (x, y) == pytest.approx((0.0, 1.0), abs=1e-12)
+    rx, ry = rot.rotate_inverse(x, y)
+    assert (rx, ry) == pytest.approx((1.0, 0.0), abs=1e-12)

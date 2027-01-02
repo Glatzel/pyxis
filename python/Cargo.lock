@@ -286,12 +286,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "pyxis-proj"
+version = "0.0.46"
+dependencies = [
+ "mischief-api",
+ "num-traits",
+ "pyxis",
+]
+
+[[package]]
 name = "pyxis-py"
 version = "0.0.46"
 dependencies = [
  "numpy",
  "pyo3",
  "pyxis",
+ "pyxis-proj",
  "rayon",
 ]
 

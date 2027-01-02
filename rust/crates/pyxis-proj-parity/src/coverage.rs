@@ -1,5 +1,6 @@
-//! Generates and verifies `docs/proj-coverage.md` and `docs/proj-coverage.json`
-//! by comparing `pyxis_proj::registry` against live `proj` (C++ PROJ).
+//! Generates and verifies `docs/reference/proj-coverage.md` and
+//! `docs/reference/proj-coverage.json` by comparing `pyxis_proj::registry`
+//! against live `proj` (C++ PROJ).
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -213,7 +214,7 @@ pub fn generate_report() -> mischief::Result<CoverageReport> {
     })
 }
 
-/// Renders a [`CoverageReport`] as Markdown (`docs/proj-coverage.md`).
+/// Renders a [`CoverageReport`] as Markdown (`docs/reference/proj-coverage.md`).
 #[must_use]
 pub fn render_markdown(report: &CoverageReport) -> String {
     let mut out = String::new();

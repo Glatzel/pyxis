@@ -6,8 +6,8 @@
 
 - `rust/` — Rust workspace (edition 2024, resolver 3):
   - `rust/crates/pyxis` — Pure-Rust, `#![no_std]` (`alloc` + optional `std`/`libm`/`serde`) coordinate & geodetic library (`crypto`, `datum_compensate`, `ellipsoid`, `gauss_kruger`, `geodetic`, `linear`, `migrate`, `space`, `error`).
-  - `rust/crates/pyxis-proj` — Pure-Rust, `#![no_std]` (`alloc`) PROJ-compatible coordinate transformation engine built on `pyxis` (coverage tracked in `docs/proj-coverage.md`).
-  - `rust/crates/pyxis-proj-parity` — Internal differential test oracle against `proj` and generator for `docs/proj-coverage.{md,json}`.
+  - `rust/crates/pyxis-proj` — Pure-Rust, `#![no_std]` (`alloc`) PROJ-compatible coordinate transformation engine built on `pyxis` (coverage tracked in `docs/reference/proj-coverage.md`).
+  - `rust/crates/pyxis-proj-parity` — Internal differential test oracle against `proj` and generator for `docs/reference/proj-coverage.{md,json}`.
   - `rust/crates/proj-sys` — Raw FFI bindings to PROJ (`bindgen`).
   - `rust/crates/proj` — Safe Rust wrapper over `proj-sys`.
 - `python/` — PyO3 + `numpy` + `rayon` Python extension (`pyxis-py` / `pyxis`) and `pytest` suite.
@@ -66,3 +66,9 @@ pixi run bash -c 'export PROJ_ROOT=$CONDA_PREFIX LD_LIBRARY_PATH=$CONDA_PREFIX/l
 
 - **Snapshots**: Rust tests use `insta` (`tools/pyxis-cli/tests/snapshots/`, `rust/crates/pyxis/src/snapshots/`); Python tests use `syrupy` (`python/tests/__snapshots__/`). Review snapshot diffs carefully before committing.
 - **Commit & PR titles**: Follow Conventional Commits as enforced by `.github/semantic.yml` (`feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`).
+
+## Documentation & Agent Workflow
+
+- Entry point: `docs/README.md` (architecture, roadmap, plans, references).
+- Agent workflow & validation: `docs/agent-workflow.md` and `docs/CONVENTIONS.md`.
+- Check all doc and path links after doc edits: `python3 scripts/check-doc-links.py`.

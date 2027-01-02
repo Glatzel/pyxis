@@ -9,10 +9,10 @@ fn main() -> mischief::Result<()> {
 
     let report = generate_report()?;
     let md = render_markdown(&report);
-    let json = serde_json::to_string_pretty(&report)?;
+    let json = format!("{}\n", serde_json::to_string_pretty(&report)?);
 
     let root = repo_root();
-    let docs_dir = root.join("docs");
+    let docs_dir = root.join("docs").join("reference");
     let md_path = docs_dir.join("proj-coverage.md");
     let json_path = docs_dir.join("proj-coverage.json");
 

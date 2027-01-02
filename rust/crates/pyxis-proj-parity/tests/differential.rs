@@ -229,17 +229,19 @@ fn differential_tools_and_batch_layouts() -> mischief::Result<()> {
 fn coverage_docs_are_in_sync() -> mischief::Result<()> {
     let report = pyxis_proj_parity::coverage::generate_report()?;
     let md = pyxis_proj_parity::coverage::render_markdown(&report);
-    let json = serde_json::to_string_pretty(&report)?;
-    let docs_dir = pyxis_proj_parity::coverage::repo_root().join("docs");
+    let json = format!("{}\n", serde_json::to_string_pretty(&report)?);
+    let docs_dir = pyxis_proj_parity::coverage::repo_root()
+        .join("docs")
+        .join("reference");
     assert_eq!(
         std::fs::read_to_string(docs_dir.join("proj-coverage.md"))?,
         md,
-        "docs/proj-coverage.md is out of date"
+        "docs/reference/proj-coverage.md is out of date"
     );
     assert_eq!(
         std::fs::read_to_string(docs_dir.join("proj-coverage.json"))?,
         json,
-        "docs/proj-coverage.json is out of date"
+        "docs/reference/proj-coverage.json is out of date"
     );
     Ok(())
 }

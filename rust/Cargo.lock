@@ -1553,6 +1553,7 @@ version = "0.0.46"
 dependencies = [
  "faer",
  "float-cmp",
+ "mischief",
  "mischief-api",
  "num-traits",
  "proptest",

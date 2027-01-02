@@ -17,4 +17,9 @@ serde = { workspace = true, optional = true }
 
 [dev-dependencies]
 float-cmp.workspace = true
+mischief = { workspace = true, features = ["fancy"] }
 proptest.workspace = true
+
+[[example]]
+name = "helmert"
+test = true

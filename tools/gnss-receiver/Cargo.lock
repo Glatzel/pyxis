@@ -1693,10 +1693,10 @@ dependencies = [
  "clerk",
  "derive-getters",
  "envoy",
+ "mischief-api",
  "num_enum",
  "proj-sys",
  "strum",
- "thiserror 2.0.31",
 ]
 
 [[package]]
@@ -1722,6 +1722,7 @@ dependencies = [
 name = "pyxis"
 version = "0.0.46"
 dependencies = [
+ "mischief-api",
  "num-traits",
  "serde",
 ]

@@ -13,7 +13,8 @@ pub fn py_datum_compensate(
     x0: f64,
     y0: f64,
 ) -> Result<pyo3::Bound<'_, PyTuple>, PyErr> {
-    let processor = pyxis::DatumCompensate::new(hb, r, x0, y0);
+    let processor = pyxis::DatumCompensate::new(hb, r, x0, y0)
+        .map_err(|e| pyo3::exceptions::PyValueError::new_err(e.to_string()))?;
     if let (Ok(xc_ref), Ok(yc_ref)) = (
         xc_py.cast_bound::<PyArrayDyn<f64>>(py),
         yc_py.cast_bound::<PyArrayDyn<f64>>(py),

@@ -8,49 +8,17 @@ pub struct ContextTransform {
 
 impl ContextTransform {
     pub fn crypto(&mut self, from: CryptoSpace, to: CryptoSpace) {
-        (self.x, self.y) = match (from, to) {
-            (CryptoSpace::BD09, CryptoSpace::GCJ02) => pyxis::crypto::crypto_exact(
-                self.x,
-                self.y,
-                pyxis::crypto::bd09_to_gcj02,
-                pyxis::crypto::gcj02_to_bd09,
-                1e-17,
-                &pyxis::crypto::CryptoThresholdMode::LonLat,
-                1000,
-            ),
-            (CryptoSpace::BD09, CryptoSpace::WGS84) => pyxis::crypto::crypto_exact(
-                self.x,
-                self.y,
-                pyxis::crypto::bd09_to_wgs84,
-                pyxis::crypto::wgs84_to_bd09,
-                1e-17,
-                &pyxis::crypto::CryptoThresholdMode::LonLat,
-                1000,
-            ),
-            (CryptoSpace::GCJ02, CryptoSpace::BD09) => pyxis::crypto::gcj02_to_bd09(self.x, self.y),
-            (CryptoSpace::GCJ02, CryptoSpace::WGS84) => pyxis::crypto::crypto_exact(
-                self.x,
-                self.y,
-                pyxis::crypto::gcj02_to_wgs84,
-                pyxis::crypto::wgs84_to_gcj02,
-                1e-17,
-                &pyxis::crypto::CryptoThresholdMode::LonLat,
-                1000,
-            ),
-            (CryptoSpace::WGS84, CryptoSpace::BD09) => pyxis::crypto::wgs84_to_bd09(self.x, self.y),
-            (CryptoSpace::WGS84, CryptoSpace::GCJ02) => {
-                pyxis::crypto::wgs84_to_gcj02(self.x, self.y)
-            }
-            _ => {
-                clerk::warn!("Nothing changes from <{from}> to <{to}>.");
-                (self.x, self.y)
-            }
-        };
+        if from == to {
+            clerk::warn!("Nothing changes from <{from}> to <{to}>.");
+        } else {
+            (self.x, self.y) = from.convert(to, self.x, self.y, true);
+        }
     }
 
-    pub fn datum_compensate(&mut self, hb: f64, r: f64, x0: f64, y0: f64) {
-        let processor = pyxis::DatumCompensate::new(hb, r, x0, y0);
+    pub fn datum_compensate(&mut self, hb: f64, r: f64, x0: f64, y0: f64) -> mischief::Result<()> {
+        let processor = pyxis::DatumCompensate::new(hb, r, x0, y0)?;
         (self.x, self.y) = processor.transform(self.x, self.y);
+        Ok(())
     }
     pub fn migrate2d(
         &mut self,
@@ -61,30 +29,28 @@ impl ContextTransform {
         rotate: f64,
         unit: RotateUnit,
     ) {
-        let rotate = match unit {
-            options::RotateUnit::Degrees => rotate.to_radians(),
-            _ => rotate,
+        let rotation = match unit {
+            options::RotateUnit::Degrees => pyxis::Rotation2D::from_degrees(rotate),
+            options::RotateUnit::Radians => pyxis::Rotation2D::from_radians(rotate),
         };
-
-        let rotate_matrix = pyxis::rotate_matrix_2d(rotate);
         (self.x, self.y) = match (given, another) {
             (MigrateOption2d::Absolute, MigrateOption2d::Origin) => {
-                pyxis::migrate::rel_2d(another_x, another_y, self.x, self.y, &rotate_matrix)
+                pyxis::migrate::rel_2d(another_x, another_y, self.x, self.y, rotation)
             }
             (MigrateOption2d::Origin, MigrateOption2d::Absolute) => {
-                pyxis::migrate::rel_2d(self.x, self.y, another_x, another_y, &rotate_matrix)
+                pyxis::migrate::rel_2d(self.x, self.y, another_x, another_y, rotation)
             }
             (MigrateOption2d::Absolute, MigrateOption2d::Relative) => {
-                pyxis::migrate::origin_2d(self.x, self.y, another_x, another_y, &rotate_matrix)
+                pyxis::migrate::origin_2d(self.x, self.y, another_x, another_y, rotation)
             }
             (MigrateOption2d::Relative, MigrateOption2d::Absolute) => {
-                pyxis::migrate::origin_2d(another_x, another_y, self.x, self.y, &rotate_matrix)
+                pyxis::migrate::origin_2d(another_x, another_y, self.x, self.y, rotation)
             }
             (MigrateOption2d::Relative, MigrateOption2d::Origin) => {
-                pyxis::migrate::abs_2d(another_x, another_y, self.x, self.y, &rotate_matrix)
+                pyxis::migrate::abs_2d(another_x, another_y, self.x, self.y, rotation)
             }
             (MigrateOption2d::Origin, MigrateOption2d::Relative) => {
-                pyxis::migrate::abs_2d(self.x, self.y, another_x, another_y, &rotate_matrix)
+                pyxis::migrate::abs_2d(self.x, self.y, another_x, another_y, rotation)
             }
 
             (given, another) => {

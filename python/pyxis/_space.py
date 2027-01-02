@@ -50,7 +50,7 @@ def space(
     if (
         (str(from_space).upper() not in COORD_SPACE.list())
         or (str(to_space).upper() not in COORD_SPACE.list())
-        or str(to_space).upper() == str(from_space).lower()
+        or str(to_space).upper() == str(from_space).upper()
     ):
         msg = f"from `{from_space}` to `{to_space}`."
         raise TypeError(msg)

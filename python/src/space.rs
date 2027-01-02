@@ -28,9 +28,9 @@ fn get_space_fn(from: &str, to: &str) -> Result<impl Fn(f64, f64, f64) -> (f64, 
             Ok(spherical_to_cylindrical as fn(f64, f64, f64) -> (f64, f64, f64))
         }
 
-        _ => Err(pyo3::exceptions::PyTypeError::new_err(
-            "Unsupported input: from: {from}, to: {to}",
-        )),
+        _ => Err(pyo3::exceptions::PyTypeError::new_err(format!(
+            "Unsupported input: from: {from}, to: {to}"
+        ))),
     }
 }
 #[pyfunction]
@@ -42,7 +42,7 @@ pub fn py_space(
     from: String,
     to: String,
 ) -> Result<pyo3::Bound<'_, PyTuple>, PyErr> {
-    let space_fn = get_space_fn(&from, &to).unwrap();
+    let space_fn = get_space_fn(&from, &to)?;
     if let (Ok(x_ref), Ok(y_ref), Ok(z_ref)) = (
         x_py.cast_bound::<PyArrayDyn<f64>>(py),
         y_py.cast_bound::<PyArrayDyn<f64>>(py),

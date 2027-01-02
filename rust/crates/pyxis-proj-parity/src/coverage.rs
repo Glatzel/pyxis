@@ -214,7 +214,8 @@ pub fn generate_report() -> mischief::Result<CoverageReport> {
     })
 }
 
-/// Renders a [`CoverageReport`] as Markdown (`docs/reference/proj-coverage.md`).
+/// Renders a [`CoverageReport`] as Markdown
+/// (`docs/reference/proj-coverage.md`).
 #[must_use]
 pub fn render_markdown(report: &CoverageReport) -> String {
     let mut out = String::new();

@@ -63,7 +63,7 @@ def convert_space(
         Source and target coordinate spaces.
     copy : bool, default True
         If ``True``, return newly allocated ``float64`` arrays; if ``False``,
-        mutate contiguous writeable ``float64`` NumPy arrays in place.
+        mutate contiguous writable ``float64`` NumPy arrays in place.
 
     Returns
     -------
@@ -80,7 +80,21 @@ def cartesian_to_polar(x: ArrayLike, y: ArrayLike, *, copy: bool = True) -> tupl
 def cartesian_to_polar(
     x: float | ArrayLike, y: float | ArrayLike, *, copy: bool = True
 ) -> tuple[float, float] | tuple[FloatArray, FloatArray]:
-    """Convert 2D Cartesian ``(x, y)`` coordinates to polar ``(r, theta_rad)``."""
+    """Convert 2D Cartesian ``(x, y)`` coordinates to polar ``(r, theta_rad)``.
+
+    Parameters
+    ----------
+    x, y : float or ArrayLike
+        Input 2D Cartesian coordinates.
+    copy : bool, default True
+        If ``True``, return newly allocated ``float64`` arrays; if ``False``,
+        mutate contiguous writable ``float64`` NumPy arrays in place.
+
+    Returns
+    -------
+    tuple[float, float] or tuple[NDArray[np.float64], NDArray[np.float64]]
+        Converted ``(r, theta_rad)`` polar coordinates.
+    """
     return _cartesian_to_polar(x, y, copy=copy)
 
 
@@ -91,7 +105,21 @@ def polar_to_cartesian(r: ArrayLike, theta: ArrayLike, *, copy: bool = True) -> 
 def polar_to_cartesian(
     r: float | ArrayLike, theta: float | ArrayLike, *, copy: bool = True
 ) -> tuple[float, float] | tuple[FloatArray, FloatArray]:
-    """Convert 2D polar ``(r, theta_rad)`` coordinates to Cartesian ``(x, y)``."""
+    """Convert 2D polar ``(r, theta_rad)`` coordinates to Cartesian ``(x, y)``.
+
+    Parameters
+    ----------
+    r, theta : float or ArrayLike
+        Input radius and angle in radians.
+    copy : bool, default True
+        If ``True``, return newly allocated ``float64`` arrays; if ``False``,
+        mutate contiguous writable ``float64`` NumPy arrays in place.
+
+    Returns
+    -------
+    tuple[float, float] or tuple[NDArray[np.float64], NDArray[np.float64]]
+        Converted ``(x, y)`` Cartesian coordinates.
+    """
     return _polar_to_cartesian(r, theta, copy=copy)
 
 

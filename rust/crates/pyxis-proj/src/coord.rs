@@ -432,12 +432,7 @@ impl<'a> CoordBatchMut<'a> {
     /// Borrows all mutable axis slices simultaneously.
     #[inline]
     pub fn axes_mut(&mut self) -> AxesMut<'_> {
-        (
-            self.x,
-            self.y,
-            self.z.as_deref_mut(),
-            self.t.as_deref_mut(),
-        )
+        (self.x, self.y, self.z.as_deref_mut(), self.t.as_deref_mut())
     }
 
     /// Returns the number of coordinates in the batch.

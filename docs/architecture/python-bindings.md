@@ -10,9 +10,9 @@ The `python/` package (`pyxis`) exposes `pyxis`, `pyxis-fit`, and `pyxis-proj` t
 
 ## Zero-Copy Columnar & `copy` Semantics
 
-- Every coordinate function and transformer method accepts either Python/NumPy scalars or array-like inputs of arbitrary shape (`1D`, `2D`, `ND`).
+- Every coordinate function and transformer method accepts either Python/NumPy scalars or array-like inputs of arbitrary shape (`1D`, `2D`, `N-D`).
 - **`copy=True` (default)**: Converts inputs into fresh C-contiguous `float64` NumPy arrays preserving shape, transforms them in Rust, and returns new arrays.
-- **`copy=False`**: Validates that every input array is a C-contiguous, writeable `float64` `numpy.ndarray`, verifies matching shapes and non-aliasing pointers, and mutates the underlying buffers **in-place with zero copies**.
+- **`copy=False`**: Validates that every input array is a C-contiguous, writable `float64` `numpy.ndarray`, verifies matching shapes and non-aliasing pointers, and mutates the underlying buffers **in-place with zero copies**.
 - `Transformer` and `Pipeline` pass `&mut [f64]` slices directly into `pyxis_proj`'s `CoordBatchMut` columnar path, while element-wise `pyxis` operations and `pyxis-fit` least-squares solves release the GIL (`py.detach`) and parallelize element-wise loops via `rayon` for large arrays.
 
 ## Exceptions & Typing

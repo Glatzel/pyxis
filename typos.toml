@@ -1,5 +1,6 @@
-files.extend-exclude = ["CHANGELOG.md", "lcov.info", "*.junit.xml"]
+files.extend-exclude = ["CHANGELOG.md", "docs/reference/proj-coverage.json", "docs/reference/proj-coverage.md", "lcov.info", "*.junit.xml"]
 
 [default.extend-identifiers]
 consts = "consts"
 ratatui = "ratatui"
+writeable = "writeable"

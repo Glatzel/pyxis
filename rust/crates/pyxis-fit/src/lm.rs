@@ -132,7 +132,8 @@ pub(crate) fn solve_lm<P: LeastSquaresProblem>(
             if s > 0.0 { s } else { 1.0 }
         };
 
-        // Check scaled gradient optimality: max_j |J_j^T r| / max(d_j * ||r||, 1.0) <= gtol.
+        // Check scaled gradient optimality: max_j |J_j^T r| / max(d_j * ||r||,
+        // 1.0) <= gtol.
         let r_norm = (2.0 * cost).sqrt();
         let mut max_grad = 0.0_f64;
         for col in 0..p {
@@ -148,7 +149,8 @@ pub(crate) fn solve_lm<P: LeastSquaresProblem>(
             });
         }
 
-        // Inner damping loop: try steps until one decreases cost or step vanishes.
+        // Inner damping loop: try steps until one decreases cost or step
+        // vanishes.
         let mut accepted = false;
         while !accepted {
             let sqrt_lambda = lambda.sqrt();
@@ -256,7 +258,9 @@ pub(crate) fn solve_lm<P: LeastSquaresProblem>(
                 lambda = (lambda * nu).min(1e16);
                 nu *= 2.0;
                 if lambda >= 1e16 {
-                    if max_grad <= config.gtol.max(1e-8) || d_delta_norm <= config.xtol * (d_x_norm + 1.0) {
+                    if max_grad <= config.gtol.max(1e-8)
+                        || d_delta_norm <= config.xtol * (d_x_norm + 1.0)
+                    {
                         return Ok(LmSolution {
                             params: x,
                             evaluations,

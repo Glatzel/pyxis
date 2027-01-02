@@ -54,12 +54,6 @@ pub fn is_in_china(lon: f64, lat: f64) -> bool { pyxis::crypto::is_in_china(lon,
 
 #[pyfunction]
 #[pyo3(signature = (lon1, lat1, lon2, lat2, semi_major_axis = 6_378_137.0))]
-pub fn haversine_distance(
-    lon1: f64,
-    lat1: f64,
-    lon2: f64,
-    lat2: f64,
-    semi_major_axis: f64,
-) -> f64 {
+pub fn haversine_distance(lon1: f64, lat1: f64, lon2: f64, lat2: f64, semi_major_axis: f64) -> f64 {
     pyxis::crypto::haversine_distance(lon1, lat1, lon2, lat2, semi_major_axis)
 }

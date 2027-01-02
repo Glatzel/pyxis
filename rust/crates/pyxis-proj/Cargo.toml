@@ -9,16 +9,6 @@ libm = ["num-traits/libm", "pyxis/libm"]
 serde = ["dep:serde", "pyxis/serde"]
 std = ["mischief-api/std", "num-traits/std", "pyxis/std"]
 
-[dependencies]
-mischief-api = { workspace = true, default-features = false }
-num-traits = { workspace = true, default-features = false }
-pyxis = { workspace = true, default-features = false }
-serde = { workspace = true, optional = true }
-
-[dev-dependencies]
-float-cmp.workspace = true
-mischief = { workspace = true, features = ["fancy"] }
-
 [[example]]
 name = "convert"
 test = true
@@ -34,3 +24,13 @@ test = true
 [[example]]
 name = "typed_operations"
 test = true
+
+[dependencies]
+mischief-api = { workspace = true, default-features = false }
+num-traits = { workspace = true, default-features = false }
+pyxis = { workspace = true, default-features = false }
+serde = { workspace = true, optional = true }
+
+[dev-dependencies]
+float-cmp.workspace = true
+mischief = { workspace = true, features = ["fancy"] }

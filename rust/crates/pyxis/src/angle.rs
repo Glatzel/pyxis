@@ -92,7 +92,12 @@ mod tests {
         let (d, m, s) = angle_to_dms(30.76_f64);
         assert_eq!((d, m), (30.0, 45.0));
         assert_approx_eq!(f64, s, 36.0, epsilon = 1e-11);
-        assert_approx_eq!(f64, dms_to_angle(30.0_f64, 45.0, 36.0), 30.76, epsilon = 1e-14);
+        assert_approx_eq!(
+            f64,
+            dms_to_angle(30.0_f64, 45.0, 36.0),
+            30.76,
+            epsilon = 1e-14
+        );
 
         let (d, m, s) = angle_to_dms(-30.76_f64);
         assert_eq!((d, m), (-30.0, -45.0));

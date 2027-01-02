@@ -234,12 +234,12 @@ fn coverage_docs_are_in_sync() -> mischief::Result<()> {
         .join("docs")
         .join("reference");
     assert_eq!(
-        std::fs::read_to_string(docs_dir.join("proj-coverage.md"))?,
+        std::fs::read_to_string(docs_dir.join("proj-coverage.md"))?.replace("\r\n", "\n"),
         md,
         "docs/reference/proj-coverage.md is out of date"
     );
     assert_eq!(
-        std::fs::read_to_string(docs_dir.join("proj-coverage.json"))?,
+        std::fs::read_to_string(docs_dir.join("proj-coverage.json"))?.replace("\r\n", "\n"),
         json,
         "docs/reference/proj-coverage.json is out of date"
     );

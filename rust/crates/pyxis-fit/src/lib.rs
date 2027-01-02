@@ -2,8 +2,8 @@
 //! transformations, backed by `faer`.
 //!
 //! Currently supports 3-, 6-, and 7-parameter 3D Helmert fitting with optional
-//! exact `SO(3)` rotation, EPSG 9606/9607 conventions, analytical Jacobians, and
-//! centroid conditioning for ECEF coordinates.
+//! exact `SO(3)` rotation, EPSG 9606/9607 conventions, analytical Jacobians,
+//! and centroid conditioning for ECEF coordinates.
 
 #![no_std]
 

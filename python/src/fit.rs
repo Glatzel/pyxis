@@ -20,10 +20,7 @@ pub struct PyHelmertFitResult {
 }
 
 impl PyHelmertFitResult {
-    fn from_report<P>(
-        params: Vec<f64>,
-        report: FitReport<P>,
-    ) -> Self {
+    fn from_report<P>(params: Vec<f64>, report: FitReport<P>) -> Self {
         let n_points = report.residuals.len();
         let mut residuals = Vec::with_capacity(n_points * 3);
         for r in report.residuals {
@@ -78,7 +75,11 @@ impl PyHelmertFitResult {
     }
 }
 
-fn extract_points_3d(py: Python<'_>, obj: &Bound<'_, PyAny>, name: &str) -> PyResult<Vec<[f64; 3]>> {
+fn extract_points_3d(
+    py: Python<'_>,
+    obj: &Bound<'_, PyAny>,
+    name: &str,
+) -> PyResult<Vec<[f64; 3]>> {
     let np = PyModule::import(py, "numpy")?;
     let arr_obj = np.call_method1("ascontiguousarray", (obj, np.getattr("float64")?))?;
     let arr = arr_obj

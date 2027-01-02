@@ -11,6 +11,6 @@ build-backend = "maturin"
 
 [tool.maturin]
 features = ["pyo3/extension-module"]
+include = ["pyxis/py.typed", "pyxis/*.pyi"]
 module-name = "pyxis._core"
 python-packages = ["pyxis"]
-include = ["pyxis/py.typed", "pyxis/*.pyi"]

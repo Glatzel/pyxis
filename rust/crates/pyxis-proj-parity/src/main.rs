@@ -17,8 +17,12 @@ fn main() -> mischief::Result<()> {
     let json_path = docs_dir.join("proj-coverage.json");
 
     if check_only {
-        let existing_md = fs::read_to_string(&md_path).unwrap_or_default();
-        let existing_json = fs::read_to_string(&json_path).unwrap_or_default();
+        let existing_md = fs::read_to_string(&md_path)
+            .unwrap_or_default()
+            .replace("\r\n", "\n");
+        let existing_json = fs::read_to_string(&json_path)
+            .unwrap_or_default()
+            .replace("\r\n", "\n");
         if existing_md != md || existing_json != json {
             mischief::bail!(
                 "PROJ coverage docs are out of date; run `cargo run -p pyxis-proj-parity -- --write`"

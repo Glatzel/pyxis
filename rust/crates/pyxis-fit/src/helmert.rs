@@ -48,7 +48,8 @@ pub struct HelmertOptions {
     pub xtol: f64,
     /// Tolerance on scaled gradient optimality.
     pub gtol: f64,
-    /// Optional maximum number of outer iterations (`None` uses `200 * (p + 1)`).
+    /// Optional maximum number of outer iterations (`None` uses `200 * (p +
+    /// 1)`).
     pub max_iterations: Option<usize>,
     /// Shift source points by their centroid during optimization to eliminate
     /// translation-rotation/scale coupling on large ECEF coordinates.
@@ -113,7 +114,9 @@ pub struct Helmert6Params {
 impl Helmert6Params {
     /// Returns `[tx, ty, tz, rx, ry, rz]`.
     #[must_use]
-    pub const fn to_array(self) -> [f64; 6] { [self.tx, self.ty, self.tz, self.rx, self.ry, self.rz] }
+    pub const fn to_array(self) -> [f64; 6] {
+        [self.tx, self.ty, self.tz, self.rx, self.ry, self.rz]
+    }
 
     /// Returns rotations `[rx, ry, rz]` converted to arcseconds.
     #[must_use]
@@ -140,7 +143,8 @@ impl Helmert6Params {
 }
 
 /// 7-parameter Helmert transform `(tx, ty, tz, rx, ry, rz, scale)` with
-/// rotations in radians and dimensionless scale offset `s` (multiplier `1 + s`).
+/// rotations in radians and dimensionless scale offset `s` (multiplier `1 +
+/// s`).
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct Helmert7Params {
@@ -550,7 +554,13 @@ fn solve_helmert(
 
     let shifted_src: Vec<[f64; 3]> = if options.center_points {
         src.iter()
-            .map(|pt| [pt[0] - centroid[0], pt[1] - centroid[1], pt[2] - centroid[2]])
+            .map(|pt| {
+                [
+                    pt[0] - centroid[0],
+                    pt[1] - centroid[1],
+                    pt[2] - centroid[2],
+                ]
+            })
             .collect()
     } else {
         vec![]
@@ -606,7 +616,8 @@ fn solve_helmert(
         HelmertMode::P7 => sol.params[6],
     };
 
-    // Unshift translation back to original frame: t = t' - (1 + s) * R(r) * centroid.
+    // Unshift translation back to original frame: t = t' - (1 + s) * R(r) *
+    // centroid.
     if options.center_points {
         let r_mat = rotation_matrix_for(rot, options.convention, options.exact);
         let rc = mat_vec(&r_mat, centroid);
@@ -646,7 +657,13 @@ pub fn fit_helmert3(
     validate_common(source_points, target_points, "helmert3", 1, options)?;
     let init = initial.to_array();
     validate_initial(&init)?;
-    let s = solve_helmert(source_points, target_points, &init, HelmertMode::P3, options)?;
+    let s = solve_helmert(
+        source_points,
+        target_points,
+        &init,
+        HelmertMode::P3,
+        options,
+    )?;
     Ok(FitReport {
         params: Helmert3Params {
             tx: s.params[0],
@@ -679,7 +696,13 @@ pub fn fit_helmert6(
     validate_common(source_points, target_points, "helmert6", 2, options)?;
     let init = initial.to_array();
     validate_initial(&init)?;
-    let s = solve_helmert(source_points, target_points, &init, HelmertMode::P6, options)?;
+    let s = solve_helmert(
+        source_points,
+        target_points,
+        &init,
+        HelmertMode::P6,
+        options,
+    )?;
     Ok(FitReport {
         params: Helmert6Params {
             tx: s.params[0],
@@ -716,7 +739,13 @@ pub fn fit_helmert7(
     validate_common(source_points, target_points, "helmert7", 3, options)?;
     let init = initial.to_array();
     validate_initial(&init)?;
-    let s = solve_helmert(source_points, target_points, &init, HelmertMode::P7, options)?;
+    let s = solve_helmert(
+        source_points,
+        target_points,
+        &init,
+        HelmertMode::P7,
+        options,
+    )?;
     Ok(FitReport {
         params: Helmert7Params {
             tx: s.params[0],
@@ -761,8 +790,13 @@ mod tests {
             tz: 3.0,
         };
         let dst: Vec<[f64; 3]> = src.iter().map(|&p| truth.apply(p)).collect();
-        let rep = fit_helmert3(&src, &dst, Helmert3Params::default(), &HelmertOptions::default())
-            .unwrap();
+        let rep = fit_helmert3(
+            &src,
+            &dst,
+            Helmert3Params::default(),
+            &HelmertOptions::default(),
+        )
+        .unwrap();
         assert_approx_eq!(f64, rep.params.tx, truth.tx, epsilon = 1e-9);
         assert_approx_eq!(f64, rep.params.ty, truth.ty, epsilon = 1e-9);
         assert_approx_eq!(f64, rep.params.tz, truth.tz, epsilon = 1e-9);
@@ -838,7 +872,8 @@ mod tests {
 
     #[test]
     fn test_fit_helmert7_large_ecef_centered() {
-        // Regional network on Earth's surface (~6.37e6 m offset, ~10 km spread).
+        // Regional network on Earth's surface (~6.37e6 m offset, ~10 km
+        // spread).
         let base = [-2_764_000.0, 4_787_000.0, 3_170_000.0];
         let offsets = [
             [0.0, 0.0, 0.0],
@@ -902,7 +937,12 @@ mod tests {
             })
         ));
         assert!(matches!(
-            fit_helmert3(&[[f64::NAN, 0.0, 0.0]], &[[0.0, 0.0, 0.0]], Helmert3Params::default(), &opts),
+            fit_helmert3(
+                &[[f64::NAN, 0.0, 0.0]],
+                &[[0.0, 0.0, 0.0]],
+                Helmert3Params::default(),
+                &opts
+            ),
             Err(FitError::NonFiniteInput {
                 field: "source_points"
             })
@@ -912,10 +952,7 @@ mod tests {
                 &src,
                 &src,
                 Helmert3Params::default(),
-                &HelmertOptions {
-                    ftol: -1.0,
-                    ..opts
-                }
+                &HelmertOptions { ftol: -1.0, ..opts }
             ),
             Err(FitError::InvalidOption { .. })
         ));

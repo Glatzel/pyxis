@@ -22,19 +22,21 @@ pub fn extract_input<'py>(
 
     if !copy {
         let arr = obj.cast::<PyArrayDyn<f64>>().map_err(|_| {
-            PyTypeError::new_err("copy=False requires a C-contiguous, writeable float64 numpy.ndarray")
+            PyTypeError::new_err(
+                "copy=False requires a C-contiguous, writable float64 numpy.ndarray",
+            )
         })?;
         if !arr.is_c_contiguous() {
             return Err(PyValueError::new_err(
                 "copy=False requires C-contiguous float64 numpy.ndarray",
             ));
         }
-        // Validate writeability via numpy flags
+        // Validate writability via numpy flags
         let flags = arr.getattr("flags")?;
-        let writeable: bool = flags.getattr("writeable")?.extract()?;
-        if !writeable {
+        let writable: bool = flags.getattr("writeable")?.extract()?;
+        if !writable {
             return Err(PyValueError::new_err(
-                "copy=False requires a writeable numpy.ndarray",
+                "copy=False requires a writable numpy.ndarray",
             ));
         }
         return Ok(BufferOrScalar::Array(arr.clone()));
@@ -46,9 +48,9 @@ pub fn extract_input<'py>(
     kwargs.set_item("order", "C")?;
     kwargs.set_item("copy", true)?;
     let arr_obj = np.call_method("array", (obj,), Some(&kwargs))?;
-    let arr = arr_obj.cast_into::<PyArrayDyn<f64>>().map_err(|_| {
-        PyTypeError::new_err("input must be a float or array-like of floats")
-    })?;
+    let arr = arr_obj
+        .cast_into::<PyArrayDyn<f64>>()
+        .map_err(|_| PyTypeError::new_err("input must be a float or array-like of floats"))?;
     if arr.ndim() == 0 {
         let val: f64 = arr.getattr("item")?.call0()?.extract()?;
         return Ok(BufferOrScalar::Scalar(val));
@@ -107,7 +109,10 @@ pub fn map_2_to_2<'py, F>(
 where
     F: Fn(f64, f64) -> (f64, f64) + Sync + Send,
 {
-    match (extract_input(py, x_obj, copy)?, extract_input(py, y_obj, copy)?) {
+    match (
+        extract_input(py, x_obj, copy)?,
+        extract_input(py, y_obj, copy)?,
+    ) {
         (BufferOrScalar::Scalar(x), BufferOrScalar::Scalar(y)) => {
             let (ox, oy) = f(x, y);
             Ok((
@@ -165,11 +170,7 @@ where
         extract_input(py, y_obj, copy)?,
         extract_input(py, z_obj, copy)?,
     ) {
-        (
-            BufferOrScalar::Scalar(x),
-            BufferOrScalar::Scalar(y),
-            BufferOrScalar::Scalar(z),
-        ) => {
+        (BufferOrScalar::Scalar(x), BufferOrScalar::Scalar(y), BufferOrScalar::Scalar(z)) => {
             let (ox, oy, oz) = f(x, y, z)?;
             Ok((
                 ox.into_pyobject(py)?.into_any().unbind(),
@@ -305,11 +306,9 @@ where
         extract_input(py, y_obj, true)?,
         extract_input(py, z_obj, true)?,
     ) {
-        (
-            BufferOrScalar::Scalar(x),
-            BufferOrScalar::Scalar(y),
-            BufferOrScalar::Scalar(z),
-        ) => Ok(f(x, y, z).into_pyobject(py)?.into_any().unbind()),
+        (BufferOrScalar::Scalar(x), BufferOrScalar::Scalar(y), BufferOrScalar::Scalar(z)) => {
+            Ok(f(x, y, z).into_pyobject(py)?.into_any().unbind())
+        }
         (
             BufferOrScalar::Array(x_arr),
             BufferOrScalar::Array(y_arr),

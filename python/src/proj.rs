@@ -102,10 +102,16 @@ fn run_pipeline<'py>(
             None,
         ) => {
             if xa.shape() != ya.shape() || xa.shape() != za.shape() {
-                return Err(PyValueError::new_err("mismatched array shapes across x, y, z"));
+                return Err(PyValueError::new_err(
+                    "mismatched array shapes across x, y, z",
+                ));
             }
             if !copy {
-                ensure_distinct_ptrs(&[xa.data() as usize, ya.data() as usize, za.data() as usize])?;
+                ensure_distinct_ptrs(&[
+                    xa.data() as usize,
+                    ya.data() as usize,
+                    za.data() as usize,
+                ])?;
             }
             let xs = unsafe { xa.as_slice_mut() }
                 .map_err(|_| PyValueError::new_err("x array must be C-contiguous"))?;
@@ -311,9 +317,7 @@ pub fn supported_ellipsoids() -> Vec<&'static str> {
 }
 
 #[pyfunction]
-pub fn supported_units() -> Vec<&'static str> {
-    registry::units().iter().map(|u| u.id).collect()
-}
+pub fn supported_units() -> Vec<&'static str> { registry::units().iter().map(|u| u.id).collect() }
 
 #[pyfunction]
 pub fn supported_prime_meridians() -> Vec<&'static str> {

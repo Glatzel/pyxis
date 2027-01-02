@@ -73,7 +73,7 @@ def convert_crypto(
         Use iterative inversion (~1e-13 deg precision) for reverse directions.
     copy : bool, default True
         If ``True``, return newly allocated ``float64`` arrays; if ``False``,
-        mutate contiguous writeable ``float64`` NumPy arrays in place.
+        mutate contiguous writable ``float64`` NumPy arrays in place.
 
     Returns
     -------
@@ -95,7 +95,21 @@ def wgs84_to_gcj02(lon: ArrayLike, lat: ArrayLike, *, copy: bool = True) -> tupl
 def wgs84_to_gcj02(
     lon: float | ArrayLike, lat: float | ArrayLike, *, copy: bool = True
 ) -> tuple[float, float] | tuple[FloatArray, FloatArray]:
-    """Convert ``WGS84`` ``(lon, lat)`` coordinates in degrees to ``GCJ02``."""
+    """Convert ``WGS84`` ``(lon, lat)`` coordinates in degrees to ``GCJ02``.
+
+    Parameters
+    ----------
+    lon, lat : float or ArrayLike
+        Input longitude and latitude in degrees.
+    copy : bool, default True
+        If ``True``, return newly allocated ``float64`` arrays; if ``False``,
+        mutate contiguous writable ``float64`` NumPy arrays in place.
+
+    Returns
+    -------
+    tuple[float, float] or tuple[NDArray[np.float64], NDArray[np.float64]]
+        Converted ``(lon, lat)`` coordinates in degrees.
+    """
     return _wgs84_to_gcj02(lon, lat, copy=copy)
 
 
@@ -106,7 +120,21 @@ def gcj02_to_wgs84(lon: ArrayLike, lat: ArrayLike, *, copy: bool = True) -> tupl
 def gcj02_to_wgs84(
     lon: float | ArrayLike, lat: float | ArrayLike, *, copy: bool = True
 ) -> tuple[float, float] | tuple[FloatArray, FloatArray]:
-    """Convert ``GCJ02`` ``(lon, lat)`` coordinates in degrees to ``WGS84``."""
+    """Convert ``GCJ02`` ``(lon, lat)`` coordinates in degrees to ``WGS84``.
+
+    Parameters
+    ----------
+    lon, lat : float or ArrayLike
+        Input longitude and latitude in degrees.
+    copy : bool, default True
+        If ``True``, return newly allocated ``float64`` arrays; if ``False``,
+        mutate contiguous writable ``float64`` NumPy arrays in place.
+
+    Returns
+    -------
+    tuple[float, float] or tuple[NDArray[np.float64], NDArray[np.float64]]
+        Converted ``(lon, lat)`` coordinates in degrees.
+    """
     return _gcj02_to_wgs84(lon, lat, copy=copy)
 
 
@@ -117,7 +145,21 @@ def gcj02_to_bd09(lon: ArrayLike, lat: ArrayLike, *, copy: bool = True) -> tuple
 def gcj02_to_bd09(
     lon: float | ArrayLike, lat: float | ArrayLike, *, copy: bool = True
 ) -> tuple[float, float] | tuple[FloatArray, FloatArray]:
-    """Convert ``GCJ02`` ``(lon, lat)`` coordinates in degrees to ``BD09``."""
+    """Convert ``GCJ02`` ``(lon, lat)`` coordinates in degrees to ``BD09``.
+
+    Parameters
+    ----------
+    lon, lat : float or ArrayLike
+        Input longitude and latitude in degrees.
+    copy : bool, default True
+        If ``True``, return newly allocated ``float64`` arrays; if ``False``,
+        mutate contiguous writable ``float64`` NumPy arrays in place.
+
+    Returns
+    -------
+    tuple[float, float] or tuple[NDArray[np.float64], NDArray[np.float64]]
+        Converted ``(lon, lat)`` coordinates in degrees.
+    """
     return _gcj02_to_bd09(lon, lat, copy=copy)
 
 
@@ -128,7 +170,21 @@ def bd09_to_gcj02(lon: ArrayLike, lat: ArrayLike, *, copy: bool = True) -> tuple
 def bd09_to_gcj02(
     lon: float | ArrayLike, lat: float | ArrayLike, *, copy: bool = True
 ) -> tuple[float, float] | tuple[FloatArray, FloatArray]:
-    """Convert ``BD09`` ``(lon, lat)`` coordinates in degrees to ``GCJ02``."""
+    """Convert ``BD09`` ``(lon, lat)`` coordinates in degrees to ``GCJ02``.
+
+    Parameters
+    ----------
+    lon, lat : float or ArrayLike
+        Input longitude and latitude in degrees.
+    copy : bool, default True
+        If ``True``, return newly allocated ``float64`` arrays; if ``False``,
+        mutate contiguous writable ``float64`` NumPy arrays in place.
+
+    Returns
+    -------
+    tuple[float, float] or tuple[NDArray[np.float64], NDArray[np.float64]]
+        Converted ``(lon, lat)`` coordinates in degrees.
+    """
     return _bd09_to_gcj02(lon, lat, copy=copy)
 
 
@@ -139,7 +195,21 @@ def wgs84_to_bd09(lon: ArrayLike, lat: ArrayLike, *, copy: bool = True) -> tuple
 def wgs84_to_bd09(
     lon: float | ArrayLike, lat: float | ArrayLike, *, copy: bool = True
 ) -> tuple[float, float] | tuple[FloatArray, FloatArray]:
-    """Convert ``WGS84`` ``(lon, lat)`` coordinates in degrees to ``BD09``."""
+    """Convert ``WGS84`` ``(lon, lat)`` coordinates in degrees to ``BD09``.
+
+    Parameters
+    ----------
+    lon, lat : float or ArrayLike
+        Input longitude and latitude in degrees.
+    copy : bool, default True
+        If ``True``, return newly allocated ``float64`` arrays; if ``False``,
+        mutate contiguous writable ``float64`` NumPy arrays in place.
+
+    Returns
+    -------
+    tuple[float, float] or tuple[NDArray[np.float64], NDArray[np.float64]]
+        Converted ``(lon, lat)`` coordinates in degrees.
+    """
     return _wgs84_to_bd09(lon, lat, copy=copy)
 
 
@@ -150,7 +220,21 @@ def bd09_to_wgs84(lon: ArrayLike, lat: ArrayLike, *, copy: bool = True) -> tuple
 def bd09_to_wgs84(
     lon: float | ArrayLike, lat: float | ArrayLike, *, copy: bool = True
 ) -> tuple[float, float] | tuple[FloatArray, FloatArray]:
-    """Convert ``BD09`` ``(lon, lat)`` coordinates in degrees to ``WGS84``."""
+    """Convert ``BD09`` ``(lon, lat)`` coordinates in degrees to ``WGS84``.
+
+    Parameters
+    ----------
+    lon, lat : float or ArrayLike
+        Input longitude and latitude in degrees.
+    copy : bool, default True
+        If ``True``, return newly allocated ``float64`` arrays; if ``False``,
+        mutate contiguous writable ``float64`` NumPy arrays in place.
+
+    Returns
+    -------
+    tuple[float, float] or tuple[NDArray[np.float64], NDArray[np.float64]]
+        Converted ``(lon, lat)`` coordinates in degrees.
+    """
     return _bd09_to_wgs84(lon, lat, copy=copy)
 
 

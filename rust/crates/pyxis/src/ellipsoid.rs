@@ -1,3 +1,14 @@
+//! Defines reference ellipsoid geometry, standard presets, and curvature radii.
+//!
+//! # Examples
+//!
+//! ```
+//! use pyxis::Ellipsoid;
+//!
+//! let wgs84 = Ellipsoid::<f64>::wgs84();
+//! assert_eq!(wgs84.semi_major_axis(), 6_378_137.0);
+//! ```
+
 use crate::primitive::num;
 use crate::{GeoFloat, GeoWorkFloat, PyxisError};
 
@@ -27,36 +38,22 @@ impl<W: GeoWorkFloat> TryFrom<EllipsoidParams<W>> for Ellipsoid<W> {
     }
 }
 
-/// Represents a reference ellipsoid with semi-major axis `a`, semi-minor axis
-/// `b`, eccentricity `e`, squared eccentricity `e²`, flattening `f`, and
-/// inverse flattening `1/f`.
+/// Represents a reference ellipsoid with semi-major axis `a`, semi-minor axis `b`, eccentricity `e`, squared eccentricity `e²`, flattening `f`, and inverse flattening `1/f`.
 ///
-/// Defaults to `f64` working precision (`GeoWorkFloat`) so radii and flattening
-/// parameters do not suffer `f32` precision loss, while remaining extensible to
-/// future `f128`.
+/// # Notes
+///
+/// Defaults to `f64` working precision ([`GeoWorkFloat`]) so radii and
+/// flattening parameters do not suffer `f32` precision loss, while remaining
+/// extensible to future `f128`.
 ///
 /// # Examples
 ///
 /// ```
-/// use float_cmp::assert_approx_eq;
 /// use pyxis::Ellipsoid;
 ///
-/// let ellipsoid = Ellipsoid::wgs84();
-///
-/// assert_eq!(ellipsoid.semi_major_axis(), 6378137.0);
-/// assert_eq!(ellipsoid.inverse_flattening(), 298.257223563);
-/// assert_approx_eq!(
-///     f64,
-///     ellipsoid.eccentricity(),
-///     0.081819190842622,
-///     epsilon = 1e-12
-/// );
-/// assert_approx_eq!(
-///     f64,
-///     ellipsoid.flattening(),
-///     0.0033528106647474805,
-///     epsilon = 1e-12
-/// );
+/// let ellipsoid = Ellipsoid::<f64>::wgs84();
+/// assert_eq!(ellipsoid.semi_major_axis(), 6_378_137.0);
+/// assert!((ellipsoid.eccentricity() - 0.081819190842622).abs() < 1e-12);
 /// ```
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(
@@ -81,10 +78,18 @@ pub struct Ellipsoid<W: GeoWorkFloat = f64> {
 }
 
 impl<W: GeoWorkFloat> Ellipsoid<W> {
-    /// Creates a new `Ellipsoid` from semi-major axis (`a`) and inverse
-    /// flattening (`1/f`).
+    /// Creates a new [`Ellipsoid`] from semi-major axis (`a`) and inverse flattening (`1/f`).
     ///
     /// Pass `W::infinity()` for `inverse_flattening` to construct a sphere.
+    ///
+    /// # Arguments
+    ///
+    /// * `semi_major_axis` - Semi-major axis `a` in meters; must be finite and positive.
+    /// * `inverse_flattening` - Inverse flattening `1/f`; must be `> 1.0` or `+inf`.
+    ///
+    /// # Returns
+    ///
+    /// A validated [`Ellipsoid`] instance.
     ///
     /// # Errors
     ///
@@ -94,18 +99,23 @@ impl<W: GeoWorkFloat> Ellipsoid<W> {
     ///
     /// # Examples
     ///
+    /// Basic usage:
+    ///
     /// ```
-    /// use float_cmp::assert_approx_eq;
     /// use pyxis::Ellipsoid;
     ///
-    /// let ellipsoid = Ellipsoid::from_semi_major_and_invf(6378137.0, 298.257223563).unwrap();
-    /// assert_eq!(ellipsoid.semi_major_axis(), 6378137.0);
-    /// assert_approx_eq!(
-    ///     f64,
-    ///     ellipsoid.eccentricity(),
-    ///     0.081819190842622,
-    ///     epsilon = 1e-12
-    /// );
+    /// let ellipsoid = Ellipsoid::from_semi_major_and_invf(6_378_137.0, 298.257223563)?;
+    /// assert!((ellipsoid.eccentricity() - 0.081819190842622).abs() < 1e-12);
+    /// # Ok::<(), pyxis::PyxisError>(())
+    /// ```
+    ///
+    /// Non-positive axis returns an error:
+    ///
+    /// ```
+    /// use pyxis::{Ellipsoid, PyxisError};
+    ///
+    /// let err = Ellipsoid::from_semi_major_and_invf(0.0, 298.257).unwrap_err();
+    /// assert!(matches!(err, PyxisError::InvalidEllipsoid { .. }));
     /// ```
     pub fn from_semi_major_and_invf(
         semi_major_axis: W,
@@ -149,8 +159,16 @@ impl<W: GeoWorkFloat> Ellipsoid<W> {
         })
     }
 
-    /// Creates an `Ellipsoid` from semi-major axis (`a`) and semi-minor axis
-    /// (`b`).
+    /// Creates an [`Ellipsoid`] from semi-major axis (`a`) and semi-minor axis (`b`).
+    ///
+    /// # Arguments
+    ///
+    /// * `semi_major_axis` - Semi-major axis `a` in meters; must be finite and positive.
+    /// * `semi_minor_axis` - Semi-minor axis `b` in meters; must be finite, positive, and `<= semi_major_axis`.
+    ///
+    /// # Returns
+    ///
+    /// A validated [`Ellipsoid`] instance.
     ///
     /// # Errors
     ///
@@ -162,15 +180,9 @@ impl<W: GeoWorkFloat> Ellipsoid<W> {
     /// ```
     /// use pyxis::Ellipsoid;
     ///
-    /// let ellipsoid = Ellipsoid::from_semi_axis(6378137.0, 6356752.314245).unwrap();
-    /// assert_eq!(ellipsoid.semi_major_axis(), 6378137.0);
-    /// assert_eq!(ellipsoid.semi_minor_axis(), 6356752.314245);
-    /// float_cmp::assert_approx_eq!(
-    ///     f64,
-    ///     ellipsoid.eccentricity(),
-    ///     0.081819190842622,
-    ///     epsilon = 1e-6
-    /// );
+    /// let ellipsoid = Ellipsoid::from_semi_axis(6_378_137.0, 6_356_752.314245)?;
+    /// assert!((ellipsoid.eccentricity() - 0.081819190842622).abs() < 1e-6);
+    /// # Ok::<(), pyxis::PyxisError>(())
     /// ```
     pub fn from_semi_axis(semi_major_axis: W, semi_minor_axis: W) -> Result<Self, PyxisError> {
         if !semi_major_axis.is_finite() || semi_major_axis <= W::zero() {
@@ -216,11 +228,38 @@ impl<W: GeoWorkFloat> Ellipsoid<W> {
     }
 
     /// Creates a spherical reference surface with the given `radius`.
+    ///
+    /// # Arguments
+    ///
+    /// * `radius` - Sphere radius in meters; must be finite and positive.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`PyxisError::InvalidEllipsoid`] if `radius` is not finite and positive.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use pyxis::Ellipsoid;
+    ///
+    /// let s = Ellipsoid::sphere(6_371_000.0)?;
+    /// assert_eq!(s.eccentricity(), 0.0);
+    /// # Ok::<(), pyxis::PyxisError>(())
+    /// ```
     pub fn sphere(radius: W) -> Result<Self, PyxisError> {
         Self::from_semi_major_and_invf(radius, W::infinity())
     }
 
-    /// WGS 84 reference ellipsoid (`a = 6378137.0`, `1/f = 298.257223563`).
+    /// Creates the `WGS84` reference ellipsoid (`a = 6378137.0`, `1/f = 298.257223563`).
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use pyxis::Ellipsoid;
+    ///
+    /// let e = Ellipsoid::<f64>::wgs84();
+    /// assert_eq!(e.semi_major_axis(), 6_378_137.0);
+    /// ```
     pub fn wgs84() -> Self {
         Self::from_semi_major_and_invf(
             num!(W, 6_378_137),
@@ -229,7 +268,16 @@ impl<W: GeoWorkFloat> Ellipsoid<W> {
         .expect("valid WGS84 constants")
     }
 
-    /// CGCS2000 reference ellipsoid (`a = 6378137.0`, `1/f = 298.257222101`).
+    /// Creates the `CGCS2000` reference ellipsoid (`a = 6378137.0`, `1/f = 298.257222101`).
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use pyxis::Ellipsoid;
+    ///
+    /// let e = Ellipsoid::<f64>::cgcs2000();
+    /// assert_eq!(e.semi_major_axis(), 6_378_137.0);
+    /// ```
     pub fn cgcs2000() -> Self {
         Self::from_semi_major_and_invf(
             num!(W, 6_378_137),
@@ -238,7 +286,16 @@ impl<W: GeoWorkFloat> Ellipsoid<W> {
         .expect("valid CGCS2000 constants")
     }
 
-    /// GRS 80 reference ellipsoid (`a = 6378137.0`, `1/f = 298.257222101`).
+    /// Creates the `GRS80` reference ellipsoid (`a = 6378137.0`, `1/f = 298.257222101`).
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use pyxis::Ellipsoid;
+    ///
+    /// let e = Ellipsoid::<f64>::grs80();
+    /// assert_eq!(e.semi_major_axis(), 6_378_137.0);
+    /// ```
     pub fn grs80() -> Self {
         Self::from_semi_major_and_invf(
             num!(W, 6_378_137),
@@ -247,7 +304,16 @@ impl<W: GeoWorkFloat> Ellipsoid<W> {
         .expect("valid GRS80 constants")
     }
 
-    /// Krasovsky 1940 reference ellipsoid (`a = 6378245.0`, `1/f = 298.3`).
+    /// Creates the Krasovsky 1940 reference ellipsoid (`a = 6378245.0`, `1/f = 298.3`).
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use pyxis::Ellipsoid;
+    ///
+    /// let e = Ellipsoid::<f64>::krasovsky_1940();
+    /// assert_eq!(e.semi_major_axis(), 6_378_245.0);
+    /// ```
     pub fn krasovsky_1940() -> Self {
         Self::from_semi_major_and_invf(
             num!(W, 6_378_245),
@@ -256,7 +322,16 @@ impl<W: GeoWorkFloat> Ellipsoid<W> {
         .expect("valid Krasovsky 1940 constants")
     }
 
-    /// IAG 75 reference ellipsoid (`a = 6378140.0`, `1/f = 298.257`).
+    /// Creates the `IAG75` reference ellipsoid (`a = 6378140.0`, `1/f = 298.257`).
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use pyxis::Ellipsoid;
+    ///
+    /// let e = Ellipsoid::<f64>::iag75();
+    /// assert_eq!(e.semi_major_axis(), 6_378_140.0);
+    /// ```
     pub fn iag75() -> Self {
         Self::from_semi_major_and_invf(
             num!(W, 6_378_140),
@@ -265,7 +340,16 @@ impl<W: GeoWorkFloat> Ellipsoid<W> {
         .expect("valid IAG75 constants")
     }
 
-    /// WGS 72 reference ellipsoid (`a = 6378135.0`, `1/f = 298.26`).
+    /// Creates the `WGS72` reference ellipsoid (`a = 6378135.0`, `1/f = 298.26`).
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use pyxis::Ellipsoid;
+    ///
+    /// let e = Ellipsoid::<f64>::wgs72();
+    /// assert_eq!(e.semi_major_axis(), 6_378_135.0);
+    /// ```
     pub fn wgs72() -> Self {
         Self::from_semi_major_and_invf(
             num!(W, 6_378_135),
@@ -274,28 +358,99 @@ impl<W: GeoWorkFloat> Ellipsoid<W> {
         .expect("valid WGS72 constants")
     }
 
-    /// Returns the semi-major axis of the ellipsoid.
+    /// Returns the semi-major axis `a` in meters.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use pyxis::Ellipsoid;
+    ///
+    /// assert_eq!(Ellipsoid::<f64>::wgs84().semi_major_axis(), 6_378_137.0);
+    /// ```
     pub const fn semi_major_axis(&self) -> W { self.semi_major_axis }
 
-    /// Returns the semi-minor axis of the ellipsoid.
+    /// Returns the semi-minor axis `b` in meters.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use pyxis::Ellipsoid;
+    ///
+    /// assert!((Ellipsoid::<f64>::wgs84().semi_minor_axis() - 6_356_752.314245).abs() < 1e-6);
+    /// ```
     pub const fn semi_minor_axis(&self) -> W { self.semi_minor_axis }
 
-    /// Returns the first eccentricity (`e`) of the ellipsoid.
+    /// Returns the first eccentricity `e`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use pyxis::Ellipsoid;
+    ///
+    /// assert!((Ellipsoid::<f64>::wgs84().eccentricity() - 0.081819190842622).abs() < 1e-12);
+    /// ```
     pub const fn eccentricity(&self) -> W { self.eccentricity }
 
-    /// Returns the squared first eccentricity (`e²`) of the ellipsoid.
+    /// Returns the squared first eccentricity `e²`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use pyxis::Ellipsoid;
+    ///
+    /// let e = Ellipsoid::<f64>::wgs84();
+    /// assert!((e.eccentricity2() - e.eccentricity().powi(2)).abs() < 1e-15);
+    /// ```
     pub const fn eccentricity2(&self) -> W { self.eccentricity2 }
 
-    /// Returns the squared second eccentricity (`e'² = e² / (1 - e²)`).
+    /// Returns the squared second eccentricity `e'² = e² / (1 - e²)`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use pyxis::Ellipsoid;
+    ///
+    /// let e = Ellipsoid::<f64>::wgs84();
+    /// assert!(e.second_eccentricity2() > e.eccentricity2());
+    /// ```
     pub fn second_eccentricity2(&self) -> W { self.eccentricity2 / (W::ONE - self.eccentricity2) }
 
-    /// Returns the flattening (`f`) of the ellipsoid.
+    /// Returns the flattening `f = (a - b) / a`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use pyxis::Ellipsoid;
+    ///
+    /// assert!((Ellipsoid::<f64>::wgs84().flattening() - 1.0 / 298.257223563).abs() < 1e-15);
+    /// ```
     pub const fn flattening(&self) -> W { self.flattening }
 
-    /// Returns the inverse flattening (`1/f`) of the ellipsoid.
+    /// Returns the inverse flattening `1/f`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use pyxis::Ellipsoid;
+    ///
+    /// assert_eq!(Ellipsoid::<f64>::wgs84().inverse_flattening(), 298.257223563);
+    /// ```
     pub const fn inverse_flattening(&self) -> W { self.inverse_flattening }
 
-    /// Returns the radius of curvature in the prime vertical `N(lat_rad)`.
+    /// Computes the radius of curvature in the prime vertical `N(lat_rad)` in meters.
+    ///
+    /// # Arguments
+    ///
+    /// * `lat_rad` - Geodetic latitude in radians.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use pyxis::Ellipsoid;
+    ///
+    /// let e = Ellipsoid::<f64>::wgs84();
+    /// assert_eq!(e.prime_vertical_radius(0.0), e.semi_major_axis());
+    /// ```
     pub fn prime_vertical_radius<T: GeoFloat<Work = W>>(&self, lat_rad: T) -> T {
         let sin_lat = lat_rad.to_work().sin();
         T::from_work(
@@ -303,7 +458,20 @@ impl<W: GeoWorkFloat> Ellipsoid<W> {
         )
     }
 
-    /// Returns the radius of curvature in the meridian `M(lat_rad)`.
+    /// Computes the radius of curvature in the meridian `M(lat_rad)` in meters.
+    ///
+    /// # Arguments
+    ///
+    /// * `lat_rad` - Geodetic latitude in radians.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use pyxis::Ellipsoid;
+    ///
+    /// let e = Ellipsoid::<f64>::wgs84();
+    /// assert!(e.meridian_radius(0.0) < e.semi_major_axis());
+    /// ```
     pub fn meridian_radius<T: GeoFloat<Work = W>>(&self, lat_rad: T) -> T {
         let sin_lat = lat_rad.to_work().sin();
         let denom = W::ONE - self.eccentricity2 * sin_lat * sin_lat;

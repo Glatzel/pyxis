@@ -1,8 +1,42 @@
+//! Projects geodetic coordinates using the Gauss-Krüger (Transverse Mercator) projection.
+//!
+//! # Notes
+//!
+//! * Coordinates follow `(easting, northing)` = `(x, y)` order, matching PROJ (`+proj=tmerc`), [`crate::DatumCompensate`], and `pyxis-cli`.
+//! * Chinese surveying literature often writes `(X = Northing, Y = Easting)`.
+//!
+//! # References
+//!
+//! * Karney, C. F. F. (2011). Transverse Mercator with an accuracy of a few nanometers. Journal of Geodesy, 85(8), 475–485.
+//!
+//! # Examples
+//!
+//! ```
+//! use pyxis::{Ellipsoid, GaussKruger};
+//!
+//! let gk = GaussKruger::new(Ellipsoid::grs80(), 118.5_f64, 500_000.0, 0.0)?;
+//! let (e, n) = gk.forward(118.19868034481004_f64, 25.502591181714727);
+//! assert!((e - 469706.56912942487).abs() < 1e-8);
+//! assert!((n - 2821763.831232311).abs() < 1e-8);
+//! # Ok::<(), pyxis::PyxisError>(())
+//! ```
+
 use crate::primitive::num;
 use crate::{Ellipsoid, GeoFloat, GeoWorkFloat, PyxisError};
 
-/// Projected coordinates and local distortion factors returned by
-/// [`GaussKruger::forward_with_factors`].
+/// Holds projected coordinates and local distortion factors returned by [`GaussKruger::forward_with_factors`].
+///
+/// # Examples
+///
+/// ```
+/// use pyxis::{Ellipsoid, GaussKruger};
+///
+/// let gk = GaussKruger::new(Ellipsoid::wgs84(), 120.0, 500_000.0, 0.0)?;
+/// let res = gk.forward_with_factors(120.0, 0.0);
+/// assert_eq!(res.convergence, 0.0);
+/// assert_eq!(res.scale, 1.0);
+/// # Ok::<(), pyxis::PyxisError>(())
+/// ```
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ProjectionResult<T> {
@@ -10,9 +44,9 @@ pub struct ProjectionResult<T> {
     pub easting: T,
     /// Northing (`y`, in meters).
     pub northing: T,
-    /// Meridian convergence $\gamma$ (in degrees).
+    /// Meridian convergence `γ` in degrees.
     pub convergence: T,
-    /// Point scale factor $k$ (dimensionless; `scale_factor` on the central meridian).
+    /// Point scale factor `k` (dimensionless; equals `scale_factor` on the central meridian).
     pub scale: T,
 }
 
@@ -54,17 +88,31 @@ impl<W: GeoWorkFloat> TryFrom<GaussKrugerParams<W>> for GaussKruger<W> {
     }
 }
 
-/// Gauss-Krüger (Transverse Mercator) projection using the 6th-order
-/// Krüger $n$-series (Karney 2011 / PROJ `etmerc`).
+/// Projects coordinates using the 6th-order Krüger `n`-series Gauss-Krüger (Transverse Mercator) projection.
 ///
-/// Output coordinates use `(easting, northing)` = `(x, y)` order, matching
-/// PROJ (`+proj=tmerc`), [`crate::DatumCompensate`], and `pyxis-cli`.
-/// (Note: Chinese surveying literature often writes `(X = Northing, Y = Easting)`.)
+/// # Notes
 ///
-/// All series coefficients and intermediate math run in `W: GeoWorkFloat`
-/// (`f64` by default; designed for future `f128`), while [`Self::forward`],
-/// [`Self::forward_with_factors`], and [`Self::inverse`] accept any
-/// `T: GeoFloat<Work = W>`.
+/// * Output coordinates use `(easting, northing)` = `(x, y)` order, matching PROJ (`+proj=tmerc`), [`crate::DatumCompensate`], and `pyxis-cli`.
+/// * Chinese surveying literature often writes `(X = Northing, Y = Easting)`.
+/// * All series coefficients and intermediate math run in `W: GeoWorkFloat` (`f64` by default; designed for future `f128`), while [`Self::forward`], [`Self::forward_with_factors`], and [`Self::inverse`] accept any `T: GeoFloat<Work = W>`.
+///
+/// # References
+///
+/// * Karney, C. F. F. (2011). Transverse Mercator with an accuracy of a few nanometers. Journal of Geodesy, 85(8), 475–485.
+///
+/// # Examples
+///
+/// ```
+/// use pyxis::{Ellipsoid, GaussKruger};
+///
+/// let gk = GaussKruger::zone_3deg(Ellipsoid::cgcs2000(), 39, false)?;
+/// let (e, n) = gk.forward(117.0_f64, 30.0);
+/// assert!((e - 500_000.0).abs() < 1e-9);
+/// let (lon, lat) = gk.inverse(e, n);
+/// assert!((lon - 117.0).abs() < 1e-11);
+/// assert!((lat - 30.0).abs() < 1e-11);
+/// # Ok::<(), pyxis::PyxisError>(())
+/// ```
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(
     feature = "serde",
@@ -166,11 +214,28 @@ fn krueger_series<W: GeoWorkFloat>(ellipsoid: &Ellipsoid<W>) -> (W, [W; 6], [W; 
 }
 
 impl<W: GeoWorkFloat> GaussKruger<W> {
-    /// Creates a Gauss-Krüger projection (`scale_factor = 1.0`).
+    /// Creates a [`GaussKruger`] projection (`scale_factor = 1.0`).
+    ///
+    /// # Arguments
+    ///
+    /// * `ellipsoid` - Reference [`Ellipsoid`].
+    /// * `central_meridian_deg` - Central meridian longitude in degrees.
+    /// * `false_easting` - False easting in meters (typically `500_000.0`).
+    /// * `false_northing` - False northing in meters (`0.0` in Northern Hemisphere).
     ///
     /// # Errors
     ///
     /// Returns [`PyxisError::InvalidGaussKruger`] if any parameter is non-finite.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use pyxis::{Ellipsoid, GaussKruger};
+    ///
+    /// let gk = GaussKruger::new(Ellipsoid::wgs84(), 117.0, 500_000.0, 0.0)?;
+    /// assert_eq!(gk.scale_factor(), 1.0);
+    /// # Ok::<(), pyxis::PyxisError>(())
+    /// ```
     pub fn new(
         ellipsoid: Ellipsoid<W>,
         central_meridian_deg: W,
@@ -186,14 +251,41 @@ impl<W: GeoWorkFloat> GaussKruger<W> {
         )
     }
 
-    /// Creates a Transverse Mercator / Gauss-Krüger projection with a custom
-    /// central-meridian `scale_factor` (e.g., `1.0` for Gauss-Krüger,
-    /// `0.9996` for UTM).
+    /// Creates a Transverse Mercator / Gauss-Krüger projection with a custom central-meridian `scale_factor`.
+    ///
+    /// # Arguments
+    ///
+    /// * `ellipsoid` - Reference [`Ellipsoid`].
+    /// * `central_meridian_deg` - Central meridian longitude in degrees.
+    /// * `false_easting` - False easting in meters.
+    /// * `false_northing` - False northing in meters.
+    /// * `scale_factor` - Scale factor on the central meridian (`1.0` for Gauss-Krüger, `0.9996` for UTM).
     ///
     /// # Errors
     ///
     /// Returns [`PyxisError::InvalidGaussKruger`] if any parameter is non-finite
     /// or `scale_factor <= 0`.
+    ///
+    /// # Examples
+    ///
+    /// Basic usage:
+    ///
+    /// ```
+    /// use pyxis::{Ellipsoid, GaussKruger};
+    ///
+    /// let utm = GaussKruger::with_scale(Ellipsoid::wgs84(), 153.0, 500_000.0, 10_000_000.0, 0.9996)?;
+    /// assert_eq!(utm.scale_factor(), 0.9996);
+    /// # Ok::<(), pyxis::PyxisError>(())
+    /// ```
+    ///
+    /// Non-positive scale factor returns an error:
+    ///
+    /// ```
+    /// use pyxis::{Ellipsoid, GaussKruger, PyxisError};
+    ///
+    /// let err = GaussKruger::with_scale(Ellipsoid::wgs84(), 120.0, 500_000.0, 0.0, 0.0).unwrap_err();
+    /// assert!(matches!(err, PyxisError::InvalidGaussKruger { .. }));
+    /// ```
     pub fn with_scale(
         ellipsoid: Ellipsoid<W>,
         central_meridian_deg: W,
@@ -229,11 +321,28 @@ impl<W: GeoWorkFloat> GaussKruger<W> {
         })
     }
 
-    /// Creates a standard 3-degree Gauss-Krüger zone projection (`zone` in `1..=120`).
+    /// Creates a standard 3-degree Gauss-Krüger zone projection.
     ///
-    /// Central meridian is `3 * zone` (wrapped to `(-180, 180]`), false northing
-    /// is `0`, and false easting is `500_000` (plus `zone * 1_000_000` when
-    /// `with_zone_prefix` is `true`).
+    /// # Arguments
+    ///
+    /// * `ellipsoid` - Reference [`Ellipsoid`].
+    /// * `zone` - 3-degree zone number in `1..=120`.
+    /// * `with_zone_prefix` - Prepends `zone * 1_000_000` to `false_easting` when `true`.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`PyxisError::InvalidGaussKruger`] if `zone` is outside `1..=120`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use pyxis::{Ellipsoid, GaussKruger};
+    ///
+    /// let gk = GaussKruger::zone_3deg(Ellipsoid::<f64>::cgcs2000(), 39, true)?;
+    /// assert_eq!(gk.central_meridian_deg(), 117.0);
+    /// assert_eq!(gk.false_easting(), 39_500_000.0);
+    /// # Ok::<(), pyxis::PyxisError>(())
+    /// ```
     pub fn zone_3deg(
         ellipsoid: Ellipsoid<W>,
         zone: u16,
@@ -254,11 +363,28 @@ impl<W: GeoWorkFloat> GaussKruger<W> {
         Self::new(ellipsoid, central_meridian_deg, false_easting, W::zero())
     }
 
-    /// Creates a standard 6-degree Gauss-Krüger zone projection (`zone` in `1..=60`).
+    /// Creates a standard 6-degree Gauss-Krüger zone projection.
     ///
-    /// Central meridian is `6 * zone - 3` (wrapped to `(-180, 180]`), false
-    /// northing is `0`, and false easting is `500_000` (plus `zone * 1_000_000`
-    /// when `with_zone_prefix` is `true`).
+    /// # Arguments
+    ///
+    /// * `ellipsoid` - Reference [`Ellipsoid`].
+    /// * `zone` - 6-degree zone number in `1..=60`.
+    /// * `with_zone_prefix` - Prepends `zone * 1_000_000` to `false_easting` when `true`.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`PyxisError::InvalidGaussKruger`] if `zone` is outside `1..=60`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use pyxis::{Ellipsoid, GaussKruger};
+    ///
+    /// let gk = GaussKruger::zone_6deg(Ellipsoid::<f64>::cgcs2000(), 20, false)?;
+    /// assert_eq!(gk.central_meridian_deg(), 117.0);
+    /// assert_eq!(gk.false_easting(), 500_000.0);
+    /// # Ok::<(), pyxis::PyxisError>(())
+    /// ```
     pub fn zone_6deg(
         ellipsoid: Ellipsoid<W>,
         zone: u16,
@@ -279,19 +405,69 @@ impl<W: GeoWorkFloat> GaussKruger<W> {
         Self::new(ellipsoid, central_meridian_deg, false_easting, W::zero())
     }
 
-    /// Returns the reference ellipsoid.
+    /// Returns the reference [`Ellipsoid`].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use pyxis::{Ellipsoid, GaussKruger};
+    ///
+    /// let gk = GaussKruger::new(Ellipsoid::wgs84(), 120.0, 500_000.0, 0.0)?;
+    /// assert_eq!(gk.ellipsoid().semi_major_axis(), 6_378_137.0);
+    /// # Ok::<(), pyxis::PyxisError>(())
+    /// ```
     pub const fn ellipsoid(&self) -> &Ellipsoid<W> { &self.ellipsoid }
 
     /// Returns the central meridian in degrees.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use pyxis::{Ellipsoid, GaussKruger};
+    ///
+    /// let gk = GaussKruger::new(Ellipsoid::wgs84(), 120.0, 500_000.0, 0.0)?;
+    /// assert_eq!(gk.central_meridian_deg(), 120.0);
+    /// # Ok::<(), pyxis::PyxisError>(())
+    /// ```
     pub const fn central_meridian_deg(&self) -> W { self.central_meridian_deg }
 
     /// Returns the false easting in meters.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use pyxis::{Ellipsoid, GaussKruger};
+    ///
+    /// let gk = GaussKruger::new(Ellipsoid::wgs84(), 120.0, 500_000.0, 0.0)?;
+    /// assert_eq!(gk.false_easting(), 500_000.0);
+    /// # Ok::<(), pyxis::PyxisError>(())
+    /// ```
     pub const fn false_easting(&self) -> W { self.false_easting }
 
     /// Returns the false northing in meters.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use pyxis::{Ellipsoid, GaussKruger};
+    ///
+    /// let gk = GaussKruger::new(Ellipsoid::wgs84(), 120.0, 500_000.0, 0.0)?;
+    /// assert_eq!(gk.false_northing(), 0.0);
+    /// # Ok::<(), pyxis::PyxisError>(())
+    /// ```
     pub const fn false_northing(&self) -> W { self.false_northing }
 
     /// Returns the central-meridian scale factor.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use pyxis::{Ellipsoid, GaussKruger};
+    ///
+    /// let gk = GaussKruger::new(Ellipsoid::wgs84(), 120.0, 500_000.0, 0.0)?;
+    /// assert_eq!(gk.scale_factor(), 1.0);
+    /// # Ok::<(), pyxis::PyxisError>(())
+    /// ```
     pub const fn scale_factor(&self) -> W { self.scale_factor }
 
     fn tau_prime_from_tau(&self, tau: W) -> W {
@@ -385,26 +561,55 @@ impl<W: GeoWorkFloat> GaussKruger<W> {
         }
     }
 
-    /// Projects geodetic `(lon_deg, lat_deg)` (in degrees) to
-    /// `(easting, northing)` (in meters).
+    /// Projects geodetic `(lon_deg, lat_deg)` to `(easting, northing)`.
+    ///
+    /// # Arguments
+    ///
+    /// * `lon_deg` - Geodetic longitude in degrees.
+    /// * `lat_deg` - Geodetic latitude in degrees.
+    ///
+    /// # Returns
+    ///
+    /// A tuple `(easting, northing)` in meters.
     ///
     /// # Examples
+    ///
     /// ```
-    /// use float_cmp::assert_approx_eq;
     /// use pyxis::{Ellipsoid, GaussKruger};
     ///
-    /// let gk = GaussKruger::new(Ellipsoid::grs80(), 118.5, 500_000.0, 0.0).unwrap();
-    /// let (e, n) = gk.forward(118.19868034481004, 25.502591181714727);
-    /// assert_approx_eq!(f64, e, 469706.56912942487, epsilon = 1e-8);
-    /// assert_approx_eq!(f64, n, 2821763.831232311, epsilon = 1e-8);
+    /// let gk = GaussKruger::new(Ellipsoid::grs80(), 118.5_f64, 500_000.0, 0.0)?;
+    /// let (e, n) = gk.forward(118.19868034481004_f64, 25.502591181714727);
+    /// assert!((e - 469706.56912942487).abs() < 1e-8);
+    /// assert!((n - 2821763.831232311).abs() < 1e-8);
+    /// # Ok::<(), pyxis::PyxisError>(())
     /// ```
     pub fn forward<T: GeoFloat<Work = W>>(&self, lon_deg: T, lat_deg: T) -> (T, T) {
         let res = self.forward_work(lon_deg.to_work(), lat_deg.to_work());
         (T::from_work(res.easting), T::from_work(res.northing))
     }
 
-    /// Projects geodetic `(lon_deg, lat_deg)` (in degrees) and also returns
-    /// meridian convergence (in degrees) and point scale factor.
+    /// Projects geodetic `(lon_deg, lat_deg)` and computes meridian convergence and point scale factor.
+    ///
+    /// # Arguments
+    ///
+    /// * `lon_deg` - Geodetic longitude in degrees.
+    /// * `lat_deg` - Geodetic latitude in degrees.
+    ///
+    /// # Returns
+    ///
+    /// A [`ProjectionResult`] containing easting, northing, convergence (degrees), and point scale factor.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use pyxis::{Ellipsoid, GaussKruger};
+    ///
+    /// let gk = GaussKruger::new(Ellipsoid::wgs84(), 120.0, 500_000.0, 0.0)?;
+    /// let res = gk.forward_with_factors(120.0, 0.0);
+    /// assert_eq!(res.convergence, 0.0);
+    /// assert_eq!(res.scale, 1.0);
+    /// # Ok::<(), pyxis::PyxisError>(())
+    /// ```
     pub fn forward_with_factors<T: GeoFloat<Work = W>>(
         &self,
         lon_deg: T,
@@ -477,18 +682,27 @@ impl<W: GeoWorkFloat> GaussKruger<W> {
         (lon_deg, lat_deg)
     }
 
-    /// Inverse-projects `(easting, northing)` (in meters) back to geodetic
-    /// `(lon_deg, lat_deg)` (in degrees).
+    /// Inverse-projects `(easting, northing)` back to geodetic `(lon_deg, lat_deg)`.
+    ///
+    /// # Arguments
+    ///
+    /// * `easting` - Projected easting (`x`) in meters.
+    /// * `northing` - Projected northing (`y`) in meters.
+    ///
+    /// # Returns
+    ///
+    /// A tuple `(lon_deg, lat_deg)` in degrees.
     ///
     /// # Examples
+    ///
     /// ```
-    /// use float_cmp::assert_approx_eq;
     /// use pyxis::{Ellipsoid, GaussKruger};
     ///
-    /// let gk = GaussKruger::new(Ellipsoid::grs80(), 118.5, 500_000.0, 0.0).unwrap();
-    /// let (lon, lat) = gk.inverse(469706.56912942487, 2821763.831232311);
-    /// assert_approx_eq!(f64, lon, 118.19868034481004, epsilon = 1e-11);
-    /// assert_approx_eq!(f64, lat, 25.502591181714727, epsilon = 1e-11);
+    /// let gk = GaussKruger::new(Ellipsoid::grs80(), 118.5_f64, 500_000.0, 0.0)?;
+    /// let (lon, lat) = gk.inverse(469706.56912942487_f64, 2821763.831232311);
+    /// assert!((lon - 118.19868034481004).abs() < 1e-11);
+    /// assert!((lat - 25.502591181714727).abs() < 1e-11);
+    /// # Ok::<(), pyxis::PyxisError>(())
     /// ```
     pub fn inverse<T: GeoFloat<Work = W>>(&self, easting: T, northing: T) -> (T, T) {
         let (lon, lat) = self.inverse_work(easting.to_work(), northing.to_work());
@@ -515,6 +729,18 @@ fn zone_from_lon_3deg_work<W: GeoWorkFloat>(lon_deg: W) -> u16 {
 }
 
 /// Returns the 3-degree Gauss-Krüger zone number (`1..=120`) containing `lon_deg`.
+///
+/// # Arguments
+///
+/// * `lon_deg` - Geodetic longitude in degrees.
+///
+/// # Examples
+///
+/// ```
+/// use pyxis::zone_from_lon_3deg;
+///
+/// assert_eq!(zone_from_lon_3deg(118.19868_f64), 39);
+/// ```
 pub fn zone_from_lon_3deg<T: GeoFloat>(lon_deg: T) -> u16 {
     zone_from_lon_3deg_work(lon_deg.to_work())
 }
@@ -531,6 +757,18 @@ fn zone_from_lon_6deg_work<W: GeoWorkFloat>(lon_deg: W) -> u16 {
 }
 
 /// Returns the 6-degree Gauss-Krüger zone number (`1..=60`) containing `lon_deg`.
+///
+/// # Arguments
+///
+/// * `lon_deg` - Geodetic longitude in degrees.
+///
+/// # Examples
+///
+/// ```
+/// use pyxis::zone_from_lon_6deg;
+///
+/// assert_eq!(zone_from_lon_6deg(118.19868_f64), 20);
+/// ```
 pub fn zone_from_lon_6deg<T: GeoFloat>(lon_deg: T) -> u16 {
     zone_from_lon_6deg_work(lon_deg.to_work())
 }

@@ -1,22 +1,36 @@
+//! Converts projected XY coordinates between a height compensation plane and the sea-level plane.
+//!
+//! # Examples
+//!
+//! ```
+//! use pyxis::DatumCompensate;
+//!
+//! let dc = DatumCompensate::new(400.0, 6_378_137.0, 500_000.0, 0.0)?;
+//! let (x, y) = dc.transform(469704.6693_f64, 2821940.796);
+//! assert!((x - 469706.56912942487).abs() < 1e-12);
+//! assert!((y - 2821763.831232311).abs() < 1e-12);
+//! # Ok::<(), pyxis::PyxisError>(())
+//! ```
+
 use crate::{GeoFloat, GeoWorkFloat, PyxisError};
 
-/// Converts projected XY coordinates between the height compensation plane and
-/// the sea level plane.
+/// Converts projected XY coordinates between a height compensation plane and the sea-level plane.
 ///
 /// # References
-/// - 杨元兴. (2008). 抵偿高程面的选择与计算. 城市勘测 (02), 72-74.
+///
+/// * 杨元兴. (2008). 抵偿高程面的选择与计算. 城市勘测 (02), 72-74.
 ///
 /// # Examples
+///
 /// ```
-/// use float_cmp::assert_approx_eq;
-/// let p = (469704.6693, 2821940.796);
-/// let processor = pyxis::DatumCompensate::new(400.0, 6_378_137.0, 500_000.0, 0.0).unwrap();
-/// let sea = processor.transform(p.0, p.1);
-/// assert_approx_eq!(f64, sea.0, 469706.56912942487, epsilon = 1e-17);
-/// assert_approx_eq!(f64, sea.1, 2821763.831232311, epsilon = 1e-17);
+/// use pyxis::DatumCompensate;
+///
+/// let processor = DatumCompensate::new(400.0, 6_378_137.0, 500_000.0, 0.0)?;
+/// let sea = processor.transform(469704.6693_f64, 2821940.796);
 /// let back = processor.inverse(sea.0, sea.1);
-/// assert_approx_eq!(f64, back.0, p.0, epsilon = 1e-9);
-/// assert_approx_eq!(f64, back.1, p.1, epsilon = 1e-9);
+/// assert!((back.0 - 469704.6693).abs() < 1e-9);
+/// assert!((back.1 - 2821940.796).abs() < 1e-9);
+/// # Ok::<(), pyxis::PyxisError>(())
 /// ```
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -28,18 +42,45 @@ pub struct DatumCompensate<W: GeoWorkFloat = f64> {
 }
 
 impl<W: GeoWorkFloat> DatumCompensate<W> {
-    /// Creates a new `DatumCompensate` processor.
+    /// Creates a new [`DatumCompensate`] processor.
     ///
     /// # Arguments
     ///
-    /// - `hb`: Elevation of the height compensation plane (in meters).
-    /// - `radius`: Radius of the Earth (in meters).
-    /// - `x0`, `y0`: Coordinate system origin (in meters).
+    /// * `hb` - Elevation of the height compensation plane in meters.
+    /// * `radius` - Radius of the Earth in meters; must be positive.
+    /// * `x0` - X coordinate of the projection origin in meters.
+    /// * `y0` - Y coordinate of the projection origin in meters.
+    ///
+    /// # Returns
+    ///
+    /// A validated [`DatumCompensate`] instance.
     ///
     /// # Errors
     ///
     /// Returns [`PyxisError::InvalidDatumCompensate`] if any parameter is
     /// non-finite, `radius <= 0`, or `radius + hb <= 0`.
+    ///
+    /// # Examples
+    ///
+    /// Basic usage:
+    ///
+    /// ```
+    /// use pyxis::DatumCompensate;
+    ///
+    /// let dc = DatumCompensate::new(400.0, 6_378_137.0, 500_000.0, 0.0)?;
+    /// let (x, y) = dc.transform(500_000.0, 0.0);
+    /// assert_eq!((x, y), (500_000.0, 0.0));
+    /// # Ok::<(), pyxis::PyxisError>(())
+    /// ```
+    ///
+    /// Invalid radius returns an error:
+    ///
+    /// ```
+    /// use pyxis::{DatumCompensate, PyxisError};
+    ///
+    /// let err = DatumCompensate::new(400.0, 0.0, 0.0, 0.0).unwrap_err();
+    /// assert!(matches!(err, PyxisError::InvalidDatumCompensate { .. }));
+    /// ```
     pub fn new(hb: W, radius: W, x0: W, y0: W) -> Result<Self, PyxisError> {
         if !hb.is_finite() || !radius.is_finite() || !x0.is_finite() || !y0.is_finite() {
             return Err(PyxisError::InvalidDatumCompensate {
@@ -66,8 +107,28 @@ impl<W: GeoWorkFloat> DatumCompensate<W> {
         })
     }
 
-    /// Converts projected coordinates `(xc, yc)` from the height compensation
-    /// plane to the sea level plane.
+    /// Converts projected coordinates `(xc, yc)` from the height compensation plane to the sea-level plane.
+    ///
+    /// # Arguments
+    ///
+    /// * `xc` - Easting/X on the height compensation plane in meters.
+    /// * `yc` - Northing/Y on the height compensation plane in meters.
+    ///
+    /// # Returns
+    ///
+    /// A tuple `(x, y)` on the sea-level plane in meters.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use pyxis::DatumCompensate;
+    ///
+    /// let dc = DatumCompensate::new(400.0, 6_378_137.0, 500_000.0, 0.0)?;
+    /// let (x, y) = dc.transform(469704.6693_f64, 2821940.796);
+    /// assert!((x - 469706.56912942487).abs() < 1e-12);
+    /// assert!((y - 2821763.831232311).abs() < 1e-12);
+    /// # Ok::<(), pyxis::PyxisError>(())
+    /// ```
     pub fn transform<T: GeoFloat<Work = W>>(&self, xc: T, yc: T) -> (T, T) {
         let xc = xc.to_work();
         let yc = yc.to_work();
@@ -76,8 +137,29 @@ impl<W: GeoWorkFloat> DatumCompensate<W> {
         (T::from_work(x), T::from_work(y))
     }
 
-    /// Converts projected coordinates `(x, y)` from the sea level plane back
-    /// to the height compensation plane.
+    /// Converts projected coordinates `(x, y)` from the sea-level plane back to the height compensation plane.
+    ///
+    /// # Arguments
+    ///
+    /// * `x` - Easting/X on the sea-level plane in meters.
+    /// * `y` - Northing/Y on the sea-level plane in meters.
+    ///
+    /// # Returns
+    ///
+    /// A tuple `(xc, yc)` on the height compensation plane in meters.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use pyxis::DatumCompensate;
+    ///
+    /// let dc = DatumCompensate::new(400.0, 6_378_137.0, 500_000.0, 0.0)?;
+    /// let (x, y) = dc.transform(469704.6693_f64, 2821940.796);
+    /// let (xc, yc) = dc.inverse(x, y);
+    /// assert!((xc - 469704.6693).abs() < 1e-9);
+    /// assert!((yc - 2821940.796).abs() < 1e-9);
+    /// # Ok::<(), pyxis::PyxisError>(())
+    /// ```
     pub fn inverse<T: GeoFloat<Work = W>>(&self, x: T, y: T) -> (T, T) {
         let x = x.to_work();
         let y = y.to_work();

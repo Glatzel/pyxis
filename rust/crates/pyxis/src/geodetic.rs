@@ -1,34 +1,21 @@
+//! Converts between geodetic `(lon, lat, height)` and `ECEF` Cartesian `(x, y, z)` coordinates.
+//!
+//! # Examples
+//!
+//! ```
+//! use pyxis::{Ellipsoid, geodetic_to_ecef, ecef_to_geodetic};
+//!
+//! let e = Ellipsoid::wgs84();
+//! let (x, y, z) = geodetic_to_ecef(48.8566_f64, 2.3522, 35.0, &e);
+//! let (lon, lat, h) = ecef_to_geodetic(x, y, z, &e, 1e-12, 25);
+//! assert!((lon - 48.8566).abs() < 1e-12);
+//! assert!((lat - 2.3522).abs() < 1e-12);
+//! assert!((h - 35.0).abs() < 1e-9);
+//! ```
+
 use crate::primitive::num;
 use crate::{Ellipsoid, GeoFloat, GeoWorkFloat, PyxisError};
 
-/// Converts geodetic coordinates `(lon, lat, height)` to ECEF Cartesian
-/// coordinates `(x, y, z)`.
-///
-/// Intermediate calculations are performed in `T::Work` (`f64` for `f32`,
-/// native for `f64`/future `f128`).
-///
-/// # Arguments
-///
-/// - `lon`: Geodetic longitude in degrees.
-/// - `lat`: Geodetic latitude in degrees.
-/// - `height`: Ellipsoidal height in meters.
-/// - `ellipsoid`: Reference ellipsoid parameters.
-///
-/// # Returns
-///
-/// A tuple `(x, y, z)` of ECEF Cartesian coordinates in meters.
-///
-/// # Examples
-///
-/// ```
-/// use float_cmp::assert_approx_eq;
-/// use pyxis::Ellipsoid;
-/// let ellipsoid = Ellipsoid::wgs84();
-/// let (x, y, z) = pyxis::geodetic_to_ecef(48.8566, 2.3522, 35.0, &ellipsoid);
-/// assert_approx_eq!(f64, x, 4192979.6198897623, epsilon = 1e-9);
-/// assert_approx_eq!(f64, y, 4799159.563725418, epsilon = 1e-9);
-/// assert_approx_eq!(f64, z, 260022.66015989496, epsilon = 1e-9);
-/// ```
 fn geodetic_to_ecef_work<W: GeoWorkFloat>(
     lon: W,
     lat: W,
@@ -48,6 +35,35 @@ fn geodetic_to_ecef_work<W: GeoWorkFloat>(
     (x, y, z)
 }
 
+/// Converts geodetic coordinates `(lon, lat, height)` to `ECEF` Cartesian coordinates `(x, y, z)`.
+///
+/// # Arguments
+///
+/// * `lon` - Geodetic longitude in degrees.
+/// * `lat` - Geodetic latitude in degrees.
+/// * `height` - Ellipsoidal height in meters.
+/// * `ellipsoid` - Reference [`Ellipsoid`] parameters.
+///
+/// # Returns
+///
+/// A tuple `(x, y, z)` of `ECEF` Cartesian coordinates in meters.
+///
+/// # Notes
+///
+/// Intermediate calculations are performed in `T::Work` (`f64` for `f32`,
+/// native for `f64`/future `f128`).
+///
+/// # Examples
+///
+/// ```
+/// use pyxis::{Ellipsoid, geodetic_to_ecef};
+///
+/// let ellipsoid = Ellipsoid::wgs84();
+/// let (x, y, z) = geodetic_to_ecef(48.8566_f64, 2.3522, 35.0, &ellipsoid);
+/// assert!((x - 4192979.6198897623).abs() < 1e-9);
+/// assert!((y - 4799159.563725418).abs() < 1e-9);
+/// assert!((z - 260022.66015989496).abs() < 1e-9);
+/// ```
 pub fn geodetic_to_ecef<T: GeoFloat>(
     lon: T,
     lat: T,
@@ -58,7 +74,31 @@ pub fn geodetic_to_ecef<T: GeoFloat>(
     (T::from_work(x), T::from_work(y), T::from_work(z))
 }
 
-/// Alias for [`geodetic_to_ecef`].
+/// Converts geodetic coordinates `(lon, lat, height)` to `ECEF` Cartesian coordinates `(x, y, z)`.
+///
+/// This is an alias for [`geodetic_to_ecef`].
+///
+/// # Arguments
+///
+/// * `lon` - Geodetic longitude in degrees.
+/// * `lat` - Geodetic latitude in degrees.
+/// * `height` - Ellipsoidal height in meters.
+/// * `ellipsoid` - Reference [`Ellipsoid`] parameters.
+///
+/// # Returns
+///
+/// A tuple `(x, y, z)` of `ECEF` Cartesian coordinates in meters.
+///
+/// # Examples
+///
+/// ```
+/// use pyxis::{Ellipsoid, lbh2xyz};
+///
+/// let (x, y, z) = lbh2xyz(48.8566_f64, 2.3522, 35.0, &Ellipsoid::wgs84());
+/// assert!((x - 4192979.6198897623).abs() < 1e-9);
+/// assert!((y - 4799159.563725418).abs() < 1e-9);
+/// assert!((z - 260022.66015989496).abs() < 1e-9);
+/// ```
 pub fn lbh2xyz<T: GeoFloat>(
     lon: T,
     lat: T,
@@ -137,26 +177,38 @@ fn ecef_to_geodetic_work<W: GeoWorkFloat>(
     )
 }
 
-/// Converts ECEF Cartesian coordinates `(x, y, z)` to geodetic coordinates
-/// `(lon, lat, height)` in `(degrees, degrees, meters)`.
+/// Converts `ECEF` Cartesian coordinates `(x, y, z)` to geodetic coordinates `(lon, lat, height)`.
+///
+/// # Arguments
+///
+/// * `x` - `ECEF` X coordinate in meters.
+/// * `y` - `ECEF` Y coordinate in meters.
+/// * `z` - `ECEF` Z coordinate in meters.
+/// * `ellipsoid` - Reference [`Ellipsoid`] parameters.
+/// * `threshold` - Latitude convergence tolerance in degrees.
+/// * `max_iter` - Maximum number of fixed-point iterations.
+///
+/// # Returns
+///
+/// A tuple `(lon, lat, height)` in `(degrees, degrees, meters)`.
 ///
 /// # Examples
+///
 /// ```
-/// use float_cmp::assert_approx_eq;
-/// use pyxis::Ellipsoid;
+/// use pyxis::{Ellipsoid, ecef_to_geodetic};
 ///
 /// let ellipsoid = Ellipsoid::wgs84();
-/// let (lon, lat, h) = pyxis::ecef_to_geodetic(
-///     4192979.6198897623,
+/// let (lon, lat, h) = ecef_to_geodetic(
+///     4192979.6198897623_f64,
 ///     4799159.563725418,
 ///     260022.66015989496,
 ///     &ellipsoid,
 ///     1e-12,
 ///     25,
 /// );
-/// assert_approx_eq!(f64, lon, 48.8566, epsilon = 1e-12);
-/// assert_approx_eq!(f64, lat, 2.3522, epsilon = 1e-12);
-/// assert_approx_eq!(f64, h, 35.0, epsilon = 1e-9);
+/// assert!((lon - 48.8566).abs() < 1e-12);
+/// assert!((lat - 2.3522).abs() < 1e-12);
+/// assert!((h - 35.0).abs() < 1e-9);
 /// ```
 pub fn ecef_to_geodetic<T: GeoFloat>(
     x: T,
@@ -177,9 +229,54 @@ pub fn ecef_to_geodetic<T: GeoFloat>(
     (T::from_work(lon), T::from_work(lat), T::from_work(h))
 }
 
-/// Fallible variant of [`ecef_to_geodetic`] that returns
-/// [`PyxisError::ConvergenceFailed`] if the solver does not converge within
-/// `max_iter` iterations.
+/// Converts `ECEF` Cartesian coordinates `(x, y, z)` to geodetic coordinates `(lon, lat, height)` fallibly.
+///
+/// # Arguments
+///
+/// * `x` - `ECEF` X coordinate in meters.
+/// * `y` - `ECEF` Y coordinate in meters.
+/// * `z` - `ECEF` Z coordinate in meters.
+/// * `ellipsoid` - Reference [`Ellipsoid`] parameters.
+/// * `threshold` - Latitude convergence tolerance in degrees.
+/// * `max_iter` - Maximum number of fixed-point iterations.
+///
+/// # Returns
+///
+/// A tuple `(lon, lat, height)` in `(degrees, degrees, meters)`.
+///
+/// # Errors
+///
+/// Returns [`PyxisError::ConvergenceFailed`] if the solver does not converge within `max_iter` iterations.
+///
+/// # Examples
+///
+/// Basic usage:
+///
+/// ```
+/// use pyxis::{Ellipsoid, try_ecef_to_geodetic};
+///
+/// let (lon, lat, h) = try_ecef_to_geodetic(
+///     4192979.6198897623_f64,
+///     4799159.563725418,
+///     260022.66015989496,
+///     &Ellipsoid::wgs84(),
+///     1e-12,
+///     25,
+/// )?;
+/// assert!((lon - 48.8566).abs() < 1e-12);
+/// assert!((lat - 2.3522).abs() < 1e-12);
+/// assert!((h - 35.0).abs() < 1e-9);
+/// # Ok::<(), pyxis::PyxisError>(())
+/// ```
+///
+/// Non-convergence returns an error:
+///
+/// ```
+/// use pyxis::{Ellipsoid, PyxisError, try_ecef_to_geodetic};
+///
+/// let err = try_ecef_to_geodetic(4192979.0, 4799159.0, 260022.0, &Ellipsoid::wgs84(), 1e-12, 0).unwrap_err();
+/// assert_eq!(err, PyxisError::ConvergenceFailed { max_iter: 0 });
+/// ```
 pub fn try_ecef_to_geodetic<T: GeoFloat>(
     x: T,
     y: T,
@@ -203,7 +300,40 @@ pub fn try_ecef_to_geodetic<T: GeoFloat>(
     }
 }
 
-/// Alias for [`ecef_to_geodetic`].
+/// Converts `ECEF` Cartesian coordinates `(x, y, z)` to geodetic coordinates `(lon, lat, height)`.
+///
+/// This is an alias for [`ecef_to_geodetic`].
+///
+/// # Arguments
+///
+/// * `x` - `ECEF` X coordinate in meters.
+/// * `y` - `ECEF` Y coordinate in meters.
+/// * `z` - `ECEF` Z coordinate in meters.
+/// * `ellipsoid` - Reference [`Ellipsoid`] parameters.
+/// * `threshold` - Latitude convergence tolerance in degrees.
+/// * `max_iter` - Maximum number of fixed-point iterations.
+///
+/// # Returns
+///
+/// A tuple `(lon, lat, height)` in `(degrees, degrees, meters)`.
+///
+/// # Examples
+///
+/// ```
+/// use pyxis::{Ellipsoid, xyz2lbh};
+///
+/// let (lon, lat, h) = xyz2lbh(
+///     4192979.6198897623_f64,
+///     4799159.563725418,
+///     260022.66015989496,
+///     &Ellipsoid::wgs84(),
+///     1e-12,
+///     25,
+/// );
+/// assert!((lon - 48.8566).abs() < 1e-12);
+/// assert!((lat - 2.3522).abs() < 1e-12);
+/// assert!((h - 35.0).abs() < 1e-9);
+/// ```
 pub fn xyz2lbh<T: GeoFloat>(
     x: T,
     y: T,

@@ -1,31 +1,77 @@
+//! Provides Chinese coordinate obfuscation conversions (`WGS84`, `GCJ02`, `BD09`) and haversine distance.
+//!
+//! # References
+//!
+//! * <https://github.com/googollee/eviltransform/blob/master/rust/src/lib.rs>
+//! * <https://github.com/billtian/wgtochina_lb-php/tree/master>
+//! * <https://github.com/Leask/EvilTransform>
+//! * <https://github.com/wandergis/coordtransform>
+//! * <https://blog.csdn.net/coolypf/article/details/8569813>
+//! * <https://github.com/Artoria2e5/PRCoords/blob/master/js/PRCoords.js>
+//!
+//! # Examples
+//!
+//! ```
+//! use pyxis::crypto::CryptoSpace;
+//!
+//! let gcj = CryptoSpace::WGS84.convert(CryptoSpace::GCJ02, 120.0_f64, 30.0, false);
+//! let wgs = CryptoSpace::GCJ02.convert(CryptoSpace::WGS84, gcj.0, gcj.1, true);
+//! assert!((wgs.0 - 120.0).abs() < 1e-12);
+//! assert!((wgs.1 - 30.0).abs() < 1e-12);
+//! ```
+
 use core::fmt;
 use core::str::FromStr;
 
-/// # References
-/// - https://github.com/googollee/eviltransform/blob/master/rust/src/lib.rs
-/// - https://github.com/billtian/wgtochina_lb-php/tree/master
-/// - https://github.com/Leask/EvilTransform
-/// - https://github.com/wandergis/coordtransform
-/// - https://blog.csdn.net/coolypf/article/details/8569813
-/// - https://github.com/Artoria2e5/PRCoords/blob/master/js/PRCoords.js
 use crate::PyxisError;
 use crate::primitive::{GeoFloat, GeoWorkFloat, num};
 
-/// Supported Chinese coordinate systems for nonlinear coordinate obfuscation.
+/// Identifies supported Chinese coordinate systems for nonlinear coordinate obfuscation.
+///
+/// # Examples
+///
+/// ```
+/// use pyxis::crypto::CryptoSpace;
+///
+/// let space: CryptoSpace = "gcj02".parse()?;
+/// assert_eq!(space, CryptoSpace::GCJ02);
+/// # Ok::<(), pyxis::PyxisError>(())
+/// ```
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum CryptoSpace {
+    /// Baidu Maps coordinate system (`BD09`).
     BD09,
+    /// Chinese national obfuscated coordinate system (`GCJ02`, Mars coordinates).
     GCJ02,
+    /// World Geodetic System 1984 (`WGS84`).
     WGS84,
 }
 
 impl CryptoSpace {
     /// Converts `(lon, lat)` from `self` to `to`.
     ///
-    /// When `exact` is `true`, inverse conversions (`GCJ02 -> WGS84`,
-    /// `BD09 -> GCJ02`, `BD09 -> WGS84`) use fixed-point iteration to achieve
-    /// near-machine-epsilon round-trip accuracy.
+    /// # Arguments
+    ///
+    /// * `to` - Target coordinate system.
+    /// * `lon` - Input longitude in degrees.
+    /// * `lat` - Input latitude in degrees.
+    /// * `exact` - When `true`, inverse conversions (`GCJ02 -> WGS84`, `BD09 -> GCJ02`, `BD09 -> WGS84`) use fixed-point iteration for near-machine-epsilon round-trip accuracy.
+    ///
+    /// # Returns
+    ///
+    /// A tuple `(lon, lat)` in the target coordinate system in degrees.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use pyxis::crypto::CryptoSpace;
+    ///
+    /// let (lon, lat) = CryptoSpace::WGS84.convert(CryptoSpace::BD09, 120.0_f64, 30.0, false);
+    /// let back = CryptoSpace::BD09.convert(CryptoSpace::WGS84, lon, lat, true);
+    /// assert!((back.0 - 120.0).abs() < 1e-12);
+    /// assert!((back.1 - 30.0).abs() < 1e-12);
+    /// ```
     pub fn convert<T: GeoFloat>(self, to: Self, lon: T, lat: T, exact: bool) -> (T, T) {
         match (self, to, exact) {
             (Self::BD09, Self::GCJ02, false) => bd09_to_gcj02(lon, lat),
@@ -70,11 +116,25 @@ impl fmt::Display for CryptoSpace {
     }
 }
 
-/// Convergence criterion for [`crypto_exact`] and [`try_crypto_exact`].
+/// Specifies the convergence criterion for [`crypto_exact`] and [`try_crypto_exact`].
+///
+/// # Examples
+///
+/// ```
+/// use pyxis::crypto::CryptoThresholdMode;
+///
+/// let mode = CryptoThresholdMode::Distance { semi_major_axis: 6_378_137.0 };
+/// assert_eq!(mode.to_string(), "Distance{semi_major_axis: 6378137}");
+/// ```
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum CryptoThresholdMode<T> {
-    Distance { semi_major_axis: T },
+    /// Terminates when step displacement via [`haversine_distance`] is below `threshold` in meters.
+    Distance {
+        /// Reference semi-major axis in meters.
+        semi_major_axis: T,
+    },
+    /// Terminates when both longitude and latitude residuals are below `threshold` in degrees.
     LonLat,
 }
 
@@ -89,8 +149,21 @@ impl<T: fmt::Display> fmt::Display for CryptoThresholdMode<T> {
     }
 }
 
-/// Returns `true` if `(lon, lat)` (in degrees) falls inside the approximate
-/// bounding box of China used by GCJ-02 obfuscation checks.
+/// Returns `true` if `(lon, lat)` falls inside the approximate bounding box of China.
+///
+/// # Arguments
+///
+/// * `lon` - Longitude in degrees.
+/// * `lat` - Latitude in degrees.
+///
+/// # Examples
+///
+/// ```
+/// use pyxis::crypto::is_in_china;
+///
+/// assert!(is_in_china(120.0, 30.0));
+/// assert!(!is_in_china(-74.0, 40.7));
+/// ```
 pub fn is_in_china<T: GeoFloat>(lon: T, lat: T) -> bool {
     lon >= num!(72.004) && lon <= num!(137.8347) && lat >= num!(0.8293) && lat <= num!(55.8271)
 }
@@ -153,24 +226,6 @@ fn delta<T: GeoFloat>(lon: T, lat: T) -> (T, T) {
     (T::from_work(d_lon), T::from_work(d_lat))
 }
 
-/// Converts coordinates from `BD09` to `GCJ02` coordinate system.
-///
-/// # Arguments
-///
-/// - `bd09_lon`: Longitude in `BD09` coordinate system.
-/// - `bd09_lat`: Latitude in `BD09` coordinate system.
-///
-/// # Returns
-///
-/// A tuple `(lon, lat)` representing the coordinates in the `GCJ02` coordinate
-/// system.
-///
-/// # Example
-/// ```
-/// use pyxis::crypto::*;
-/// let p = bd09_to_gcj02(120.0, 30.0);
-/// println!("{},{}", p.0, p.1);
-/// ```
 fn bd09_to_gcj02_work<W: GeoWorkFloat>(bd09_lon: W, bd09_lat: W) -> (W, W) {
     let x_pi = W::PI() * num!(W, 3000.0) / num!(W, 180.0);
     let x = bd09_lon - num!(W, 0.0065);
@@ -180,75 +235,81 @@ fn bd09_to_gcj02_work<W: GeoWorkFloat>(bd09_lon: W, bd09_lat: W) -> (W, W) {
     (z * theta.cos(), z * theta.sin())
 }
 
+/// Converts coordinates from `BD09` to `GCJ02`.
+///
+/// # Arguments
+///
+/// * `bd09_lon` - Longitude in `BD09` in degrees.
+/// * `bd09_lat` - Latitude in `BD09` in degrees.
+///
+/// # Returns
+///
+/// A tuple `(lon, lat)` in `GCJ02` in degrees.
+///
+/// # Examples
+///
+/// ```
+/// use pyxis::crypto::bd09_to_gcj02;
+///
+/// let (lon, lat) = bd09_to_gcj02(120.0_f64, 30.0);
+/// assert!((lon - 119.9935908161529).abs() < 1e-12);
+/// assert!((lat - 29.99366216605467).abs() < 1e-12);
+/// ```
 pub fn bd09_to_gcj02<T: GeoFloat>(bd09_lon: T, bd09_lat: T) -> (T, T) {
     let (lon, lat) = bd09_to_gcj02_work(bd09_lon.to_work(), bd09_lat.to_work());
     (T::from_work(lon), T::from_work(lat))
 }
 
-/// Converts coordinates from `GCJ02` to `WGS84` coordinate system.
+/// Converts coordinates from `GCJ02` to `WGS84`.
 ///
 /// # Arguments
 ///
-/// - `gcj02_lon`: Longitude in `GCJ02` coordinate system.
-/// - `gcj02_lat`: Latitude in `GCJ02` coordinate system.
+/// * `gcj02_lon` - Longitude in `GCJ02` in degrees.
+/// * `gcj02_lat` - Latitude in `GCJ02` in degrees.
 ///
 /// # Returns
 ///
-/// A tuple `(lon, lat)` representing the coordinates in the `WGS84` coordinate
-/// system.
+/// A tuple `(lon, lat)` in `WGS84` in degrees.
 ///
-/// # Example
+/// # Examples
+///
 /// ```
-/// use pyxis::crypto::*;
-/// let p = gcj02_to_wgs84(120.0, 30.0);
-/// println!("{},{}", p.0, p.1);
+/// use pyxis::crypto::gcj02_to_wgs84;
+///
+/// let (lon, lat) = gcj02_to_wgs84(120.0_f64, 30.0);
+/// assert!((lon - 119.99533947604732).abs() < 1e-12);
+/// assert!((lat - 30.002465711546083).abs() < 1e-12);
 /// ```
 pub fn gcj02_to_wgs84<T: GeoFloat>(gcj02_lon: T, gcj02_lat: T) -> (T, T) {
     let (d_lon, d_lat) = delta(gcj02_lon, gcj02_lat);
     (gcj02_lon - d_lon, gcj02_lat - d_lat)
 }
 
-/// Converts coordinates from `BD09` to `WGS84` coordinate system.
+/// Converts coordinates from `BD09` to `WGS84`.
 ///
 /// # Arguments
 ///
-/// - `bd09_lon`: Longitude in `BD09` coordinate system.
-/// - `bd09_lat`: Latitude in `BD09` coordinate system.
+/// * `bd09_lon` - Longitude in `BD09` in degrees.
+/// * `bd09_lat` - Latitude in `BD09` in degrees.
 ///
 /// # Returns
 ///
-/// A tuple `(lon, lat)` representing the coordinates in the `WGS84` coordinate
-/// system.
+/// A tuple `(lon, lat)` in `WGS84` in degrees.
 ///
-/// # Example
+/// # Examples
+///
 /// ```
-/// use pyxis::crypto::*;
-/// let p = bd09_to_wgs84(120.0, 30.0);
-/// println!("{},{}", p.0, p.1);
+/// use pyxis::crypto::bd09_to_wgs84;
+///
+/// let (lon, lat) = bd09_to_wgs84(120.0_f64, 30.0);
+/// assert!((lon - 119.98894740039006).abs() < 1e-12);
+/// assert!((lat - 29.996147375193637).abs() < 1e-12);
 /// ```
 pub fn bd09_to_wgs84<T: GeoFloat>(bd09_lon: T, bd09_lat: T) -> (T, T) {
     let (gcj_lon, gcj_lat) = bd09_to_gcj02(bd09_lon, bd09_lat);
     gcj02_to_wgs84(gcj_lon, gcj_lat)
 }
 
-/// Converts coordinates from `GCJ02` to `BD09` coordinate system.
-///
-/// # Arguments
-///
-/// - `gcj02_lon`: Longitude in `GCJ02` coordinate system.
-/// - `gcj02_lat`: Latitude in `GCJ02` coordinate system.
-///
-/// # Returns
-///
-/// A tuple `(lon, lat)` representing the coordinates in the `BD09` coordinate
-/// system.
-///
-/// # Example
-/// ```
-/// use pyxis::crypto::*;
-/// let p = gcj02_to_bd09(120.0, 30.0);
-/// println!("{},{}", p.0, p.1);
-/// ```
 fn gcj02_to_bd09_work<W: GeoWorkFloat>(gcj02_lon: W, gcj02_lat: W) -> (W, W) {
     let x_pi = W::PI() * num!(W, 3000.0) / num!(W, 180.0);
     let z =
@@ -260,51 +321,75 @@ fn gcj02_to_bd09_work<W: GeoWorkFloat>(gcj02_lon: W, gcj02_lat: W) -> (W, W) {
     )
 }
 
+/// Converts coordinates from `GCJ02` to `BD09`.
+///
+/// # Arguments
+///
+/// * `gcj02_lon` - Longitude in `GCJ02` in degrees.
+/// * `gcj02_lat` - Latitude in `GCJ02` in degrees.
+///
+/// # Returns
+///
+/// A tuple `(lon, lat)` in `BD09` in degrees.
+///
+/// # Examples
+///
+/// ```
+/// use pyxis::crypto::gcj02_to_bd09;
+///
+/// let (lon, lat) = gcj02_to_bd09(120.0_f64, 30.0);
+/// assert!((lon - 120.00640999946).abs() < 1e-12);
+/// assert!((lat - 30.006359999864998).abs() < 1e-12);
+/// ```
 pub fn gcj02_to_bd09<T: GeoFloat>(gcj02_lon: T, gcj02_lat: T) -> (T, T) {
     let (lon, lat) = gcj02_to_bd09_work(gcj02_lon.to_work(), gcj02_lat.to_work());
     (T::from_work(lon), T::from_work(lat))
 }
 
-/// Converts coordinates from `WGS84` to `GCJ02` coordinate system.
+/// Converts coordinates from `WGS84` to `GCJ02`.
 ///
 /// # Arguments
 ///
-/// - `wgs84_lon`: Longitude in `WGS84` coordinate system.
-/// - `wgs84_lat`: Latitude in `WGS84` coordinate system.
+/// * `wgs84_lon` - Longitude in `WGS84` in degrees.
+/// * `wgs84_lat` - Latitude in `WGS84` in degrees.
 ///
 /// # Returns
 ///
-/// A tuple `(lon, lat)` representing the coordinates in the `GCJ02` coordinate
-/// system.
+/// A tuple `(lon, lat)` in `GCJ02` in degrees.
 ///
-/// # Example
+/// # Examples
+///
 /// ```
-/// use pyxis::crypto::*;
-/// let p = wgs84_to_gcj02(120.0, 30.0);
-/// println!("{},{}", p.0, p.1);
+/// use pyxis::crypto::wgs84_to_gcj02;
+///
+/// let (lon, lat) = wgs84_to_gcj02(120.0_f64, 30.0);
+/// assert!((lon - 120.00466052395268).abs() < 1e-12);
+/// assert!((lat - 29.997534288453917).abs() < 1e-12);
 /// ```
 pub fn wgs84_to_gcj02<T: GeoFloat>(wgs84_lon: T, wgs84_lat: T) -> (T, T) {
     let (d_lon, d_lat) = delta(wgs84_lon, wgs84_lat);
     (wgs84_lon + d_lon, wgs84_lat + d_lat)
 }
 
-/// Converts coordinates from `WGS84` to `BD09` coordinate system.
+/// Converts coordinates from `WGS84` to `BD09`.
 ///
 /// # Arguments
 ///
-/// - `wgs84_lon`: Longitude in `WGS84` coordinate system.
-/// - `wgs84_lat`: Latitude in `WGS84` coordinate system.
+/// * `wgs84_lon` - Longitude in `WGS84` in degrees.
+/// * `wgs84_lat` - Latitude in `WGS84` in degrees.
 ///
 /// # Returns
 ///
-/// A tuple `(lon, lat)` representing the coordinates in the `BD09` coordinate
-/// system.
+/// A tuple `(lon, lat)` in `BD09` in degrees.
 ///
-/// # Example
+/// # Examples
+///
 /// ```
-/// use pyxis::crypto::*;
-/// let p = wgs84_to_bd09(120.0, 30.0);
-/// println!("{},{}", p.0, p.1);
+/// use pyxis::crypto::wgs84_to_bd09;
+///
+/// let (lon, lat) = wgs84_to_bd09(120.0_f64, 30.0);
+/// assert!((lon - 120.01107069895308).abs() < 1e-12);
+/// assert!((lat - 30.003883011903074).abs() < 1e-12);
 /// ```
 pub fn wgs84_to_bd09<T: GeoFloat>(wgs84_lon: T, wgs84_lat: T) -> (T, T) {
     let (gcj_lon, gcj_lat) = wgs84_to_gcj02(wgs84_lon, wgs84_lat);
@@ -312,6 +397,26 @@ pub fn wgs84_to_bd09<T: GeoFloat>(wgs84_lon: T, wgs84_lat: T) -> (T, T) {
 }
 
 /// Converts coordinates from `GCJ02` to `WGS84` using fixed-point iteration.
+///
+/// # Arguments
+///
+/// * `gcj02_lon` - Longitude in `GCJ02` in degrees.
+/// * `gcj02_lat` - Latitude in `GCJ02` in degrees.
+///
+/// # Returns
+///
+/// A tuple `(lon, lat)` in `WGS84` in degrees.
+///
+/// # Examples
+///
+/// ```
+/// use pyxis::crypto::{gcj02_to_wgs84_exact, wgs84_to_gcj02};
+///
+/// let gcj = wgs84_to_gcj02(120.0_f64, 30.0);
+/// let wgs = gcj02_to_wgs84_exact(gcj.0, gcj.1);
+/// assert!((wgs.0 - 120.0).abs() < 1e-12);
+/// assert!((wgs.1 - 30.0).abs() < 1e-12);
+/// ```
 pub fn gcj02_to_wgs84_exact<T: GeoFloat>(gcj02_lon: T, gcj02_lat: T) -> (T, T) {
     use num_traits::Float as _;
     let (lon, lat) = crypto_exact(
@@ -327,6 +432,26 @@ pub fn gcj02_to_wgs84_exact<T: GeoFloat>(gcj02_lon: T, gcj02_lat: T) -> (T, T) {
 }
 
 /// Converts coordinates from `BD09` to `GCJ02` using fixed-point iteration.
+///
+/// # Arguments
+///
+/// * `bd09_lon` - Longitude in `BD09` in degrees.
+/// * `bd09_lat` - Latitude in `BD09` in degrees.
+///
+/// # Returns
+///
+/// A tuple `(lon, lat)` in `GCJ02` in degrees.
+///
+/// # Examples
+///
+/// ```
+/// use pyxis::crypto::{bd09_to_gcj02_exact, gcj02_to_bd09};
+///
+/// let bd = gcj02_to_bd09(120.0_f64, 30.0);
+/// let gcj = bd09_to_gcj02_exact(bd.0, bd.1);
+/// assert!((gcj.0 - 120.0).abs() < 1e-12);
+/// assert!((gcj.1 - 30.0).abs() < 1e-12);
+/// ```
 pub fn bd09_to_gcj02_exact<T: GeoFloat>(bd09_lon: T, bd09_lat: T) -> (T, T) {
     use num_traits::Float as _;
     let (lon, lat) = crypto_exact(
@@ -342,6 +467,26 @@ pub fn bd09_to_gcj02_exact<T: GeoFloat>(bd09_lon: T, bd09_lat: T) -> (T, T) {
 }
 
 /// Converts coordinates from `BD09` to `WGS84` using fixed-point iteration.
+///
+/// # Arguments
+///
+/// * `bd09_lon` - Longitude in `BD09` in degrees.
+/// * `bd09_lat` - Latitude in `BD09` in degrees.
+///
+/// # Returns
+///
+/// A tuple `(lon, lat)` in `WGS84` in degrees.
+///
+/// # Examples
+///
+/// ```
+/// use pyxis::crypto::{bd09_to_wgs84_exact, wgs84_to_bd09};
+///
+/// let bd = wgs84_to_bd09(120.0_f64, 30.0);
+/// let wgs = bd09_to_wgs84_exact(bd.0, bd.1);
+/// assert!((wgs.0 - 120.0).abs() < 1e-12);
+/// assert!((wgs.1 - 30.0).abs() < 1e-12);
+/// ```
 pub fn bd09_to_wgs84_exact<T: GeoFloat>(bd09_lon: T, bd09_lat: T) -> (T, T) {
     use num_traits::Float as _;
     let (lon, lat) = crypto_exact(
@@ -396,20 +541,29 @@ where
     ((dst_lon, dst_lat), false)
 }
 
-/// Refines an approximate inverse coordinate conversion using fixed-point
-/// iteration.
+/// Refines an approximate inverse coordinate conversion using fixed-point iteration.
 ///
-/// - `forward_fn` must map `dst -> src` (e.g. `wgs84_to_bd09` when inverting
-///   `BD09 -> WGS84`).
-/// - `approx_inverse_fn` must map `src -> dst` (e.g. `bd09_to_wgs84`).
+/// # Arguments
 ///
-/// # Example
+/// * `src_lon` - Source longitude in degrees.
+/// * `src_lat` - Source latitude in degrees.
+/// * `forward_fn` - Forward mapping from `dst -> src` (e.g. [`wgs84_to_bd09`] when inverting `BD09 -> WGS84`).
+/// * `approx_inverse_fn` - Approximate inverse mapping from `src -> dst` (e.g. [`bd09_to_wgs84`]).
+/// * `threshold` - Convergence threshold in meters or degrees according to `threshold_mode`.
+/// * `threshold_mode` - Convergence criterion ([`CryptoThresholdMode`]).
+/// * `max_iter` - Maximum number of fixed-point iterations.
+///
+/// # Returns
+///
+/// The refined `(lon, lat)` tuple in the destination coordinate system.
+///
+/// # Examples
+///
 /// ```
-/// use float_cmp::assert_approx_eq;
-/// use pyxis::crypto::*;
-/// let wgs = (120.0, 30.0);
-/// let bd = wgs84_to_bd09(wgs.0, wgs.1);
-/// let recovered = crypto_exact(
+/// use pyxis::crypto::{CryptoThresholdMode, bd09_to_wgs84, crypto_exact, wgs84_to_bd09};
+///
+/// let bd = wgs84_to_bd09(120.0_f64, 30.0);
+/// let wgs = crypto_exact(
 ///     bd.0,
 ///     bd.1,
 ///     wgs84_to_bd09,
@@ -418,8 +572,8 @@ where
 ///     &CryptoThresholdMode::LonLat,
 ///     100,
 /// );
-/// assert_approx_eq!(f64, recovered.0, wgs.0, epsilon = 1e-12);
-/// assert_approx_eq!(f64, recovered.1, wgs.1, epsilon = 1e-12);
+/// assert!((wgs.0 - 120.0).abs() < 1e-12);
+/// assert!((wgs.1 - 30.0).abs() < 1e-12);
 /// ```
 pub fn crypto_exact<T, F, FI>(
     src_lon: T,
@@ -447,9 +601,59 @@ where
     .0
 }
 
-/// Fallible variant of [`crypto_exact`] that returns
-/// [`PyxisError::ConvergenceFailed`] if the requested `threshold` is not
-/// reached within `max_iter` iterations.
+/// Refines an approximate inverse coordinate conversion using fixed-point iteration fallibly.
+///
+/// # Arguments
+///
+/// * `src_lon` - Source longitude in degrees.
+/// * `src_lat` - Source latitude in degrees.
+/// * `forward_fn` - Forward mapping from `dst -> src`.
+/// * `approx_inverse_fn` - Approximate inverse mapping from `src -> dst`.
+/// * `threshold` - Convergence threshold in meters or degrees according to `threshold_mode`.
+/// * `threshold_mode` - Convergence criterion ([`CryptoThresholdMode`]).
+/// * `max_iter` - Maximum number of fixed-point iterations.
+///
+/// # Returns
+///
+/// The refined `(lon, lat)` tuple in the destination coordinate system.
+///
+/// # Errors
+///
+/// Returns [`PyxisError::ConvergenceFailed`] if the requested `threshold` is
+/// not reached within `max_iter` iterations.
+///
+/// # Examples
+///
+/// Basic usage:
+///
+/// ```
+/// use pyxis::crypto::{CryptoThresholdMode, gcj02_to_wgs84, try_crypto_exact, wgs84_to_gcj02};
+///
+/// let gcj = wgs84_to_gcj02(120.0_f64, 30.0);
+/// let wgs = try_crypto_exact(
+///     gcj.0,
+///     gcj.1,
+///     wgs84_to_gcj02,
+///     gcj02_to_wgs84,
+///     1e-13,
+///     &CryptoThresholdMode::LonLat,
+///     100,
+/// )?;
+/// assert!((wgs.0 - 120.0).abs() < 1e-12);
+/// # Ok::<(), pyxis::PyxisError>(())
+/// ```
+///
+/// Zero iterations returns an error:
+///
+/// ```
+/// use pyxis::PyxisError;
+/// use pyxis::crypto::{CryptoThresholdMode, gcj02_to_wgs84, try_crypto_exact, wgs84_to_gcj02};
+///
+/// let err = try_crypto_exact(
+///     120.0, 30.0, wgs84_to_gcj02, gcj02_to_wgs84, 1e-13, &CryptoThresholdMode::LonLat, 0,
+/// ).unwrap_err();
+/// assert_eq!(err, PyxisError::ConvergenceFailed { max_iter: 0 });
+/// ```
 pub fn try_crypto_exact<T, F, FI>(
     src_lon: T,
     src_lat: T,
@@ -504,8 +708,28 @@ fn haversine_distance_work<W: GeoWorkFloat>(
     semi_major_axis * c
 }
 
-/// Calculates the great-circle haversine distance between `(lon_a, lat_a)` and
-/// `(lon_b, lat_b)` in meters (for `semi_major_axis` in meters).
+/// Calculates the great-circle haversine distance between two points in meters.
+///
+/// # Arguments
+///
+/// * `lon_a` - First point longitude in degrees.
+/// * `lat_a` - First point latitude in degrees.
+/// * `lon_b` - Second point longitude in degrees.
+/// * `lat_b` - Second point latitude in degrees.
+/// * `semi_major_axis` - Sphere radius (or ellipsoid semi-major axis) in meters.
+///
+/// # Returns
+///
+/// Great-circle distance in meters.
+///
+/// # Examples
+///
+/// ```
+/// use pyxis::crypto::haversine_distance;
+///
+/// let d = haversine_distance(0.0_f64, 0.0, 180.0, 0.0, 6_378_137.0);
+/// assert!((d - core::f64::consts::PI * 6_378_137.0).abs() < 1e-6);
+/// ```
 pub fn haversine_distance<T: GeoFloat>(
     lon_a: T,
     lat_a: T,

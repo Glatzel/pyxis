@@ -1,13 +1,30 @@
-//! Pure-Rust, `no_std`-compatible coordinate conversion and geodetic utilities.
+//! Provides pure-Rust, `no_std`-compatible coordinate conversion and geodetic utilities.
 //!
-//! Includes:
+//! Core capabilities include:
 //! - Chinese coordinate obfuscation conversions ([`crypto`]: `WGS84`, `GCJ02`, `BD09`)
 //! - Height compensation plane transformations ([`DatumCompensate`])
 //! - Reference ellipsoid geometry and standard presets ([`Ellipsoid`])
-//! - Gauss-Krüger / Transverse Mercator projection ([`GaussKruger`])
-//! - Geodetic `(lon, lat, height)` <-> ECEF `(x, y, z)` conversions ([`geodetic`])
+//! - Gauss-Krüger / Transverse Mercator projection ([`GaussKruger`], [`ProjectionResult`])
+//! - Geodetic `(lon, lat, height)` <-> `ECEF` `(x, y, z)` conversions ([`geodetic`])
 //! - 2D rotation and frame migration ([`linear`], [`migrate`])
 //! - 2D/3D Cartesian, polar, cylindrical, and spherical conversions ([`space`])
+//!
+//! # Notes
+//!
+//! * Feature flags: `std` (enabled by default), `libm` (for `no_std` math), and `serde`.
+//! * Precision-critical modules promote `f32` (and future `f16`) inputs to [`GeoWorkFloat`] (`f64`, and future `f128`) internally while keeping public APIs generic over [`GeoFloat`].
+//!
+//! # Examples
+//!
+//! ```
+//! use pyxis::{Ellipsoid, GaussKruger};
+//!
+//! let gk = GaussKruger::new(Ellipsoid::wgs84(), 120.0_f64, 500_000.0, 0.0)?;
+//! let (e, n) = gk.forward(120.0_f64, 30.0);
+//! assert!((e - 500_000.0).abs() < 1e-9);
+//! assert!(n > 3_300_000.0);
+//! # Ok::<(), pyxis::PyxisError>(())
+//! ```
 
 #![no_std]
 

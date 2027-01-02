@@ -1,8 +1,17 @@
-use core::fmt::{Debug, Display, LowerExp};
+use core::fmt::{Debug, Display};
 
 use num_traits::{ConstOne, Float, FloatConst, NumAssign};
 
-pub trait GeoFloat: Float + FloatConst + ConstOne + NumAssign + Debug + LowerExp + Display {
+mod sealed {
+    pub trait Sealed {}
+    impl Sealed for f32 {}
+    impl Sealed for f64 {}
+}
+
+/// Sealed floating-point trait for `pyxis` coordinate and geodetic calculations.
+pub trait GeoFloat:
+    sealed::Sealed + Float + FloatConst + ConstOne + NumAssign + Debug + Display
+{
     const TWO: Self;
 }
 

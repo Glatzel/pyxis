@@ -4,6 +4,9 @@ version.workspace = true
 edition.workspace = true
 
 [features]
+default = ["std"]
+std = ["num-traits/std", "mischief-api/std"]
+libm = ["num-traits/libm"]
 serde = ["dep:serde"]
 
 [[bench]]
@@ -15,7 +18,8 @@ harness = false
 name = "datum_compensate"
 
 [dependencies]
-num-traits.workspace = true
+mischief-api = { workspace = true, default-features = false }
+num-traits = { workspace = true, default-features = false }
 serde = { workspace = true, optional = true }
 
 [dev-dependencies]

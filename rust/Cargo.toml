@@ -20,6 +20,7 @@ mischief-api = { git = "https://github.com/Glatzel/toolbox", tag = "v2026.12.1" 
 bindgen = "0.73.2"
 criterion = { package = "codspeed-criterion-compat", version = "6.2.0" }
 derive-getters = { version = "0.5.0", features = ["auto_copy_getters"] }
+faer = { version = "0.24", default-features = false }
 float-cmp = "0.10.0"
 insta = "1.49.0"
 libc = "0.2.192"

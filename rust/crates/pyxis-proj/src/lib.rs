@@ -16,6 +16,8 @@
 #![forbid(unsafe_code)]
 
 extern crate alloc;
+#[cfg(feature = "std")]
+extern crate std;
 
 pub mod catalog;
 pub mod coord;
@@ -27,13 +29,15 @@ pub mod pipeline;
 pub mod registry;
 pub mod transformer;
 
-pub use catalog::{BuiltinCatalog, Catalog};
+#[cfg(feature = "proj-db")]
+pub use catalog::ProjDbCatalog;
+pub use catalog::{BuiltinCatalog, Catalog, DatumTransform};
 pub use coord::{
     CHUNK_LEN, Coord, Coord2D, Coord3D, Coord4D, CoordBatchMut, CoordBufferMut, CoordChunk,
     Direction,
 };
-pub use crs::{AxisOrder, Crs, CrsKind};
+pub use crs::{Area, AuthorityCode, AxisOrder, Crs, CrsKind, ProjectionSpec};
 pub use error::PyxisProjError;
 pub use op::{OpCapabilities, OpCategory, OpMeta, Operation, OperationExt};
 pub use pipeline::{Pipeline, PipelineStep, StackMask};
-pub use transformer::Transformer;
+pub use transformer::{RankedTransform, Transformer};

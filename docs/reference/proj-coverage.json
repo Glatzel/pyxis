@@ -37,21 +37,21 @@
     },
     {
       "name": "Built-in EPSG Catalog & Transformer",
-      "status": "Partial",
-      "phase": "Phase 1",
-      "notes": "WGS84, NAD83, CGCS2000 GK, UTM, WebMercator, EPSG:2230/26946"
+      "status": "Implemented",
+      "phase": "Phase 2",
+      "notes": "PROJ 9.9.1 full-catalog (1,437 geodetic + 7,419 projected EPSG/ESRI CRSs, 1,796 Helmert transforms, 22 PM rotations) + compact no_std subset"
     },
     {
       "name": "Full EPSG/proj.db Catalog & Operation Planner",
-      "status": "Planned",
+      "status": "Implemented",
       "phase": "Phase 2",
-      "notes": "Generated compact catalog + optional runtime proj.db"
+      "notes": "Static generated catalog + runtime rusqlite ProjDbCatalog (proj-db feature) + Area-of-use ranking + sibling/PM/WGS84 hub chaining"
     },
     {
       "name": "WKT1 / WKT2 / PROJJSON Parsers",
-      "status": "Planned",
+      "status": "Implemented",
       "phase": "Phase 2",
-      "notes": "ISO-19111 serialization and parsing"
+      "notes": "#![no_std] WKT1/WKT2 & serde PROJJSON parsers and serializers (incl. BOUNDCRS, COMPOUNDCRS, DYNAMIC)"
     },
     {
       "name": "Upstream .gie Conformance Suite",

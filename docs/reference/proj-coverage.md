@@ -18,9 +18,9 @@
 | Core Coordinate & Zero-Copy Batch/Chunk API | Implemented | Phase 1 | Coord, CoordBufferMut, CoordBatchMut, CoordChunk |
 | Pipelines (+proj=pipeline +step, push/pop) | Implemented | Phase 1 | Static & dynamic pipelines, stack-allocated push/pop |
 | PROJ-String Parser (+key=value, DMS) | Implemented | Phase 1 | #![no_std] parser with byte-offset diagnostics |
-| Built-in EPSG Catalog & Transformer | Partial | Phase 1 | WGS84, NAD83, CGCS2000 GK, UTM, WebMercator, EPSG:2230/26946 |
-| Full EPSG/proj.db Catalog & Operation Planner | Planned | Phase 2 | Generated compact catalog + optional runtime proj.db |
-| WKT1 / WKT2 / PROJJSON Parsers | Planned | Phase 2 | ISO-19111 serialization and parsing |
+| Built-in EPSG Catalog & Transformer | Implemented | Phase 2 | PROJ 9.9.1 full-catalog (1,437 geodetic + 7,419 projected EPSG/ESRI CRSs, 1,796 Helmert transforms, 22 PM rotations) + compact no_std subset |
+| Full EPSG/proj.db Catalog & Operation Planner | Implemented | Phase 2 | Static generated catalog + runtime rusqlite ProjDbCatalog (proj-db feature) + Area-of-use ranking + sibling/PM/WGS84 hub chaining |
+| WKT1 / WKT2 / PROJJSON Parsers | Implemented | Phase 2 | #![no_std] WKT1/WKT2 & serde PROJJSON parsers and serializers (incl. BOUNDCRS, COMPOUNDCRS, DYNAMIC) |
 | Upstream .gie Conformance Suite | Planned | Phase 3 | Automated execution of PROJ .gie test vectors |
 | Grid Shifts (NTv2 / GeoTIFF / GTX) | Planned | Phase 4 | hgridshift, vgridshift, deformation |
 | Ellipsoidal Geodesics (Karney) | Planned | Phase 4 | geod, geod_direct |

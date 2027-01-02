@@ -121,4 +121,43 @@ pub enum PyxisProjError {
         /// Reason the transformation cannot be constructed.
         reason: String,
     },
+
+    /// Failed to parse a WKT1 or WKT2 CRS definition.
+    #[diagnosis(description = "failed to parse WKT: {message}")]
+    ParseWkt {
+        /// Human-readable parse error description.
+        message: String,
+        /// Optional 0-based byte offset in the input string.
+        position: Option<usize>,
+    },
+
+    /// Failed to parse a PROJJSON CRS definition.
+    #[diagnosis(description = "failed to parse PROJJSON: {message}")]
+    ParseProjJson {
+        /// Human-readable parse error description.
+        message: String,
+    },
+
+    /// Invalid geographic bounding box or area of use.
+    #[diagnosis(description = "invalid area of use: {reason}")]
+    InvalidArea {
+        /// Reason the area bounds are invalid.
+        reason: String,
+    },
+
+    /// Failed to serialize a CRS definition.
+    #[diagnosis(description = "failed to serialize {format}: {reason}")]
+    SerializationError {
+        /// Target format (`"WKT1"`, `"WKT2"`, or `"PROJJSON"`).
+        format: &'static str,
+        /// Reason serialization failed.
+        reason: String,
+    },
+
+    /// Runtime `proj.db` SQLite catalog error.
+    #[diagnosis(description = "proj.db catalog error: {message}")]
+    ProjDb {
+        /// Human-readable database error description.
+        message: String,
+    },
 }

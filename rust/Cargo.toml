@@ -8,7 +8,6 @@ edition = "2024"
 
 [workspace.dependencies]
 pyxis = { path = "./crates/pyxis", default-features = false }
-pyxis-nmea = { path = "./crates/pyxis-nmea", default-features = false }
 pyxis-proj = { path = "./crates/pyxis-proj", default-features = false }
 
 mischief = { git = "https://github.com/Glatzel/toolbox", tag = "v2026.12.1" }

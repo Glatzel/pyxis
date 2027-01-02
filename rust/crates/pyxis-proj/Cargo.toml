@@ -17,3 +17,20 @@ serde = { workspace = true, optional = true }
 
 [dev-dependencies]
 float-cmp.workspace = true
+mischief = { workspace = true, features = ["fancy"] }
+
+[[example]]
+name = "convert"
+test = true
+
+[[example]]
+name = "custom_coordinate"
+test = true
+
+[[example]]
+name = "pipeline"
+test = true
+
+[[example]]
+name = "typed_operations"
+test = true

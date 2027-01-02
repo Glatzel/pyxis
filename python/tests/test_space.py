@@ -1,25 +1,40 @@
+import numpy as np
 import pytest
 import pyxis
-from pyxis import COORD_SPACE
+from pyxis.space import CoordSpace
 
-cartesian = (1.2, 3.4, -5.6)
-cylindrical = (3.60555127546399, 1.23150371234085, -5.60000000000000)
-spherical = (1.23150371234085, 2.5695540653144073, 6.66033032213868)
+CARTESIAN = (1.2, 3.4, -5.6)
+CYLINDRICAL = (3.60555127546399, 1.23150371234085, -5.6)
+SPHERICAL = (1.23150371234085, 2.5695540653144073, 6.66033032213868)
 
 
 @pytest.mark.parametrize(
-    ("from_space", "to_space", "input", "expected"),
+    ("src", "dst", "inp", "expected"),
     [
-        (COORD_SPACE.CARTESIAN, COORD_SPACE.CYLINDRICAL, cartesian, cylindrical),
-        (COORD_SPACE.CARTESIAN, COORD_SPACE.SPHERICAL, cartesian, spherical),
-        (COORD_SPACE.CYLINDRICAL, COORD_SPACE.CARTESIAN, cylindrical, cartesian),
-        (COORD_SPACE.CYLINDRICAL, COORD_SPACE.SPHERICAL, cylindrical, spherical),
-        (COORD_SPACE.SPHERICAL, COORD_SPACE.CARTESIAN, spherical, cartesian),
-        (COORD_SPACE.SPHERICAL, COORD_SPACE.CYLINDRICAL, spherical, cylindrical),
+        (CoordSpace.CARTESIAN, CoordSpace.CYLINDRICAL, CARTESIAN, CYLINDRICAL),
+        (CoordSpace.CARTESIAN, CoordSpace.SPHERICAL, CARTESIAN, SPHERICAL),
+        (CoordSpace.CYLINDRICAL, CoordSpace.CARTESIAN, CYLINDRICAL, CARTESIAN),
+        (CoordSpace.CYLINDRICAL, CoordSpace.SPHERICAL, CYLINDRICAL, SPHERICAL),
+        (CoordSpace.SPHERICAL, CoordSpace.CARTESIAN, SPHERICAL, CARTESIAN),
+        (CoordSpace.SPHERICAL, CoordSpace.CYLINDRICAL, SPHERICAL, CYLINDRICAL),
     ],
 )
-def test_space(from_space, to_space, input, expected):
-    result = pyxis.space(input[0], input[1], input[2], from_space, to_space)
-    assert result[0] == pytest.approx(expected[0])
-    assert result[1] == pytest.approx(expected[1])
-    assert result[2] == pytest.approx(expected[2])
+def test_space_3d_and_polar(src, dst, inp, expected):
+    out = pyxis.space.convert_space(inp[0], inp[1], inp[2], src, dst)
+    assert out == pytest.approx(expected)
+
+    r, theta = pyxis.space.cartesian_to_polar(3.0, 4.0)
+    assert r == pytest.approx(5.0)
+    x, y = pyxis.space.polar_to_cartesian(r, theta)
+    assert (x, y) == pytest.approx((3.0, 4.0))
+
+
+def test_space_arrays_and_errors():
+    x = np.array([3.0, 0.0], dtype=np.float64)
+    y = np.array([4.0, 1.0], dtype=np.float64)
+    r, _ = pyxis.space.cartesian_to_polar(x, y, copy=False)
+    assert np.shares_memory(r, x)
+    np.testing.assert_allclose(r, [5.0, 1.0])
+
+    with pytest.raises(pyxis.PyxisError):
+        pyxis.space.convert_space(1.0, 2.0, 3.0, "CARTESIAN", "CARTESIAN")

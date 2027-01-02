@@ -1,0 +1,25 @@
+[package]
+name = "pyxis-fit"
+version.workspace = true
+edition.workspace = true
+
+[features]
+default = ["std"]
+libm = ["num-traits/libm"]
+serde = ["dep:serde"]
+std = ["faer/std", "mischief-api/std", "num-traits/std"]
+
+[[example]]
+name = "helmert"
+test = true
+
+[dependencies]
+faer = { workspace = true, default-features = false }
+mischief-api = { workspace = true, default-features = false }
+num-traits = { workspace = true, default-features = false }
+serde = { workspace = true, optional = true }
+
+[dev-dependencies]
+float-cmp.workspace = true
+mischief = { workspace = true, features = ["fancy"] }
+proptest.workspace = true

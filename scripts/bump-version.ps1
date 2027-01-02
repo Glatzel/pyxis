@@ -7,7 +7,6 @@ $cargoTomlPath = "./rust/Cargo.toml"
 Write-Host "Updated rust version to $version"
 Set-Location rust
 cargo update
-pixi update
 Set-Location $PSScriptRoot/..
 
 # python
@@ -19,13 +18,12 @@ cargo update
 pixi update
 Set-Location $PSScriptRoot/..
 
-# gnss-receiver
-$cargoTomlPath = "./tools/gnss-receiver/Cargo.toml"
+# pyxis-gnss
+$cargoTomlPath = "./tools/pyxis-gnss/Cargo.toml"
 (Get-Content -Path $cargoTomlPath) -replace '^version = .*', "version = `"$version`"" | Set-Content -Path $cargoTomlPath
-Write-Host "Updated gnss-receiver version to $version"
-Set-Location tools/gnss-receiver
+Write-Host "Updated pyxis-gnss version to $version"
+Set-Location tools/pyxis-gnss
 cargo update
-pixi update
 Set-Location $PSScriptRoot/..
 
 # pyxis-cli
@@ -34,5 +32,4 @@ $cargoTomlPath = "./tools/pyxis-cli/Cargo.toml"
 Write-Host "Updated pyxis-cli version to $version"
 Set-Location tools/pyxis-cli
 cargo update
-pixi update
 Set-Location $PSScriptRoot/..

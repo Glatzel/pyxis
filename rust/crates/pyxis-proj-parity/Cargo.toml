@@ -1,0 +1,14 @@
+[package]
+name = "pyxis-proj-parity"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+mischief = { workspace = true, features = ["fancy"] }
+pyxis-proj = { workspace = true, features = ["serde", "std"] }
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+float-cmp.workspace = true

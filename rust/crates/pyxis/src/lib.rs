@@ -2,6 +2,7 @@
 //! utilities.
 //!
 //! Core capabilities include:
+//! - Decimal degrees <-> DMS angle conversions ([`angle`])
 //! - Chinese coordinate obfuscation conversions ([`crypto`]: `WGS84`, `GCJ02`,
 //!   `BD09`)
 //! - Height compensation plane transformations ([`DatumCompensate`])
@@ -37,6 +38,7 @@
 
 extern crate alloc;
 
+pub mod angle;
 pub mod crypto;
 pub mod datum_compensate;
 pub mod ellipsoid;
@@ -48,6 +50,7 @@ pub mod migrate;
 pub mod primitive;
 pub mod space;
 
+pub use angle::*;
 pub use datum_compensate::*;
 pub use ellipsoid::*;
 pub use error::PyxisError;

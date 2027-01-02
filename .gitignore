@@ -1,9 +1,14 @@
+# git
+.worktree/
+
 # rust
 target
 proptest-regressions
 
 # python
 __pycache__
+*.so
+*.dylib
 *.pyd
 *.pdb
 .coverage

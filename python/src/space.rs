@@ -1,74 +1,67 @@
-use numpy::{PyArrayDyn, PyArrayMethods};
 use pyo3::prelude::*;
-use pyo3::pyfunction;
-use pyo3::types::PyTuple;
-use pyxis::{
-    cartesian_to_cylindrical, cartesian_to_spherical, cylindrical_to_cartesian,
-    cylindrical_to_spherical, spherical_to_cartesian, spherical_to_cylindrical,
-};
-use rayon::prelude::*;
-fn get_space_fn(from: &str, to: &str) -> Result<impl Fn(f64, f64, f64) -> (f64, f64, f64), PyErr> {
-    match (from.to_lowercase().as_str(), to.to_lowercase().as_str()) {
-        ("cartesian", "cylindrical") => {
-            Ok(cartesian_to_cylindrical as fn(f64, f64, f64) -> (f64, f64, f64))
-        }
-        ("cartesian", "spherical") => {
-            Ok(cartesian_to_spherical as fn(f64, f64, f64) -> (f64, f64, f64))
-        }
-        ("cylindrical", "cartesian") => {
-            Ok(cylindrical_to_cartesian as fn(f64, f64, f64) -> (f64, f64, f64))
-        }
-        ("cylindrical", "spherical") => {
-            Ok(cylindrical_to_spherical as fn(f64, f64, f64) -> (f64, f64, f64))
-        }
-        ("spherical", "cartesian") => {
-            Ok(spherical_to_cartesian as fn(f64, f64, f64) -> (f64, f64, f64))
-        }
-        ("spherical", "cylindrical") => {
-            Ok(spherical_to_cylindrical as fn(f64, f64, f64) -> (f64, f64, f64))
-        }
 
-        _ => Err(pyo3::exceptions::PyTypeError::new_err(format!(
-            "Unsupported input: from: {from}, to: {to}"
+use crate::array::{map_2_to_2, map_3_to_3};
+use crate::error::PyxisError;
+
+fn parse_space(s: &str) -> PyResult<&'static str> {
+    match s.to_ascii_lowercase().as_str() {
+        "cartesian" => Ok("cartesian"),
+        "cylindrical" => Ok("cylindrical"),
+        "spherical" => Ok("spherical"),
+        _ => Err(PyxisError::new_err(format!(
+            "unknown coordinate space '{s}' (expected CARTESIAN, CYLINDRICAL, or SPHERICAL)"
         ))),
     }
 }
-#[pyfunction]
-pub fn py_space(
-    py: Python<'_>,
-    x_py: Py<PyAny>,
-    y_py: Py<PyAny>,
-    z_py: Py<PyAny>,
-    from: String,
-    to: String,
-) -> Result<pyo3::Bound<'_, PyTuple>, PyErr> {
-    let space_fn = get_space_fn(&from, &to)?;
-    if let (Ok(x_ref), Ok(y_ref), Ok(z_ref)) = (
-        x_py.cast_bound::<PyArrayDyn<f64>>(py),
-        y_py.cast_bound::<PyArrayDyn<f64>>(py),
-        z_py.cast_bound::<PyArrayDyn<f64>>(py),
-    ) {
-        let x_array = unsafe { x_ref.as_slice_mut().unwrap() };
-        let y_array = unsafe { y_ref.as_slice_mut().unwrap() };
-        let z_array = unsafe { z_ref.as_slice_mut().unwrap() };
 
-        x_array
-            .par_iter_mut()
-            .zip(y_array.par_iter_mut())
-            .zip(z_array.par_iter_mut())
-            .for_each(|((x, y), z)| {
-                (*x, *y, *z) = space_fn(*x, *y, *z);
-            });
-        (x_ref, y_ref, z_ref).into_pyobject(py) // r,u,z
-    } else if let (Ok(x), Ok(y), Ok(z)) = (
-        x_py.extract::<f64>(py),
-        y_py.extract::<f64>(py),
-        z_py.extract::<f64>(py),
-    ) {
-        space_fn(x, y, z).into_pyobject(py)
-    } else {
-        Err(pyo3::exceptions::PyTypeError::new_err(
-            "Input must be a float or a 1D numpy.ndarray of floats.",
-        ))
+#[pyfunction]
+#[pyo3(signature = (x, y, z, src, dst, *, copy = true))]
+pub fn convert_space<'py>(
+    py: Python<'py>,
+    x: &Bound<'py, PyAny>,
+    y: &Bound<'py, PyAny>,
+    z: &Bound<'py, PyAny>,
+    src: &str,
+    dst: &str,
+    copy: bool,
+) -> PyResult<(Py<PyAny>, Py<PyAny>, Py<PyAny>)> {
+    let from = parse_space(src)?;
+    let to = parse_space(dst)?;
+    if from == to {
+        return Err(PyxisError::new_err(format!(
+            "source and target spaces must differ (got '{from}')"
+        )));
     }
+    let f: fn(f64, f64, f64) -> (f64, f64, f64) = match (from, to) {
+        ("cartesian", "cylindrical") => pyxis::cartesian_to_cylindrical,
+        ("cartesian", "spherical") => pyxis::cartesian_to_spherical,
+        ("cylindrical", "cartesian") => pyxis::cylindrical_to_cartesian,
+        ("cylindrical", "spherical") => pyxis::cylindrical_to_spherical,
+        ("spherical", "cartesian") => pyxis::spherical_to_cartesian,
+        ("spherical", "cylindrical") => pyxis::spherical_to_cylindrical,
+        _ => unreachable!(),
+    };
+    map_3_to_3(py, x, y, z, copy, move |a, b, c| Ok(f(a, b, c)))
+}
+
+#[pyfunction]
+#[pyo3(signature = (x, y, *, copy = true))]
+pub fn cartesian_to_polar<'py>(
+    py: Python<'py>,
+    x: &Bound<'py, PyAny>,
+    y: &Bound<'py, PyAny>,
+    copy: bool,
+) -> PyResult<(Py<PyAny>, Py<PyAny>)> {
+    map_2_to_2(py, x, y, copy, pyxis::cartesian_to_polar)
+}
+
+#[pyfunction]
+#[pyo3(signature = (r, theta, *, copy = true))]
+pub fn polar_to_cartesian<'py>(
+    py: Python<'py>,
+    r: &Bound<'py, PyAny>,
+    theta: &Bound<'py, PyAny>,
+    copy: bool,
+) -> PyResult<(Py<PyAny>, Py<PyAny>)> {
+    map_2_to_2(py, r, theta, copy, pyxis::polar_to_cartesian)
 }

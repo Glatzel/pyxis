@@ -1,3 +1,17 @@
-import lazy_loader as lazy
+"""Pure-Rust coordinate conversion, geodetic, fitting, and PROJ transformation library."""
 
-__getattr__, __dir__, __all__ = lazy.attach_stub(__name__, __file__)
+from . import angle, crypto, geodetic, migrate, proj, residuals, space
+from ._core import FitError, ProjError, PyxisError
+
+__all__ = [
+    "FitError",
+    "ProjError",
+    "PyxisError",
+    "angle",
+    "crypto",
+    "geodetic",
+    "migrate",
+    "proj",
+    "residuals",
+    "space",
+]

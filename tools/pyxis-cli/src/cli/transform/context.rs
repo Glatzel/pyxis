@@ -73,10 +73,8 @@ impl ContextTransform {
         }
     }
     pub fn proj(&mut self, from: &str, to: &str) -> mischief::Result<()> {
-        let ctx = crate::utils::init_proj_builder()?;
-        let pj = ctx.create_crs_to_crs(from, to, &proj::Area::default())?;
-        let pj = ctx.normalize_for_visualization(&pj).unwrap();
-        (self.x, self.y) = pj.convert((self.x, self.y))?;
+        let transformer = pyxis_proj::Transformer::from_crs(from, to)?.always_xy(true)?;
+        (self.x, self.y) = transformer.transform((self.x, self.y))?;
         Ok(())
     }
     pub fn rotate(

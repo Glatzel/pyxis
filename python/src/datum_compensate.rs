@@ -1,38 +1,89 @@
-use numpy::{PyArrayDyn, PyArrayMethods};
 use pyo3::prelude::*;
-use pyo3::types::PyTuple;
-use pyo3::{Python, pyfunction};
-use rayon::prelude::*;
-#[pyfunction]
-pub fn py_datum_compensate(
-    py: Python<'_>,
-    xc_py: Py<PyAny>,
-    yc_py: Py<PyAny>,
+
+use crate::array::map_2_to_2;
+use crate::error::pyxis_err;
+
+#[pyclass(frozen, eq, name = "DatumCompensate")]
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PyDatumCompensate {
+    inner: pyxis::DatumCompensate<f64>,
     hb: f64,
-    r: f64,
+    radius: f64,
     x0: f64,
     y0: f64,
-) -> Result<pyo3::Bound<'_, PyTuple>, PyErr> {
-    let processor = pyxis::DatumCompensate::new(hb, r, x0, y0)
-        .map_err(|e| pyo3::exceptions::PyValueError::new_err(e.to_string()))?;
-    if let (Ok(xc_ref), Ok(yc_ref)) = (
-        xc_py.cast_bound::<PyArrayDyn<f64>>(py),
-        yc_py.cast_bound::<PyArrayDyn<f64>>(py),
-    ) {
-        let xc_array = unsafe { xc_ref.as_slice_mut().unwrap() };
-        let yc_array = unsafe { yc_ref.as_slice_mut().unwrap() };
-        xc_array
-            .par_iter_mut()
-            .zip(yc_array.par_iter_mut())
-            .for_each(|(x, y)| {
-                (*x, *y) = processor.transform(*x, *y);
-            });
-        (xc_ref, yc_ref).into_pyobject(py)
-    } else if let (Ok(xc), Ok(yc)) = (xc_py.extract::<f64>(py), yc_py.extract::<f64>(py)) {
-        processor.transform(xc, yc).into_pyobject(py)
-    } else {
-        Err(pyo3::exceptions::PyTypeError::new_err(
-            "Input must be a float or a 1D numpy.ndarray of floats.",
-        ))
+}
+
+#[pymethods]
+impl PyDatumCompensate {
+    #[new]
+    fn new(hb: f64, radius: f64, x0: f64, y0: f64) -> PyResult<Self> {
+        let inner = pyxis::DatumCompensate::new(hb, radius, x0, y0).map_err(pyxis_err)?;
+        Ok(Self {
+            inner,
+            hb,
+            radius,
+            x0,
+            y0,
+        })
     }
+
+    #[getter]
+    fn hb(&self) -> f64 { self.hb }
+
+    #[getter]
+    fn radius(&self) -> f64 { self.radius }
+
+    #[getter]
+    fn x0(&self) -> f64 { self.x0 }
+
+    #[getter]
+    fn y0(&self) -> f64 { self.y0 }
+
+    #[pyo3(signature = (xc, yc, *, copy = true))]
+    fn transform<'py>(
+        &self,
+        py: Python<'py>,
+        xc: &Bound<'py, PyAny>,
+        yc: &Bound<'py, PyAny>,
+        copy: bool,
+    ) -> PyResult<(Py<PyAny>, Py<PyAny>)> {
+        let proc_ = self.inner;
+        map_2_to_2(py, xc, yc, copy, move |x, y| proc_.transform(x, y))
+    }
+
+    #[pyo3(signature = (x, y, *, copy = true))]
+    fn inverse<'py>(
+        &self,
+        py: Python<'py>,
+        x: &Bound<'py, PyAny>,
+        y: &Bound<'py, PyAny>,
+        copy: bool,
+    ) -> PyResult<(Py<PyAny>, Py<PyAny>)> {
+        let proc_ = self.inner;
+        map_2_to_2(py, x, y, copy, move |px, py_| proc_.inverse(px, py_))
+    }
+
+    fn __repr__(&self) -> String {
+        format!(
+            "DatumCompensate(hb={}, radius={}, x0={}, y0={})",
+            self.hb, self.radius, self.x0, self.y0
+        )
+    }
+}
+
+#[pyfunction]
+#[pyo3(signature = (xc, yc, hb, radius, x0, y0, *, copy = true))]
+#[allow(clippy::too_many_arguments)]
+pub fn datum_compensate<'py>(
+    py: Python<'py>,
+    xc: &Bound<'py, PyAny>,
+    yc: &Bound<'py, PyAny>,
+    hb: f64,
+    radius: f64,
+    x0: f64,
+    y0: f64,
+    copy: bool,
+) -> PyResult<(Py<PyAny>, Py<PyAny>)> {
+    let proc_ = pyxis::DatumCompensate::new(hb, radius, x0, y0).map_err(pyxis_err)?;
+    map_2_to_2(py, xc, yc, copy, move |x, y| proc_.transform(x, y))
 }

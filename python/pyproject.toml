@@ -2,7 +2,7 @@
 name = "pyxis"
 requires-python = ">=3.13"
 authors = [{ name = "Glatzel", email = "893016099@qq.com" }]
-dependencies = ["lazy-loader", "numpy", "scipy"]
+dependencies = ["numpy"]
 dynamic = ["version"]
 
 [build-system]
@@ -11,4 +11,6 @@ build-backend = "maturin"
 
 [tool.maturin]
 features = ["pyo3/extension-module"]
-module-name = "pyxis.pyxis_py"
+include = ["pyxis/py.typed", "pyxis/*.pyi"]
+module-name = "pyxis._core"
+python-packages = ["pyxis"]

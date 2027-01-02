@@ -1,0 +1,43 @@
+[package]
+name = "pyxis-gnss"
+version = "0.0.46"
+edition = "2024"
+
+[[bin]]
+name = "pyxis-gnss"
+path = "src/main.rs"
+
+[[bin]]
+name = "deadlock_detection"
+path = "tools/deadlock_detection.rs"
+
+[[bin]]
+name = "export-schema"
+path = "tools/export_schema.rs"
+
+[[bin]]
+name = "list-devices"
+path = "tools/list_devices.rs"
+
+[dependencies]
+clerk = { git = "https://github.com/Glatzel/toolbox", tag = "v2026.12.1", features = ["tracing"] }
+mischief = { git = "https://github.com/Glatzel/toolbox", tag = "v2026.12.1" }
+rax = { git = "https://github.com/Glatzel/toolbox", tag = "v2026.12.1" }
+rax-nmea = { git = "https://github.com/Glatzel/toolbox", tag = "v2026.12.1" }
+serialport-ext = { git = "https://github.com/Glatzel/toolbox", tag = "v2026.12.1" }
+
+pyxis = { path = "../../rust/crates/pyxis", features = ["serde"] }
+pyxis-proj = { path = "../../rust/crates/pyxis-proj" }
+
+bpaf = { version = "0.9.29", features = ["batteries", "derive"] }
+chrono = "0.4.46"
+crossterm = "0.29.0"
+directories = "6.0.0"
+parking_lot = { version = "0.13.0", features = ["deadlock_detection"] }
+ratatui = "0.30.2"
+schemars = "1.2.3"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.158"
+tokio = { version = "1.55.1", features = ["full"] }
+tokio-serial = "5.5.0"
+toml = "1.2.3"

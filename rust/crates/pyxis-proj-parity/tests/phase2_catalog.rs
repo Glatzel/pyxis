@@ -8,9 +8,9 @@ use pyxis_proj::{Area, Transformer};
 fn parity_full_catalog_epsg_and_esri() -> mischief::Result<()> {
     type CrsCase = (&'static str, &'static str, f64, f64, f64, f64, f64, f64);
     let cases: &[CrsCase] = &[
-        // OSGB36 British National Grid (TM) - note catalog selects a Helmert shift
-        // vs WGS84, so let's verify same-datum CRS projections and ESRI CRSs to
-        // sub-millimeter accuracy, and datum-shifted ones separately.
+        // OSGB36 British National Grid (TM) - note catalog selects a Helmert
+        // shift vs WGS84, so let's verify same-datum CRS projections and ESRI
+        // CRSs to sub-millimeter accuracy, and datum-shifted ones separately.
         (
             "EPSG:4326",
             "EPSG:2154",
@@ -151,8 +151,9 @@ fn parity_full_catalog_epsg_and_esri() -> mischief::Result<()> {
     assert_approx_eq!(f64, ntf_lon, 2.337_229_17, epsilon = 1e-8);
     assert_approx_eq!(f64, ntf_lat, 48.6, epsilon = 1e-8);
 
-    // NTF (Paris, grads) -> WGS 84 via LON_ROTATIONS (EPSG:4807 -> EPSG:4275) + Helmert
-    // Frozen from PROJ 9.9.1 cs2cs: `echo "54 0" | cs2cs -f "%.12f" EPSG:4807 EPSG:4326`
+    // NTF (Paris, grads) -> WGS 84 via LON_ROTATIONS (EPSG:4807 -> EPSG:4275) +
+    // Helmert Frozen from PROJ 9.9.1 cs2cs: `echo "54 0" | cs2cs -f "%.12f"
+    // EPSG:4807 EPSG:4326`
     let t_ntf_wgs = Transformer::from_crs("EPSG:4807", "EPSG:4326")?.always_xy(true)?;
     let (w_lon, w_lat) = t_ntf_wgs.transform((0.0_f64, 54.0))?;
     assert_approx_eq!(f64, w_lon, 2.336_509_245_762, epsilon = 1e-5);

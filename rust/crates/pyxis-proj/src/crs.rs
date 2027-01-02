@@ -61,9 +61,7 @@ impl AuthorityCode {
 
     /// Parses `code` as a `u32` if numeric.
     #[must_use]
-    pub fn code_u32(&self) -> Option<u32> {
-        self.code.trim().parse().ok()
-    }
+    pub fn code_u32(&self) -> Option<u32> { self.code.trim().parse().ok() }
 }
 
 /// Geographic bounding box (area of use) in decimal degrees.
@@ -177,7 +175,8 @@ impl Area {
         false
     }
 
-    /// Returns the surface area in square degrees (`(north - south) * lon_span`).
+    /// Returns the surface area in square degrees (`(north - south) *
+    /// lon_span`).
     #[must_use]
     pub fn area_deg2(&self) -> f64 {
         let lat_span = (self.north_lat_deg - self.south_lat_deg).max(0.0);
@@ -256,7 +255,8 @@ impl Area {
                 north_lat_deg: north,
             }),
             _ => {
-                // Check if two spans wrap across the antimeridian (e.g., [w_a, 180] and [-180, e_b]).
+                // Check if two spans wrap across the antimeridian (e.g., [w_a,
+                // 180] and [-180, e_b]).
                 let mut east_side = None;
                 let mut west_side = None;
                 for &(w, e) in &spans[..count] {
@@ -618,9 +618,7 @@ impl AxisOrder {
     /// Returns `true` if the first two axes are swapped relative to `(x, y)` /
     /// `(lon, lat)`.
     #[must_use]
-    pub const fn is_swapped(self) -> bool {
-        matches!(self, Self::LatLon | Self::NorthingEasting)
-    }
+    pub const fn is_swapped(self) -> bool { matches!(self, Self::LatLon | Self::NorthingEasting) }
 }
 
 /// Classification and parameters of a Coordinate Reference System.
@@ -818,9 +816,7 @@ impl Crs {
     /// # Errors
     ///
     /// Returns [`PyxisProjError::ParseWkt`] or parameter errors if invalid.
-    pub fn from_wkt(wkt: &str) -> Result<Self, PyxisProjError> {
-        crate::parse::wkt::parse_wkt(wkt)
-    }
+    pub fn from_wkt(wkt: &str) -> Result<Self, PyxisProjError> { crate::parse::wkt::parse_wkt(wkt) }
 
     /// Serializes this CRS to OGC WKT1.
     ///
@@ -829,9 +825,7 @@ impl Crs {
     /// Returns [`PyxisProjError::SerializationError`] if the CRS cannot be
     /// represented in WKT1 (for instance, a projected CRS without
     /// [`ProjectionSpec`]).
-    pub fn to_wkt1(&self) -> Result<String, PyxisProjError> {
-        crate::parse::wkt::to_wkt1(self)
-    }
+    pub fn to_wkt1(&self) -> Result<String, PyxisProjError> { crate::parse::wkt::to_wkt1(self) }
 
     /// Serializes this CRS to ISO-19162:2019 WKT2.
     ///
@@ -839,15 +833,14 @@ impl Crs {
     ///
     /// Returns [`PyxisProjError::SerializationError`] if the CRS cannot be
     /// represented in WKT2.
-    pub fn to_wkt2(&self) -> Result<String, PyxisProjError> {
-        crate::parse::wkt::to_wkt2(self)
-    }
+    pub fn to_wkt2(&self) -> Result<String, PyxisProjError> { crate::parse::wkt::to_wkt2(self) }
 
     /// Parses a PROJJSON CRS definition.
     ///
     /// # Errors
     ///
-    /// Returns [`PyxisProjError::ParseProjJson`] or parameter errors if invalid.
+    /// Returns [`PyxisProjError::ParseProjJson`] or parameter errors if
+    /// invalid.
     #[cfg(feature = "serde")]
     pub fn from_projjson(json: &str) -> Result<Self, PyxisProjError> {
         crate::parse::projjson::parse_projjson(json)
@@ -875,45 +868,31 @@ impl Crs {
 
     /// Returns the authority code of this CRS, if known.
     #[must_use]
-    pub const fn code(&self) -> Option<&AuthorityCode> {
-        self.code.as_ref()
-    }
+    pub const fn code(&self) -> Option<&AuthorityCode> { self.code.as_ref() }
 
     /// Returns the human-readable name of this CRS, if known.
     #[must_use]
-    pub fn name(&self) -> Option<&str> {
-        self.name.as_deref()
-    }
+    pub fn name(&self) -> Option<&str> { self.name.as_deref() }
 
     /// Returns the datum name of this CRS, if known.
     #[must_use]
-    pub fn datum_name(&self) -> Option<&str> {
-        self.datum_name.as_deref()
-    }
+    pub fn datum_name(&self) -> Option<&str> { self.datum_name.as_deref() }
 
     /// Returns the ellipsoid name of this CRS, if known.
     #[must_use]
-    pub fn ellipsoid_name(&self) -> Option<&str> {
-        self.ellipsoid_name.as_deref()
-    }
+    pub fn ellipsoid_name(&self) -> Option<&str> { self.ellipsoid_name.as_deref() }
 
     /// Returns the prime meridian name of this CRS, if known.
     #[must_use]
-    pub fn pm_name(&self) -> Option<&str> {
-        self.pm_name.as_deref()
-    }
+    pub fn pm_name(&self) -> Option<&str> { self.pm_name.as_deref() }
 
     /// Returns the base geographic CRS authority code, if known.
     #[must_use]
-    pub const fn base_crs_code(&self) -> Option<&AuthorityCode> {
-        self.base_crs_code.as_ref()
-    }
+    pub const fn base_crs_code(&self) -> Option<&AuthorityCode> { self.base_crs_code.as_ref() }
 
     /// Returns the area of use of this CRS, if known.
     #[must_use]
-    pub const fn area_of_use(&self) -> Option<Area> {
-        self.area_of_use
-    }
+    pub const fn area_of_use(&self) -> Option<Area> { self.area_of_use }
 
     /// Returns the structured [`ProjectionSpec`] if this is a projected CRS
     /// with retained parameters.

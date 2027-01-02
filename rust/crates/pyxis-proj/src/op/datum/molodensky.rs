@@ -104,15 +104,9 @@ impl Molodensky {
 }
 
 impl Operation for Molodensky {
-    fn meta(&self) -> &'static OpMeta {
-        &META
-    }
+    fn meta(&self) -> &'static OpMeta { &META }
 
-    fn forward_one(&self, c: Coord4D) -> Result<Coord4D, PyxisProjError> {
-        Ok(self.shift(c, 1.0))
-    }
+    fn forward_one(&self, c: Coord4D) -> Result<Coord4D, PyxisProjError> { Ok(self.shift(c, 1.0)) }
 
-    fn inverse_one(&self, c: Coord4D) -> Result<Coord4D, PyxisProjError> {
-        Ok(self.shift(c, -1.0))
-    }
+    fn inverse_one(&self, c: Coord4D) -> Result<Coord4D, PyxisProjError> { Ok(self.shift(c, -1.0)) }
 }

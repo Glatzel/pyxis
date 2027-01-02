@@ -33,11 +33,7 @@ HELMERT_7_CF_METHODS = {9607, 1032, 1038}
 HELMERT_14_PV_METHODS = {1053, 1056}
 HELMERT_14_CF_METHODS = {1054, 1057}
 SUPPORTED_HELMERT_METHODS = (
-    HELMERT_3_METHODS
-    | HELMERT_7_PV_METHODS
-    | HELMERT_7_CF_METHODS
-    | HELMERT_14_PV_METHODS
-    | HELMERT_14_CF_METHODS
+    HELMERT_3_METHODS | HELMERT_7_PV_METHODS | HELMERT_7_CF_METHODS | HELMERT_14_PV_METHODS | HELMERT_14_CF_METHODS
 )
 
 
@@ -126,9 +122,7 @@ def main() -> None:
     args = parser.parse_args()
 
     conn = sqlite3.connect(str(args.proj_db))
-    proj_version = dict(
-        conn.execute("SELECT key, value FROM metadata").fetchall()
-    ).get("PROJ.VERSION", "unknown")
+    proj_version = dict(conn.execute("SELECT key, value FROM metadata").fetchall()).get("PROJ.VERSION", "unknown")
 
     uoms = load_uoms(conn)
     usage_areas = load_usage_areas(conn)
@@ -258,9 +252,7 @@ def main() -> None:
             else:
                 continue
             _, unit_to_rad = uoms[(u_auth, u_code)]
-        geodetic_entries.append(
-            (AUTH_MAP[auth], int(code), name, kind, d_idx, axis_order, unit_to_rad, area_idx)
-        )
+        geodetic_entries.append((AUTH_MAP[auth], int(code), name, kind, d_idx, axis_order, unit_to_rad, area_idx))
     geodetic_entries.sort(key=lambda r: (r[0], r[1]))
 
     # 2. Projected CRSs
@@ -523,18 +515,12 @@ def main() -> None:
         ty = float(row[10] or 0.0) * t_conv
         tz = float(row[11] or 0.0) * t_conv
 
-        r_conv = (
-            uoms[(row[17], str(row[18]))][1] / ARCSEC_TO_RAD
-            if row[17] and row[18]
-            else 1.0
-        )
+        r_conv = uoms[(row[17], str(row[18]))][1] / ARCSEC_TO_RAD if row[17] and row[18] else 1.0
         rx = float(row[14] or 0.0) * r_conv
         ry = float(row[15] or 0.0) * r_conv
         rz = float(row[16] or 0.0) * r_conv
 
-        s_conv = (
-            uoms[(row[20], str(row[21]))][1] / 1e-6 if row[20] and row[21] else 1.0
-        )
+        s_conv = uoms[(row[20], str(row[21]))][1] / 1e-6 if row[20] and row[21] else 1.0
         ds = float(row[19] or 0.0) * s_conv
 
         rt_u = int(row[25]) if row[25] is not None else 1042
@@ -619,9 +605,7 @@ def main() -> None:
                  target_crs_auth_name, CAST(target_crs_code AS INTEGER)
         """
     ).fetchall()
-    lon_rotations = sorted(
-        {(AUTH_MAP[sa], int(sc), AUTH_MAP[ta], int(tc)) for sa, sc, ta, tc in lon_rot_rows}
-    )
+    lon_rotations = sorted({(AUTH_MAP[sa], int(sc), AUTH_MAP[ta], int(tc)) for sa, sc, ta, tc in lon_rot_rows})
 
     # Emit Rust file
     lines: list[str] = [

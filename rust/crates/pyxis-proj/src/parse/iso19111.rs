@@ -1,10 +1,9 @@
 //! Shared ISO-19111 projection method and parameter mapping helpers for
 //! WKT1, WKT2, and PROJJSON.
 
-use alloc::format;
 use alloc::string::{String, ToString};
-use alloc::vec;
 use alloc::vec::Vec;
+use alloc::{format, vec};
 
 use crate::PyxisProjError;
 use crate::crs::ProjectionSpec;
@@ -290,8 +289,8 @@ pub(crate) enum ParamKind {
     Scale,
 }
 
-/// Serialized ISO-19111 projection metadata (WKT1 name, WKT2/PROJJSON method name,
-/// optional EPSG method code, and parameter list).
+/// Serialized ISO-19111 projection metadata (WKT1 name, WKT2/PROJJSON method
+/// name, optional EPSG method code, and parameter list).
 pub(crate) struct SerializedMethod {
     pub wkt1_name: &'static str,
     pub iso_name: &'static str,

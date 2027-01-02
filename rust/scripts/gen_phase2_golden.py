@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+
 import pyproj
 from pyproj import Transformer
 from pyproj.transformer import AreaOfInterest
@@ -34,9 +35,7 @@ def main() -> None:
         t = Transformer.from_crs(src, dst, always_xy=True)
         ox, oy = t.transform(x, y)
         rx, ry = t.transform(ox, oy, direction="INVERSE")
-        print(
-            f'    ("{src}", "{dst}", {x!r}, {y!r}, {ox!r}, {oy!r}, {rx!r}, {ry!r}), // {label}'
-        )
+        print(f'    ("{src}", "{dst}", {x!r}, {y!r}, {ox!r}, {oy!r}, {rx!r}, {ry!r}), // {label}')
 
     # 2. Native axis-order (always_xy=False)
     axis_cases = [
@@ -67,7 +66,7 @@ def main() -> None:
         ox, oy = t.transform(lon, lat)
         print(f"    // {label}: {t.description!r} -> ({ox!r}, {oy!r})")
         print(
-            f'    ({aoi.west_lon_degree!r}, {aoi.south_lat_degree!r}, {aoi.east_lon_degree!r}, {aoi.north_lat_degree!r}, {lon!r}, {lat!r}, {ox!r}, {oy!r}),'
+            f"    ({aoi.west_lon_degree!r}, {aoi.south_lat_degree!r}, {aoi.east_lon_degree!r}, {aoi.north_lat_degree!r}, {lon!r}, {lat!r}, {ox!r}, {oy!r}),"
         )
 
     # 5. Export WKT1, WKT2, PROJJSON for EPSG:2154 and EPSG:3413

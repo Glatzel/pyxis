@@ -49,21 +49,15 @@ impl OpCapabilities {
 
     /// Combines two capability sets.
     #[must_use]
-    pub const fn union(self, other: Self) -> Self {
-        Self(self.0 | other.0)
-    }
+    pub const fn union(self, other: Self) -> Self { Self(self.0 | other.0) }
 
     /// Returns `true` if all bits in `other` are present in `self`.
     #[must_use]
-    pub const fn contains(self, other: Self) -> bool {
-        (self.0 & other.0) == other.0
-    }
+    pub const fn contains(self, other: Self) -> bool { (self.0 & other.0) == other.0 }
 
     /// Returns the raw bit representation.
     #[must_use]
-    pub const fn bits(self) -> u32 {
-        self.0
-    }
+    pub const fn bits(self) -> u32 { self.0 }
 }
 
 /// Static metadata describing a PROJ operation.

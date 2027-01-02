@@ -329,7 +329,8 @@ fn runtime_proj_db_catalog_env_parity() -> Result<(), PyxisProjError> {
     let db = pyxis_proj::ProjDbCatalog::open(&db_path)?;
     assert!(db.proj_version().is_some());
 
-    // EPSG:4807 (NTF Paris, grads) -> EPSG:4326 (WGS 84) via prime-meridian sibling + Helmert
+    // EPSG:4807 (NTF Paris, grads) -> EPSG:4326 (WGS 84) via prime-meridian
+    // sibling + Helmert
     assert!(
         db.lookup_datum_siblings("EPSG", 4807)
             .iter()

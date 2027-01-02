@@ -58,11 +58,7 @@ fn typed_cartesian_batch() -> mischief::Result<()> {
 }
 
 #[test]
-fn test_typed_projections() -> mischief::Result<()> {
-    typed_projections()
-}
+fn test_typed_projections() -> mischief::Result<()> { typed_projections() }
 
 #[test]
-fn test_typed_cartesian_batch() -> mischief::Result<()> {
-    typed_cartesian_batch()
-}
+fn test_typed_cartesian_batch() -> mischief::Result<()> { typed_cartesian_batch() }

@@ -4,12 +4,12 @@ version.workspace = true
 edition.workspace = true
 
 [features]
-default = ["std", "full-catalog", "proj-db"]
+default = ["full-catalog", "proj-db", "std"]
 full-catalog = []
 libm = ["num-traits/libm", "pyxis/libm"]
-proj-db = ["std", "dep:rusqlite"]
+proj-db = ["dep:rusqlite", "std"]
 serde = ["dep:serde", "dep:serde_json", "pyxis/serde"]
-std = ["mischief-api/std", "num-traits/std", "pyxis/std", "serde?/std", "serde_json?/std"]
+std = ["mischief-api/std", "num-traits/std", "pyxis/std", "serde_json?/std", "serde?/std"]
 
 [[example]]
 name = "convert"

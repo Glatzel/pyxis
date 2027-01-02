@@ -542,33 +542,23 @@ const OPERATIONS: &[&OpMeta] = &[
 
 /// Returns all built-in PROJ operation metadata entries.
 #[must_use]
-pub const fn operations() -> &'static [&'static OpMeta] {
-    OPERATIONS
-}
+pub const fn operations() -> &'static [&'static OpMeta] { OPERATIONS }
 
 /// Returns all built-in ellipsoid entries.
 #[must_use]
-pub const fn ellipsoids() -> &'static [EllipsoidEntry] {
-    ELLIPSOIDS
-}
+pub const fn ellipsoids() -> &'static [EllipsoidEntry] { ELLIPSOIDS }
 
 /// Returns all built-in unit entries.
 #[must_use]
-pub const fn units() -> &'static [UnitEntry] {
-    UNITS
-}
+pub const fn units() -> &'static [UnitEntry] { UNITS }
 
 /// Returns all built-in prime meridian entries.
 #[must_use]
-pub const fn prime_meridians() -> &'static [PrimeMeridianEntry] {
-    PRIME_MERIDIANS
-}
+pub const fn prime_meridians() -> &'static [PrimeMeridianEntry] { PRIME_MERIDIANS }
 
 /// Returns all built-in datum entries.
 #[must_use]
-pub const fn datums() -> &'static [DatumEntry] {
-    DATUMS
-}
+pub const fn datums() -> &'static [DatumEntry] { DATUMS }
 
 /// Looks up an ellipsoid by PROJ `+ellps` identifier (case-insensitive).
 #[must_use]

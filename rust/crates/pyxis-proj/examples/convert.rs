@@ -49,14 +49,10 @@ fn convert_state_plane_and_proj_str() -> mischief::Result<()> {
 }
 
 #[test]
-fn test_convert_2d() -> mischief::Result<()> {
-    convert_2d()
-}
+fn test_convert_2d() -> mischief::Result<()> { convert_2d() }
 
 #[test]
-fn test_convert_3d() -> mischief::Result<()> {
-    convert_3d()
-}
+fn test_convert_3d() -> mischief::Result<()> { convert_3d() }
 
 #[test]
 fn test_convert_state_plane_and_proj_str() -> mischief::Result<()> {

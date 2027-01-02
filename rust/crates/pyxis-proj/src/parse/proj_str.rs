@@ -31,9 +31,7 @@ pub struct ProjParams {
 impl ProjParams {
     /// Returns `true` if `+key` is present (with or without `=value`).
     #[must_use]
-    pub fn has(&self, key: &str) -> bool {
-        self.entries.contains_key(key)
-    }
+    pub fn has(&self, key: &str) -> bool { self.entries.contains_key(key) }
 
     /// Returns the string value of `+key` if present.
     #[must_use]

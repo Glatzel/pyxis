@@ -65,21 +65,15 @@ impl Utm {
 
     /// Returns the UTM zone (`1..=60`).
     #[must_use]
-    pub const fn zone(&self) -> u8 {
-        self.zone
-    }
+    pub const fn zone(&self) -> u8 { self.zone }
 
     /// Returns `true` for the southern hemisphere (`+south`).
     #[must_use]
-    pub const fn is_south(&self) -> bool {
-        self.south
-    }
+    pub const fn is_south(&self) -> bool { self.south }
 }
 
 impl Operation for Utm {
-    fn meta(&self) -> &'static OpMeta {
-        &META
-    }
+    fn meta(&self) -> &'static OpMeta { &META }
 
     #[inline]
     fn forward_one(&self, c: Coord4D) -> Result<Coord4D, PyxisProjError> {

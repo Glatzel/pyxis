@@ -6,15 +6,14 @@ mod generated;
 #[cfg(feature = "proj-db")]
 mod proj_db;
 
-#[cfg(feature = "proj-db")]
-pub use proj_db::ProjDbCatalog;
-
 use alloc::format;
 use alloc::string::String;
 #[cfg(not(feature = "full-catalog"))]
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
+#[cfg(feature = "proj-db")]
+pub use proj_db::ProjDbCatalog;
 #[cfg(not(feature = "full-catalog"))]
 use pyxis::Ellipsoid;
 

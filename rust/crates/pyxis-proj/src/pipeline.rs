@@ -78,9 +78,7 @@ impl Pipeline {
     /// # Errors
     ///
     /// Returns [`PyxisProjError`] if parsing or operation construction fails.
-    pub fn from_proj_str(s: &str) -> Result<Self, PyxisProjError> {
-        proj_str::parse_pipeline(s)
-    }
+    pub fn from_proj_str(s: &str) -> Result<Self, PyxisProjError> { proj_str::parse_pipeline(s) }
 
     /// Appends a forward operation step.
     #[must_use]
@@ -115,9 +113,7 @@ impl Pipeline {
 
     /// Returns the steps in this pipeline.
     #[must_use]
-    pub fn steps(&self) -> &[PipelineStep] {
-        &self.steps
-    }
+    pub fn steps(&self) -> &[PipelineStep] { &self.steps }
 
     /// Transforms a single coordinate in the forward direction.
     ///

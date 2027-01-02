@@ -29,29 +29,21 @@ pub struct LongLat {
 }
 
 impl Default for LongLat {
-    fn default() -> Self {
-        Self::radians()
-    }
+    fn default() -> Self { Self::radians() }
 }
 
 impl LongLat {
     /// Creates a standard PROJ pipeline `longlat` (radians).
     #[must_use]
-    pub const fn radians() -> Self {
-        Self { scale: 1.0 }
-    }
+    pub const fn radians() -> Self { Self { scale: 1.0 } }
 
     /// Creates a `longlat` with custom angular scale from radians.
     #[must_use]
-    pub const fn with_scale(scale: f64) -> Self {
-        Self { scale }
-    }
+    pub const fn with_scale(scale: f64) -> Self { Self { scale } }
 }
 
 impl Operation for LongLat {
-    fn meta(&self) -> &'static OpMeta {
-        &META
-    }
+    fn meta(&self) -> &'static OpMeta { &META }
 
     #[inline]
     fn forward_one(&self, mut c: Coord4D) -> Result<Coord4D, PyxisProjError> {

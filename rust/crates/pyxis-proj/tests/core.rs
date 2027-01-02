@@ -23,9 +23,7 @@ struct CustomPt {
 
 impl Coord for CustomPt {
     const HAS_Z: bool = true;
-    fn to_coord4d(&self) -> Coord4D {
-        Coord4D::xyz(self.lon, self.lat, self.h)
-    }
+    fn to_coord4d(&self) -> Coord4D { Coord4D::xyz(self.lon, self.lat, self.h) }
     fn from_coord4d(c: Coord4D) -> Self {
         Self {
             lon: c.x,

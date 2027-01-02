@@ -24,27 +24,17 @@ pub const META: OpMeta = OpMeta {
 pub struct Noop;
 
 impl Operation for Noop {
-    fn meta(&self) -> &'static OpMeta {
-        &META
-    }
+    fn meta(&self) -> &'static OpMeta { &META }
 
     #[inline]
-    fn forward_one(&self, c: Coord4D) -> Result<Coord4D, PyxisProjError> {
-        Ok(c)
-    }
+    fn forward_one(&self, c: Coord4D) -> Result<Coord4D, PyxisProjError> { Ok(c) }
 
     #[inline]
-    fn inverse_one(&self, c: Coord4D) -> Result<Coord4D, PyxisProjError> {
-        Ok(c)
-    }
+    fn inverse_one(&self, c: Coord4D) -> Result<Coord4D, PyxisProjError> { Ok(c) }
 
     #[inline]
-    fn forward_batch(&self, _batch: &mut CoordBatchMut<'_>) -> Result<(), PyxisProjError> {
-        Ok(())
-    }
+    fn forward_batch(&self, _batch: &mut CoordBatchMut<'_>) -> Result<(), PyxisProjError> { Ok(()) }
 
     #[inline]
-    fn inverse_batch(&self, _batch: &mut CoordBatchMut<'_>) -> Result<(), PyxisProjError> {
-        Ok(())
-    }
+    fn inverse_batch(&self, _batch: &mut CoordBatchMut<'_>) -> Result<(), PyxisProjError> { Ok(()) }
 }

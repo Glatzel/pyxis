@@ -31,9 +31,7 @@ enum WktArg {
 }
 
 impl WktNode {
-    fn kw_upper(&self) -> String {
-        self.keyword.to_ascii_uppercase()
-    }
+    fn kw_upper(&self) -> String { self.keyword.to_ascii_uppercase() }
 
     fn first_str(&self) -> Option<&str> {
         self.args.iter().find_map(|a| match a {
@@ -898,9 +896,7 @@ fn parse_wkt2_boundcrs(node: &WktNode) -> Result<Crs, PyxisProjError> {
     Ok(crs)
 }
 
-fn escape_wkt_str(s: &str) -> String {
-    s.replace('"', "\"\"")
-}
+fn escape_wkt_str(s: &str) -> String { s.replace('"', "\"\"") }
 
 fn write_authority_wkt1(out: &mut String, code: Option<&AuthorityCode>) {
     if let Some(c) = code {

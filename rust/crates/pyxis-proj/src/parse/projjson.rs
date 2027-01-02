@@ -1,9 +1,8 @@
 //! `#![no_std]` + `alloc` OGC PROJJSON parser and serializer.
 
-use alloc::format;
 use alloc::string::{String, ToString};
-use alloc::vec;
 use alloc::vec::Vec;
+use alloc::{format, vec};
 use core::f64::consts::PI;
 
 #[allow(unused_imports)]
@@ -41,9 +40,7 @@ struct JsonId {
 }
 
 impl From<JsonId> for AuthorityCode {
-    fn from(v: JsonId) -> Self {
-        Self::new(v.authority, v.code.into_string())
-    }
+    fn from(v: JsonId) -> Self { Self::new(v.authority, v.code.into_string()) }
 }
 
 impl From<&AuthorityCode> for JsonId {

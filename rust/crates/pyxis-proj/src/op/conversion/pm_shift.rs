@@ -16,15 +16,11 @@ pub(crate) struct PrimeMeridianShift {
 
 impl PrimeMeridianShift {
     #[must_use]
-    pub(crate) const fn new(offset_rad: f64) -> Self {
-        Self { offset_rad }
-    }
+    pub(crate) const fn new(offset_rad: f64) -> Self { Self { offset_rad } }
 }
 
 impl Operation for PrimeMeridianShift {
-    fn meta(&self) -> &'static OpMeta {
-        &longlat::META
-    }
+    fn meta(&self) -> &'static OpMeta { &longlat::META }
 
     #[inline]
     fn forward_one(&self, mut c: Coord4D) -> Result<Coord4D, PyxisProjError> {

@@ -54,9 +54,7 @@ pub struct Coord2D {
 impl Coord2D {
     /// Creates a new 2D coordinate.
     #[must_use]
-    pub const fn new(x: f64, y: f64) -> Self {
-        Self { x, y }
-    }
+    pub const fn new(x: f64, y: f64) -> Self { Self { x, y } }
 }
 
 /// 3D coordinate `(x, y, z)` in `f64`.
@@ -74,9 +72,7 @@ pub struct Coord3D {
 impl Coord3D {
     /// Creates a new 3D coordinate.
     #[must_use]
-    pub const fn new(x: f64, y: f64, z: f64) -> Self {
-        Self { x, y, z }
-    }
+    pub const fn new(x: f64, y: f64, z: f64) -> Self { Self { x, y, z } }
 }
 
 /// Canonical 4D working coordinate `(x, y, z, t)` used internally by
@@ -95,9 +91,7 @@ pub struct Coord4D {
 }
 
 impl Default for Coord4D {
-    fn default() -> Self {
-        Self::xy(0.0, 0.0)
-    }
+    fn default() -> Self { Self::xy(0.0, 0.0) }
 }
 
 impl Coord4D {
@@ -125,9 +119,7 @@ impl Coord4D {
 
     /// Creates a 4D [`Coord4D`].
     #[must_use]
-    pub const fn xyzt(x: f64, y: f64, z: f64, t: f64) -> Self {
-        Self { x, y, z, t }
-    }
+    pub const fn xyzt(x: f64, y: f64, z: f64, t: f64) -> Self { Self { x, y, z, t } }
 }
 
 /// Trait for scalar coordinate types accepted by `transform` / `forward` /
@@ -167,132 +159,88 @@ pub trait Coord: Sized {
 
 impl Coord for Coord2D {
     #[inline]
-    fn to_coord4d(&self) -> Coord4D {
-        Coord4D::xy(self.x, self.y)
-    }
+    fn to_coord4d(&self) -> Coord4D { Coord4D::xy(self.x, self.y) }
     #[inline]
-    fn from_coord4d(c: Coord4D) -> Self {
-        Self::new(c.x, c.y)
-    }
+    fn from_coord4d(c: Coord4D) -> Self { Self::new(c.x, c.y) }
 }
 
 impl Coord for Coord3D {
     const HAS_Z: bool = true;
     #[inline]
-    fn to_coord4d(&self) -> Coord4D {
-        Coord4D::xyz(self.x, self.y, self.z)
-    }
+    fn to_coord4d(&self) -> Coord4D { Coord4D::xyz(self.x, self.y, self.z) }
     #[inline]
-    fn from_coord4d(c: Coord4D) -> Self {
-        Self::new(c.x, c.y, c.z)
-    }
+    fn from_coord4d(c: Coord4D) -> Self { Self::new(c.x, c.y, c.z) }
 }
 
 impl Coord for Coord4D {
     const HAS_Z: bool = true;
     const HAS_T: bool = true;
     #[inline]
-    fn to_coord4d(&self) -> Coord4D {
-        *self
-    }
+    fn to_coord4d(&self) -> Coord4D { *self }
     #[inline]
-    fn from_coord4d(c: Coord4D) -> Self {
-        c
-    }
+    fn from_coord4d(c: Coord4D) -> Self { c }
 }
 
 impl Coord for (f64, f64) {
     #[inline]
-    fn to_coord4d(&self) -> Coord4D {
-        Coord4D::xy(self.0, self.1)
-    }
+    fn to_coord4d(&self) -> Coord4D { Coord4D::xy(self.0, self.1) }
     #[inline]
-    fn from_coord4d(c: Coord4D) -> Self {
-        (c.x, c.y)
-    }
+    fn from_coord4d(c: Coord4D) -> Self { (c.x, c.y) }
 }
 
 impl Coord for [f64; 2] {
     #[inline]
-    fn to_coord4d(&self) -> Coord4D {
-        Coord4D::xy(self[0], self[1])
-    }
+    fn to_coord4d(&self) -> Coord4D { Coord4D::xy(self[0], self[1]) }
     #[inline]
-    fn from_coord4d(c: Coord4D) -> Self {
-        [c.x, c.y]
-    }
+    fn from_coord4d(c: Coord4D) -> Self { [c.x, c.y] }
 }
 
 impl Coord for (f64, f64, f64) {
     const HAS_Z: bool = true;
     #[inline]
-    fn to_coord4d(&self) -> Coord4D {
-        Coord4D::xyz(self.0, self.1, self.2)
-    }
+    fn to_coord4d(&self) -> Coord4D { Coord4D::xyz(self.0, self.1, self.2) }
     #[inline]
-    fn from_coord4d(c: Coord4D) -> Self {
-        (c.x, c.y, c.z)
-    }
+    fn from_coord4d(c: Coord4D) -> Self { (c.x, c.y, c.z) }
 }
 
 impl Coord for [f64; 3] {
     const HAS_Z: bool = true;
     #[inline]
-    fn to_coord4d(&self) -> Coord4D {
-        Coord4D::xyz(self[0], self[1], self[2])
-    }
+    fn to_coord4d(&self) -> Coord4D { Coord4D::xyz(self[0], self[1], self[2]) }
     #[inline]
-    fn from_coord4d(c: Coord4D) -> Self {
-        [c.x, c.y, c.z]
-    }
+    fn from_coord4d(c: Coord4D) -> Self { [c.x, c.y, c.z] }
 }
 
 impl Coord for (f64, f64, f64, f64) {
     const HAS_Z: bool = true;
     const HAS_T: bool = true;
     #[inline]
-    fn to_coord4d(&self) -> Coord4D {
-        Coord4D::xyzt(self.0, self.1, self.2, self.3)
-    }
+    fn to_coord4d(&self) -> Coord4D { Coord4D::xyzt(self.0, self.1, self.2, self.3) }
     #[inline]
-    fn from_coord4d(c: Coord4D) -> Self {
-        (c.x, c.y, c.z, c.t)
-    }
+    fn from_coord4d(c: Coord4D) -> Self { (c.x, c.y, c.z, c.t) }
 }
 
 impl Coord for [f64; 4] {
     const HAS_Z: bool = true;
     const HAS_T: bool = true;
     #[inline]
-    fn to_coord4d(&self) -> Coord4D {
-        Coord4D::xyzt(self[0], self[1], self[2], self[3])
-    }
+    fn to_coord4d(&self) -> Coord4D { Coord4D::xyzt(self[0], self[1], self[2], self[3]) }
     #[inline]
-    fn from_coord4d(c: Coord4D) -> Self {
-        [c.x, c.y, c.z, c.t]
-    }
+    fn from_coord4d(c: Coord4D) -> Self { [c.x, c.y, c.z, c.t] }
 }
 
 impl Coord for (f32, f32) {
     #[inline]
-    fn to_coord4d(&self) -> Coord4D {
-        Coord4D::xy(f64::from(self.0), f64::from(self.1))
-    }
+    fn to_coord4d(&self) -> Coord4D { Coord4D::xy(f64::from(self.0), f64::from(self.1)) }
     #[inline]
-    fn from_coord4d(c: Coord4D) -> Self {
-        (c.x as f32, c.y as f32)
-    }
+    fn from_coord4d(c: Coord4D) -> Self { (c.x as f32, c.y as f32) }
 }
 
 impl Coord for [f32; 2] {
     #[inline]
-    fn to_coord4d(&self) -> Coord4D {
-        Coord4D::xy(f64::from(self[0]), f64::from(self[1]))
-    }
+    fn to_coord4d(&self) -> Coord4D { Coord4D::xy(f64::from(self[0]), f64::from(self[1])) }
     #[inline]
-    fn from_coord4d(c: Coord4D) -> Self {
-        [c.x as f32, c.y as f32]
-    }
+    fn from_coord4d(c: Coord4D) -> Self { [c.x as f32, c.y as f32] }
 }
 
 impl Coord for (f32, f32, f32) {
@@ -302,9 +250,7 @@ impl Coord for (f32, f32, f32) {
         Coord4D::xyz(f64::from(self.0), f64::from(self.1), f64::from(self.2))
     }
     #[inline]
-    fn from_coord4d(c: Coord4D) -> Self {
-        (c.x as f32, c.y as f32, c.z as f32)
-    }
+    fn from_coord4d(c: Coord4D) -> Self { (c.x as f32, c.y as f32, c.z as f32) }
 }
 
 impl Coord for [f32; 3] {
@@ -314,9 +260,7 @@ impl Coord for [f32; 3] {
         Coord4D::xyz(f64::from(self[0]), f64::from(self[1]), f64::from(self[2]))
     }
     #[inline]
-    fn from_coord4d(c: Coord4D) -> Self {
-        [c.x as f32, c.y as f32, c.z as f32]
-    }
+    fn from_coord4d(c: Coord4D) -> Self { [c.x as f32, c.y as f32, c.z as f32] }
 }
 
 impl Coord for (f32, f32, f32, f32) {
@@ -332,9 +276,7 @@ impl Coord for (f32, f32, f32, f32) {
         )
     }
     #[inline]
-    fn from_coord4d(c: Coord4D) -> Self {
-        (c.x as f32, c.y as f32, c.z as f32, c.t as f32)
-    }
+    fn from_coord4d(c: Coord4D) -> Self { (c.x as f32, c.y as f32, c.z as f32, c.t as f32) }
 }
 
 impl Coord for [f32; 4] {
@@ -350,9 +292,7 @@ impl Coord for [f32; 4] {
         )
     }
     #[inline]
-    fn from_coord4d(c: Coord4D) -> Self {
-        [c.x as f32, c.y as f32, c.z as f32, c.t as f32]
-    }
+    fn from_coord4d(c: Coord4D) -> Self { [c.x as f32, c.y as f32, c.z as f32, c.t as f32] }
 }
 
 /// Mutable tuple of axis slices returned by [`CoordBatchMut::axes_mut`].
@@ -456,54 +396,38 @@ impl<'a> CoordBatchMut<'a> {
     /// Returns the `x` slice.
     #[must_use]
     #[inline]
-    pub const fn x(&self) -> &[f64] {
-        self.x
-    }
+    pub const fn x(&self) -> &[f64] { self.x }
 
     /// Returns the `y` slice.
     #[must_use]
     #[inline]
-    pub const fn y(&self) -> &[f64] {
-        self.y
-    }
+    pub const fn y(&self) -> &[f64] { self.y }
 
     /// Returns the optional `z` slice.
     #[must_use]
     #[inline]
-    pub fn z(&self) -> Option<&[f64]> {
-        self.z.as_deref()
-    }
+    pub fn z(&self) -> Option<&[f64]> { self.z.as_deref() }
 
     /// Returns the optional `t` slice.
     #[must_use]
     #[inline]
-    pub fn t(&self) -> Option<&[f64]> {
-        self.t.as_deref()
-    }
+    pub fn t(&self) -> Option<&[f64]> { self.t.as_deref() }
 
     /// Returns a mutable `x` slice.
     #[inline]
-    pub const fn x_mut(&mut self) -> &mut [f64] {
-        self.x
-    }
+    pub const fn x_mut(&mut self) -> &mut [f64] { self.x }
 
     /// Returns a mutable `y` slice.
     #[inline]
-    pub const fn y_mut(&mut self) -> &mut [f64] {
-        self.y
-    }
+    pub const fn y_mut(&mut self) -> &mut [f64] { self.y }
 
     /// Returns an optional mutable `z` slice.
     #[inline]
-    pub fn z_mut(&mut self) -> Option<&mut [f64]> {
-        self.z.as_deref_mut()
-    }
+    pub fn z_mut(&mut self) -> Option<&mut [f64]> { self.z.as_deref_mut() }
 
     /// Returns an optional mutable `t` slice.
     #[inline]
-    pub fn t_mut(&mut self) -> Option<&mut [f64]> {
-        self.t.as_deref_mut()
-    }
+    pub fn t_mut(&mut self) -> Option<&mut [f64]> { self.t.as_deref_mut() }
 
     /// Borrows all mutable axis slices simultaneously.
     #[inline]
@@ -514,16 +438,12 @@ impl<'a> CoordBatchMut<'a> {
     /// Returns the number of coordinates in the batch.
     #[must_use]
     #[inline]
-    pub const fn len(&self) -> usize {
-        self.x.len()
-    }
+    pub const fn len(&self) -> usize { self.x.len() }
 
     /// Returns `true` if the batch contains no coordinates.
     #[must_use]
     #[inline]
-    pub const fn is_empty(&self) -> bool {
-        self.x.is_empty()
-    }
+    pub const fn is_empty(&self) -> bool { self.x.is_empty() }
 
     /// Reads coordinate `i` as a [`Coord4D`].
     #[must_use]
@@ -582,9 +502,7 @@ pub struct CoordChunk {
 }
 
 impl Default for CoordChunk {
-    fn default() -> Self {
-        Self::new()
-    }
+    fn default() -> Self { Self::new() }
 }
 
 impl CoordChunk {
@@ -622,9 +540,7 @@ pub trait CoordBufferMut {
 
     /// Fast path: returns a zero-copy borrowed [`CoordBatchMut`] for
     /// contiguous `f64` columnar buffers.
-    fn as_batch_mut(&mut self) -> Option<CoordBatchMut<'_>> {
-        None
-    }
+    fn as_batch_mut(&mut self) -> Option<CoordBatchMut<'_>> { None }
 
     /// Fallback path: loads up to [`CHUNK_LEN`] elements starting at `offset`
     /// into `dst` and returns the number of loaded elements.
@@ -636,9 +552,7 @@ pub trait CoordBufferMut {
 }
 
 impl CoordBufferMut for CoordBatchMut<'_> {
-    fn coord_len(&self) -> Result<usize, PyxisProjError> {
-        Ok(self.x.len())
-    }
+    fn coord_len(&self) -> Result<usize, PyxisProjError> { Ok(self.x.len()) }
 
     #[inline]
     fn as_batch_mut(&mut self) -> Option<CoordBatchMut<'_>> {
@@ -650,9 +564,7 @@ impl CoordBufferMut for CoordBatchMut<'_> {
         })
     }
 
-    fn load_chunk(&self, _offset: usize, _dst: &mut CoordChunk) -> usize {
-        0
-    }
+    fn load_chunk(&self, _offset: usize, _dst: &mut CoordChunk) -> usize { 0 }
     fn store_chunk(&mut self, _offset: usize, _src: &CoordChunk, _len: usize) {}
 }
 
@@ -673,9 +585,7 @@ impl CoordBufferMut for (&mut [f64], &mut [f64]) {
         CoordBatchMut::new_2d(self.0, self.1).ok()
     }
 
-    fn load_chunk(&self, _offset: usize, _dst: &mut CoordChunk) -> usize {
-        0
-    }
+    fn load_chunk(&self, _offset: usize, _dst: &mut CoordChunk) -> usize { 0 }
     fn store_chunk(&mut self, _offset: usize, _src: &CoordChunk, _len: usize) {}
 }
 
@@ -703,9 +613,7 @@ impl CoordBufferMut for (&mut [f64], &mut [f64], &mut [f64]) {
         CoordBatchMut::new_3d(self.0, self.1, self.2).ok()
     }
 
-    fn load_chunk(&self, _offset: usize, _dst: &mut CoordChunk) -> usize {
-        0
-    }
+    fn load_chunk(&self, _offset: usize, _dst: &mut CoordChunk) -> usize { 0 }
     fn store_chunk(&mut self, _offset: usize, _src: &CoordChunk, _len: usize) {}
 }
 
@@ -740,9 +648,7 @@ impl CoordBufferMut for (&mut [f64], &mut [f64], &mut [f64], &mut [f64]) {
         CoordBatchMut::new_4d(self.0, self.1, self.2, self.3).ok()
     }
 
-    fn load_chunk(&self, _offset: usize, _dst: &mut CoordChunk) -> usize {
-        0
-    }
+    fn load_chunk(&self, _offset: usize, _dst: &mut CoordChunk) -> usize { 0 }
     fn store_chunk(&mut self, _offset: usize, _src: &CoordChunk, _len: usize) {}
 }
 
@@ -867,9 +773,7 @@ impl CoordBufferMut for (&mut [f32], &mut [f32], &mut [f32], &mut [f32]) {
 }
 
 impl<T: Coord> CoordBufferMut for [T] {
-    fn coord_len(&self) -> Result<usize, PyxisProjError> {
-        Ok(self.len())
-    }
+    fn coord_len(&self) -> Result<usize, PyxisProjError> { Ok(self.len()) }
 
     fn load_chunk(&self, offset: usize, dst: &mut CoordChunk) -> usize {
         let n = (self.len() - offset).min(CHUNK_LEN);
@@ -902,9 +806,7 @@ impl<T: Coord> CoordBufferMut for [T] {
 }
 
 impl<T: Coord> CoordBufferMut for Vec<T> {
-    fn coord_len(&self) -> Result<usize, PyxisProjError> {
-        Ok(self.len())
-    }
+    fn coord_len(&self) -> Result<usize, PyxisProjError> { Ok(self.len()) }
     fn load_chunk(&self, offset: usize, dst: &mut CoordChunk) -> usize {
         self.as_slice().load_chunk(offset, dst)
     }
@@ -914,9 +816,7 @@ impl<T: Coord> CoordBufferMut for Vec<T> {
 }
 
 impl<T: Coord, const N: usize> CoordBufferMut for [T; N] {
-    fn coord_len(&self) -> Result<usize, PyxisProjError> {
-        Ok(N)
-    }
+    fn coord_len(&self) -> Result<usize, PyxisProjError> { Ok(N) }
     fn load_chunk(&self, offset: usize, dst: &mut CoordChunk) -> usize {
         self.as_slice().load_chunk(offset, dst)
     }

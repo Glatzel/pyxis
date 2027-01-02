@@ -37,9 +37,7 @@ pub struct WebMercator {
 }
 
 impl Default for WebMercator {
-    fn default() -> Self {
-        Self::wgs84()
-    }
+    fn default() -> Self { Self::wgs84() }
 }
 
 impl WebMercator {
@@ -79,9 +77,7 @@ impl WebMercator {
 }
 
 impl Operation for WebMercator {
-    fn meta(&self) -> &'static OpMeta {
-        &META
-    }
+    fn meta(&self) -> &'static OpMeta { &META }
 
     #[inline]
     fn forward_one(&self, c: Coord4D) -> Result<Coord4D, PyxisProjError> {

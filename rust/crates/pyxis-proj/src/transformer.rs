@@ -1,10 +1,9 @@
 //! High-level CRS-to-CRS [`Transformer`] planner and executor.
 
-use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::sync::Arc;
-use alloc::vec;
 use alloc::vec::Vec;
+use alloc::{format, vec};
 use core::cmp::Ordering;
 use core::hash::{Hash, Hasher};
 
@@ -172,15 +171,11 @@ impl Transformer {
 
     /// Returns the resolved source [`Crs`].
     #[must_use]
-    pub const fn source_crs(&self) -> &Crs {
-        &self.from_crs
-    }
+    pub const fn source_crs(&self) -> &Crs { &self.from_crs }
 
     /// Returns the resolved target [`Crs`].
     #[must_use]
-    pub const fn target_crs(&self) -> &Crs {
-        &self.to_crs
-    }
+    pub const fn target_crs(&self) -> &Crs { &self.to_crs }
 
     /// Returns the configured area of interest, or the intersection of source
     /// and target CRS areas of use if no explicit AOI was set.
@@ -192,9 +187,7 @@ impl Transformer {
 
     /// Returns the datum transformations selected by the planner.
     #[must_use]
-    pub fn selected_datum_transforms(&self) -> &[DatumTransform] {
-        &self.selected_transforms
-    }
+    pub fn selected_datum_transforms(&self) -> &[DatumTransform] { &self.selected_transforms }
 
     /// Returns all candidate datum-transformation chains ranked in planner
     /// preference order for the active area of interest.
@@ -215,9 +208,7 @@ impl Transformer {
 
     /// Returns the underlying compiled [`Pipeline`].
     #[must_use]
-    pub fn pipeline(&self) -> &Pipeline {
-        &self.pipeline
-    }
+    pub fn pipeline(&self) -> &Pipeline { &self.pipeline }
 
     /// Transforms a single coordinate from source CRS to target CRS.
     ///

@@ -1,8 +1,8 @@
 use std::collections::VecDeque;
 
 use crossterm::event::KeyEvent;
-use proj::{Area, Context, Proj};
 use pyxis::crypto;
+use pyxis_proj::Transformer;
 use ratatui::layout::{Constraint, Direction, Layout};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::widgets::{Block, Borders, Cell, Paragraph, Row, Table, Wrap};
@@ -12,19 +12,13 @@ use rax_nmea::sentence::Gga;
 use crate::SETTINGS;
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct TabCoord {
-    pj: Option<Proj>,
+    pj: Option<Transformer>,
 }
 impl Default for TabCoord {
     fn default() -> Self {
-        let ctx = Context::new().unwrap();
-        let pj = ctx
-            .create_crs_to_crs(
-                "EPSG:4326",
-                &SETTINGS.lock().trail.tab_coord.custom_cs,
-                &Area::default(),
-            )
-            .as_ref()
-            .map_or_else(|_| None, |pj| ctx.normalize_for_visualization(pj).ok());
+        let pj = Transformer::from_crs("EPSG:4326", &SETTINGS.lock().trail.tab_coord.custom_cs)
+            .and_then(|t| t.always_xy(true))
+            .ok();
         Self { pj }
     }
 }
@@ -49,8 +43,8 @@ impl TabCoord {
 
             let (projected_x, projected_y) = self
                 .pj
-                .clone()
-                .and_then(|f| f.convert((wgs84_lon, wgs84_lat)).ok())
+                .as_ref()
+                .and_then(|t| t.transform((wgs84_lon, wgs84_lat)).ok())
                 .unwrap_or_else(|| {
                     clerk::warn!("Proj projection failed.");
                     (f64::NAN, f64::NAN)

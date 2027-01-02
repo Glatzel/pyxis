@@ -1148,6 +1148,33 @@ dependencies = [
 ]
 
 [[package]]
+name = "pyxis-proj"
+version = "0.0.46"
+dependencies = [
+ "float-cmp",
+ "mischief-api",
+ "num-traits",
+ "proptest",
+ "pyxis",
+ "rstest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "pyxis-proj-parity"
+version = "0.0.46"
+dependencies = [
+ "float-cmp",
+ "mischief",
+ "proj",
+ "pyxis-proj",
+ "rstest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "quick-error"
 version = "1.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"

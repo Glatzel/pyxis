@@ -26,8 +26,8 @@ rax = { git = "https://github.com/Glatzel/toolbox", tag = "v2026.12.1" }
 rax-nmea = { git = "https://github.com/Glatzel/toolbox", tag = "v2026.12.1" }
 serialport-ext = { git = "https://github.com/Glatzel/toolbox", tag = "v2026.12.1" }
 
-proj = { path = "../../rust/crates/proj" }
 pyxis = { path = "../../rust/crates/pyxis", features = ["serde"] }
+pyxis-proj = { path = "../../rust/crates/pyxis-proj" }
 
 bpaf = { version = "0.9.29", features = ["batteries", "derive"] }
 chrono = "0.4.46"

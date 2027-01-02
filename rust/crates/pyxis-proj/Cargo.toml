@@ -1,0 +1,22 @@
+[package]
+name = "pyxis-proj"
+version.workspace = true
+edition.workspace = true
+
+[features]
+default = ["std"]
+libm = ["pyxis/libm", "num-traits/libm"]
+serde = ["dep:serde", "pyxis/serde"]
+std = ["pyxis/std", "mischief-api/std", "num-traits/std"]
+
+[dependencies]
+mischief-api = { workspace = true, default-features = false }
+num-traits = { workspace = true, default-features = false }
+pyxis = { workspace = true, default-features = false }
+serde = { workspace = true, optional = true }
+
+[dev-dependencies]
+float-cmp.workspace = true
+proptest.workspace = true
+rstest.workspace = true
+serde_json.workspace = true

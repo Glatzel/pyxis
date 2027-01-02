@@ -7,7 +7,10 @@ version = "0.0.46"
 edition = "2024"
 
 [workspace.dependencies]
+proj = { path = "./crates/proj" }
 proj-sys = { path = "./crates/proj-sys" }
+pyxis = { path = "./crates/pyxis", default-features = false }
+pyxis-proj = { path = "./crates/pyxis-proj", default-features = false }
 
 clerk = { git = "https://github.com/Glatzel/toolbox", tag = "v2026.12.1" }
 envoy = { git = "https://github.com/Glatzel/toolbox", tag = "v2026.12.1" }

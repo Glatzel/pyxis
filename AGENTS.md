@@ -6,11 +6,13 @@
 
 - `rust/` — Rust workspace (edition 2024, resolver 3):
   - `rust/crates/pyxis` — Pure-Rust, `#![no_std]` (`alloc` + optional `std`/`libm`/`serde`) coordinate & geodetic library (`crypto`, `datum_compensate`, `ellipsoid`, `gauss_kruger`, `geodetic`, `linear`, `migrate`, `space`, `error`).
+  - `rust/crates/pyxis-proj` — Pure-Rust, `#![no_std]` (`alloc`) PROJ-compatible coordinate transformation engine built on `pyxis` (coverage tracked in `docs/proj-coverage.md`).
+  - `rust/crates/pyxis-proj-parity` — Internal differential test oracle against `proj` and generator for `docs/proj-coverage.{md,json}`.
   - `rust/crates/proj-sys` — Raw FFI bindings to PROJ (`bindgen`).
   - `rust/crates/proj` — Safe Rust wrapper over `proj-sys`.
 - `python/` — PyO3 + `numpy` + `rayon` Python extension (`pyxis-py` / `pyxis`) and `pytest` suite.
-- `tools/pyxis-cli/` — CLI tool (`pyxis`) built on `pyxis` and `proj`.
-- `tools/gnss-receiver/` — TUI/CLI GNSS receiver tool built on `proj`, `pyxis`, `rax-nmea`, and `ratatui`.
+- `tools/pyxis-cli/` — CLI tool (`pyxis`) built on `pyxis` and `pyxis-proj`.
+- `tools/gnss-receiver/` — TUI/CLI GNSS receiver tool built on `pyxis`, `pyxis-proj`, `rax-nmea`, and `ratatui`.
 
 ## Environment Setup
 

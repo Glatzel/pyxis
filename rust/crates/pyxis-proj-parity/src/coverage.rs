@@ -8,8 +8,7 @@ use std::path::{Path, PathBuf};
 use proj::functions::{
     info as proj_info, list_ellps, list_operations, list_prime_meridians, list_units,
 };
-use pyxis_proj::OpCapabilities;
-use pyxis_proj::registry;
+use pyxis_proj::{OpCapabilities, registry};
 use serde::{Deserialize, Serialize};
 
 /// Subsystem-level PROJ feature coverage status.

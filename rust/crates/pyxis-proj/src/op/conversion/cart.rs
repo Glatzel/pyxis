@@ -43,12 +43,8 @@ impl Operation for Cartesian {
 
     #[inline]
     fn forward_one(&self, c: Coord4D) -> Result<Coord4D, PyxisProjError> {
-        let (x, y, z) = pyxis::geodetic_to_ecef(
-            c.x.to_degrees(),
-            c.y.to_degrees(),
-            c.z,
-            &self.ellipsoid,
-        );
+        let (x, y, z) =
+            pyxis::geodetic_to_ecef(c.x.to_degrees(), c.y.to_degrees(), c.z, &self.ellipsoid);
         Ok(Coord4D::xyzt(x, y, z, c.t))
     }
 

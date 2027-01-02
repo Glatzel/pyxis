@@ -175,11 +175,7 @@ impl Transformer {
     }
 }
 
-fn build_crs_pipeline(
-    from: &Crs,
-    to: &Crs,
-    always_xy: bool,
-) -> Result<Pipeline, PyxisProjError> {
+fn build_crs_pipeline(from: &Crs, to: &Crs, always_xy: bool) -> Result<Pipeline, PyxisProjError> {
     let mut p = Pipeline::new();
     let deg_to_rad = PI / 180.0;
 

@@ -111,8 +111,7 @@ impl LambertAzimuthalEqualArea {
             let cos_b1 = (1.0 - sin_b1 * sin_b1).max(0.0).sqrt();
             let (dd, xmf, ymf) = match mode {
                 LaeaMode::Oblique => {
-                    let dd = cos_phi0 / ((1.0 - e2 * sin_phi0 * sin_phi0).sqrt() * rq * cos_b1)
-                        * a;
+                    let dd = cos_phi0 / ((1.0 - e2 * sin_phi0 * sin_phi0).sqrt() * rq * cos_b1) * a;
                     let xmf = rq * dd;
                     let ymf = rq / dd;
                     (dd, xmf, ymf)
@@ -150,9 +149,7 @@ impl LambertAzimuthalEqualArea {
     #[inline]
     fn auth_lat(&self, beta: f64) -> f64 {
         let t = 2.0 * beta;
-        beta + self.apa[0] * t.sin()
-            + self.apa[1] * (2.0 * t).sin()
-            + self.apa[2] * (3.0 * t).sin()
+        beta + self.apa[0] * t.sin() + self.apa[1] * (2.0 * t).sin() + self.apa[2] * (3.0 * t).sin()
     }
 }
 
@@ -208,7 +205,9 @@ impl Operation for LambertAzimuthalEqualArea {
                     let sin_b = (q / self.qp).clamp(-1.0, 1.0);
                     let cos_b = (1.0 - sin_b * sin_b).max(0.0).sqrt();
                     let b = match self.mode {
-                        LaeaMode::Oblique => 1.0 + self.sin_b1 * sin_b + self.cos_b1 * cos_b * cos_lam,
+                        LaeaMode::Oblique => {
+                            1.0 + self.sin_b1 * sin_b + self.cos_b1 * cos_b * cos_lam
+                        }
                         LaeaMode::Equatorial => 1.0 + cos_b * cos_lam,
                         _ => unreachable!(),
                     };
@@ -261,7 +260,9 @@ impl Operation for LambertAzimuthalEqualArea {
             }
             let z = 2.0 * sin_z.asin();
             let (sin_z, cos_z) = z.sin_cos();
-            let lat = (cos_z * self.sin_phi0 + y * sin_z * self.cos_phi0 / rh).clamp(-1.0, 1.0).asin();
+            let lat = (cos_z * self.sin_phi0 + y * sin_z * self.cos_phi0 / rh)
+                .clamp(-1.0, 1.0)
+                .asin();
             let lon = match self.mode {
                 LaeaMode::NorthPolar => x.atan2(-y),
                 LaeaMode::SouthPolar => x.atan2(y),

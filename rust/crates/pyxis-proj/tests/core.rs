@@ -61,12 +61,14 @@ fn coord_scalar_and_buffer_layouts() -> Result<(), PyxisProjError> {
     })?;
     assert_eq!((custom.lon, custom.lat, custom.h), (x0, y0, 12.0));
 
-    // Multi-tile batch (> TILE_LEN = 64): 150 points bit-identical across scalar,
-    // AoS, and zero-copy SoA
+    // Multi-tile batch (> TILE_LEN = 64): 150 points bit-identical across
+    // scalar, AoS, and zero-copy SoA
     let pts: Vec<(f64, f64)> = (0..150)
         .map(|i| (116.0 + f64::from(i) * 0.01, 29.0 + f64::from(i) * 0.01))
         .collect();
-    let scalar: Vec<(f64, f64)> = t.transform_iter(pts.iter().copied()).collect::<Result<_, _>>()?;
+    let scalar: Vec<(f64, f64)> = t
+        .transform_iter(pts.iter().copied())
+        .collect::<Result<_, _>>()?;
 
     let mut aos = pts.clone();
     t.transform_mut(&mut aos)?;
@@ -212,9 +214,13 @@ fn all_phase1_operations_roundtrip_and_errors() -> Result<(), PyxisProjError> {
     assert_eq!(swap.forward((1.0, 2.0, 3.0))?, (-2.0, 1.0, 3.0));
     assert_eq!(swap.inverse((-2.0, 1.0, 3.0))?, (1.0, 2.0, 3.0));
 
-    // helmert (both conventions, exact & linearized) & molodensky (standard & abridged)
+    // helmert (both conventions, exact & linearized) & molodensky (standard &
+    // abridged)
     for exact in [false, true] {
-        for conv in [HelmertConvention::PositionVector, HelmertConvention::CoordinateFrame] {
+        for conv in [
+            HelmertConvention::PositionVector,
+            HelmertConvention::CoordinateFrame,
+        ] {
             let h = Helmert::new(
                 [1.0, -2.0, 3.0],
                 [0.1, -0.2, 0.3],
@@ -310,7 +316,8 @@ fn transformer_epsg_axis_order_and_hash() -> Result<(), PyxisProjError> {
     let (x2, y2) = t_xy.transform((120.0_f64, 30.0))?;
     assert_eq!((x1, y1), (x2, y2));
 
-    // CGCS2000 4490 -> 4496 (NorthingEasting by default, EastingNorthing when always_xy(true))
+    // CGCS2000 4490 -> 4496 (NorthingEasting by default, EastingNorthing when
+    // always_xy(true))
     let gk_ne = Transformer::from_crs("EPSG:4490", "EPSG:4496")?;
     let gk_en = gk_ne.clone().always_xy(true)?;
     let (n, e) = gk_ne.transform((30.0_f64, 120.0))?;

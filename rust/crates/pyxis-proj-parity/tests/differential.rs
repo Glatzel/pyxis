@@ -16,7 +16,12 @@ fn crs_transform(from: &str, to: &str, c: (f64, f64)) -> mischief::Result<(f64, 
     Ok(pj.convert(c)?)
 }
 
-fn assert_pipeline_parity(proj_str: &str, pts: &[(f64, f64)], tol_fwd: f64, tol_inv: f64) -> mischief::Result<()> {
+fn assert_pipeline_parity(
+    proj_str: &str,
+    pts: &[(f64, f64)],
+    tol_fwd: f64,
+    tol_inv: f64,
+) -> mischief::Result<()> {
     let pipe = Pipeline::from_proj_str(proj_str)?;
     for &(lon_deg, lat_deg) in pts {
         let input = Coord4D::xy(lon_deg.to_radians(), lat_deg.to_radians());
@@ -50,7 +55,12 @@ fn differential_projections() -> mischief::Result<()> {
         1e-11,
     )?;
     assert_pipeline_parity("+proj=utm +zone=50 +ellps=WGS84", &pts[..2], 1e-7, 1e-11)?;
-    assert_pipeline_parity("+proj=utm +zone=50 +south +ellps=WGS84", &pts[..2], 1e-7, 1e-11)?;
+    assert_pipeline_parity(
+        "+proj=utm +zone=50 +south +ellps=WGS84",
+        &pts[..2],
+        1e-7,
+        1e-11,
+    )?;
     assert_pipeline_parity(
         "+proj=lcc +lat_0=32d10' +lon_0=-116d15' +lat_1=33d53' +lat_2=32d47' +x_0=2000000.0001016 +y_0=500000.0001016 +ellps=GRS80 +units=us-ft",
         &[(-116.5, 33.2), (-117.0, 32.8)],
@@ -168,7 +178,11 @@ fn differential_cart_helmert_molodensky_and_pipeline() -> mischief::Result<()> {
 fn differential_tools_and_batch_layouts() -> mischief::Result<()> {
     // 1. EPSG:2230 -> EPSG:26946 (tools/pyxis-cli test_proj & test_output)
     let t1 = Transformer::from_crs("EPSG:2230", "EPSG:26946")?.always_xy(true)?;
-    let p1 = crs_transform("EPSG:2230", "EPSG:26946", (4_760_096.421_921, 3_744_293.729_449))?;
+    let p1 = crs_transform(
+        "EPSG:2230",
+        "EPSG:26946",
+        (4_760_096.421_921, 3_744_293.729_449),
+    )?;
     let r1 = t1.transform((4_760_096.421_921, 3_744_293.729_449))?;
     assert_approx_eq!(f64, r1.0, p1.0, epsilon = 1e-6);
     assert_approx_eq!(f64, r1.1, p1.1, epsilon = 1e-6);

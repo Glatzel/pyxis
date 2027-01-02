@@ -222,12 +222,12 @@ impl Operation for Stereographic {
             StereMode::Equatorial | StereMode::Oblique => {
                 let ce = 2.0 * (rho / self.akm1).atan();
                 let (sin_ce, cos_ce) = ce.sin_cos();
-                let sin_x = (cos_ce * self.sin_x1 + y * sin_ce * self.cos_x1 / rho).clamp(-1.0, 1.0);
+                let sin_x =
+                    (cos_ce * self.sin_x1 + y * sin_ce * self.cos_x1 / rho).clamp(-1.0, 1.0);
                 let x_lat = sin_x.asin();
                 let lon = wrap_lon_rad(
                     self.lon_0
-                        + (x * sin_ce)
-                            .atan2(rho * self.cos_x1 * cos_ce - y * self.sin_x1 * sin_ce),
+                        + (x * sin_ce).atan2(rho * self.cos_x1 * cos_ce - y * self.sin_x1 * sin_ce),
                 );
                 let lat = if self.e == 0.0 {
                     x_lat

@@ -30,9 +30,7 @@ impl AxisOrder {
     /// Returns `true` if the first two axes are swapped relative to `(x, y)` /
     /// `(lon, lat)`.
     #[must_use]
-    pub const fn is_swapped(self) -> bool {
-        matches!(self, Self::LatLon | Self::NorthingEasting)
-    }
+    pub const fn is_swapped(self) -> bool { matches!(self, Self::LatLon | Self::NorthingEasting) }
 }
 
 /// Classification and parameters of a Coordinate Reference System.
@@ -113,10 +111,12 @@ impl Crs {
 
         if trimmed.starts_with('+') {
             let params = proj_str::parse_params(trimmed)?;
-            let proj_id = params.get("proj").ok_or_else(|| PyxisProjError::InvalidParameter {
-                param: "proj",
-                reason: "CRS PROJ string requires '+proj=<id>'".into(),
-            })?;
+            let proj_id = params
+                .get("proj")
+                .ok_or_else(|| PyxisProjError::InvalidParameter {
+                    param: "proj",
+                    reason: "CRS PROJ string requires '+proj=<id>'".into(),
+                })?;
             let ellipsoid = params.resolve_ellipsoid()?;
             let pm_deg = params.resolve_pm_deg()?;
             let towgs84 = params.resolve_towgs84()?;

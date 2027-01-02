@@ -94,8 +94,7 @@ impl Molodensky {
                 + da * (rn * e2 * sin_lat * cos_lat) / a
                 + df * (rm * a_over_b + rn * b_over_a) * sin_lat * cos_lat)
                 / (rm + c.z);
-            let dh = dx * cos_lat * cos_lon + dy * cos_lat * sin_lon + dz * sin_lat
-                - da * (a / rn)
+            let dh = dx * cos_lat * cos_lon + dy * cos_lat * sin_lon + dz * sin_lat - da * (a / rn)
                 + df * b_over_a * rn * sin_lat * sin_lat;
             (dlat, dh)
         };
@@ -107,11 +106,7 @@ impl Molodensky {
 impl Operation for Molodensky {
     fn meta(&self) -> &'static OpMeta { &META }
 
-    fn forward_one(&self, c: Coord4D) -> Result<Coord4D, PyxisProjError> {
-        Ok(self.shift(c, 1.0))
-    }
+    fn forward_one(&self, c: Coord4D) -> Result<Coord4D, PyxisProjError> { Ok(self.shift(c, 1.0)) }
 
-    fn inverse_one(&self, c: Coord4D) -> Result<Coord4D, PyxisProjError> {
-        Ok(self.shift(c, -1.0))
-    }
+    fn inverse_one(&self, c: Coord4D) -> Result<Coord4D, PyxisProjError> { Ok(self.shift(c, -1.0)) }
 }

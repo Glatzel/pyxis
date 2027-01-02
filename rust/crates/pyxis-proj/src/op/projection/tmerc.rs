@@ -96,13 +96,7 @@ impl TransverseMercatorBuilder {
         let y_0_adjusted = if self.lat_0_deg == 0.0 {
             self.y_0
         } else {
-            let raw = GaussKruger::with_scale(
-                self.ellipsoid,
-                self.lon_0_deg,
-                0.0,
-                0.0,
-                self.k_0,
-            )?;
+            let raw = GaussKruger::with_scale(self.ellipsoid, self.lon_0_deg, 0.0, 0.0, self.k_0)?;
             let (_, m0) = raw.forward(self.lon_0_deg, self.lat_0_deg);
             self.y_0 - m0
         };

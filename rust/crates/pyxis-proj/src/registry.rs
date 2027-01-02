@@ -572,7 +572,10 @@ pub fn lookup_ellipsoid(id: &str) -> Option<EllipsoidEntry> {
 /// Looks up a unit by PROJ `+units` identifier (case-insensitive).
 #[must_use]
 pub fn lookup_unit(id: &str) -> Option<UnitEntry> {
-    UNITS.iter().find(|u| u.id.eq_ignore_ascii_case(id)).copied()
+    UNITS
+        .iter()
+        .find(|u| u.id.eq_ignore_ascii_case(id))
+        .copied()
 }
 
 /// Looks up a prime meridian by PROJ `+pm` identifier (case-insensitive).

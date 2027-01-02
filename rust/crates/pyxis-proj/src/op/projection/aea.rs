@@ -130,10 +130,9 @@ impl AlbersEqualArea {
             let (s, c) = phi.sin_cos();
             let con = self.e * s;
             let omc2 = 1.0 - con * con;
-            let dphi = 0.5
-                * (omc2 * omc2)
-                / c
-                * (q / self.one_minus_e2 - s / omc2 + (0.5 / self.e) * ((1.0 - con) / (1.0 + con)).ln());
+            let dphi = 0.5 * (omc2 * omc2) / c
+                * (q / self.one_minus_e2 - s / omc2
+                    + (0.5 / self.e) * ((1.0 - con) / (1.0 + con)).ln());
             phi += dphi;
             if dphi.abs() <= 1e-13 {
                 break;

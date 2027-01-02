@@ -366,28 +366,14 @@ impl Pipeline {
                     }
                     Direction::Inverse => {
                         pop_batch(
-                            batch,
-                            &stack_x,
-                            &stack_y,
-                            &stack_z,
-                            &stack_t,
-                            &mut sp,
-                            n,
-                            *mask,
+                            batch, &stack_x, &stack_y, &stack_z, &stack_t, &mut sp, n, *mask,
                         )?;
                     }
                 },
                 PipelineStep::Pop(mask) => match dir {
                     Direction::Forward => {
                         pop_batch(
-                            batch,
-                            &stack_x,
-                            &stack_y,
-                            &stack_z,
-                            &stack_t,
-                            &mut sp,
-                            n,
-                            *mask,
+                            batch, &stack_x, &stack_y, &stack_z, &stack_t, &mut sp, n, *mask,
                         )?;
                     }
                     Direction::Inverse => {

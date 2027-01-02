@@ -10,7 +10,6 @@ use alloc::vec::Vec;
 use num_traits::Float as _;
 use pyxis::Ellipsoid;
 
-use crate::PyxisProjError;
 use crate::coord::Direction;
 use crate::op::Operation;
 use crate::op::conversion::{AxisSwap, Cartesian, LongLat, Noop, UnitConvert};
@@ -20,7 +19,7 @@ use crate::op::projection::{
     TransverseMercator, Utm, WebMercator,
 };
 use crate::pipeline::{Pipeline, StackMask};
-use crate::registry;
+use crate::{PyxisProjError, registry};
 
 /// Parsed key-value parameters from a single PROJ step or CRS string.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -117,11 +116,10 @@ impl ProjParams {
             return Ok(entry.to_ellipsoid());
         }
         if let Some(datum_id) = self.get("datum") {
-            let datum = registry::lookup_datum(datum_id).ok_or_else(|| {
-                PyxisProjError::UnknownDatum {
+            let datum =
+                registry::lookup_datum(datum_id).ok_or_else(|| PyxisProjError::UnknownDatum {
                     id: datum_id.to_string(),
-                }
-            })?;
+                })?;
             let entry = registry::lookup_ellipsoid(datum.ellipsoid_id).ok_or_else(|| {
                 PyxisProjError::UnknownEllipsoid {
                     id: datum.ellipsoid_id.to_string(),
@@ -154,7 +152,8 @@ impl ProjParams {
         Ok(1.0)
     }
 
-    /// Resolves prime meridian offset in degrees from `+pm` (defaults to `0.0`).
+    /// Resolves prime meridian offset in degrees from `+pm` (defaults to
+    /// `0.0`).
     ///
     /// # Errors
     ///
@@ -202,11 +201,10 @@ impl ProjParams {
             return Ok(Some(out));
         }
         if let Some(datum_id) = self.get("datum") {
-            let datum = registry::lookup_datum(datum_id).ok_or_else(|| {
-                PyxisProjError::UnknownDatum {
+            let datum =
+                registry::lookup_datum(datum_id).ok_or_else(|| PyxisProjError::UnknownDatum {
                     id: datum_id.to_string(),
-                }
-            })?;
+                })?;
             return Ok(datum.towgs84);
         }
         Ok(None)
@@ -405,10 +403,12 @@ pub fn parse_pipeline(input: &str) -> Result<Pipeline, PyxisProjError> {
 
     let mut pipeline = Pipeline::new();
     for step in &steps_raw {
-        let proj_id = step.get("proj").ok_or_else(|| PyxisProjError::InvalidParameter {
-            param: "proj",
-            reason: "missing '+proj=<name>'".into(),
-        })?;
+        let proj_id = step
+            .get("proj")
+            .ok_or_else(|| PyxisProjError::InvalidParameter {
+                param: "proj",
+                reason: "missing '+proj=<name>'".into(),
+            })?;
         match proj_id {
             "push" => pipeline.push_stack(parse_stack_mask(step)),
             "pop" => pipeline.pop_stack(parse_stack_mask(step)),
@@ -470,12 +470,13 @@ pub fn build_operation(
         "utm" => {
             let ellps = params.resolve_ellipsoid()?;
             let to_meter = params.resolve_to_meter()?;
-            let zone_f = params.get_f64("zone")?.ok_or_else(|| {
-                PyxisProjError::InvalidParameter {
-                    param: "zone",
-                    reason: "UTM requires '+zone=<1..=60>'".into(),
-                }
-            })?;
+            let zone_f =
+                params
+                    .get_f64("zone")?
+                    .ok_or_else(|| PyxisProjError::InvalidParameter {
+                        param: "zone",
+                        reason: "UTM requires '+zone=<1..=60>'".into(),
+                    })?;
             let zone = if (1.0..=60.0).contains(&zone_f) && zone_f.fract() == 0.0 {
                 zone_f as u8
             } else {
@@ -605,12 +606,12 @@ pub fn build_operation(
             Arc::new(UnitConvert::new(xy_in, xy_out, z_in, z_out, t_in, t_out)?)
         }
         "axisswap" => {
-            let raw = params.get("order").ok_or_else(|| {
-                PyxisProjError::InvalidParameter {
+            let raw = params
+                .get("order")
+                .ok_or_else(|| PyxisProjError::InvalidParameter {
                     param: "order",
                     reason: "axisswap requires '+order=...'".into(),
-                }
-            })?;
+                })?;
             let order: Vec<i8> = raw
                 .split(',')
                 .map(|p| {

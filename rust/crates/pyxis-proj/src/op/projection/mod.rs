@@ -12,19 +12,18 @@ pub mod webmerc;
 
 use core::f64::consts::{FRAC_PI_2, FRAC_PI_4, PI};
 
-#[allow(unused_imports)]
-use num_traits::Float as _;
-
-use crate::PyxisProjError;
-
 pub use aea::AlbersEqualArea;
 pub use laea::LambertAzimuthalEqualArea;
 pub use lcc::LambertConformalConic;
 pub use merc::Mercator;
+#[allow(unused_imports)]
+use num_traits::Float as _;
 pub use stere::Stereographic;
 pub use tmerc::TransverseMercator;
 pub use utm::Utm;
 pub use webmerc::WebMercator;
+
+use crate::PyxisProjError;
 
 /// Wraps an angle in radians to `(-PI, PI]`.
 #[inline]
@@ -43,7 +42,8 @@ pub(crate) fn msfn(sin_phi: f64, cos_phi: f64, e2: f64) -> f64 {
     cos_phi / (1.0 - e2 * sin_phi * sin_phi).sqrt()
 }
 
-/// Snyder `t = tan(pi/4 - phi/2) / ((1 - e sin(phi)) / (1 + e sin(phi)))^(e/2)`.
+/// Snyder `t = tan(pi/4 - phi/2) / ((1 - e sin(phi)) / (1 + e
+/// sin(phi)))^(e/2)`.
 #[inline]
 pub(crate) fn tsfn(phi: f64, sin_phi: f64, e: f64) -> f64 {
     let es = e * sin_phi;
@@ -64,8 +64,7 @@ pub(crate) fn phi2(ts: f64, e: f64, op: &'static str) -> Result<f64, PyxisProjEr
     }
     for _ in 0..15 {
         let con = e * phi.sin();
-        let dphi =
-            FRAC_PI_2 - 2.0 * (ts * ((1.0 - con) / (1.0 + con)).powf(half_e)).atan() - phi;
+        let dphi = FRAC_PI_2 - 2.0 * (ts * ((1.0 - con) / (1.0 + con)).powf(half_e)).atan() - phi;
         phi += dphi;
         if dphi.abs() <= 1e-13 {
             return Ok(phi);
@@ -84,8 +83,7 @@ pub(crate) fn qsfn(sin_phi: f64, e: f64, one_minus_e2: f64) -> f64 {
         2.0 * sin_phi
     } else {
         let con = e * sin_phi;
-        one_minus_e2
-            * (sin_phi / (1.0 - con * con) - (0.5 / e) * ((1.0 - con) / (1.0 + con)).ln())
+        one_minus_e2 * (sin_phi / (1.0 - con * con) - (0.5 / e) * ((1.0 - con) / (1.0 + con)).ln())
     }
 }
 

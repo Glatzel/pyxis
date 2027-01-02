@@ -209,8 +209,8 @@ impl Operation for Helmert {
             let sx = dx * inv_s;
             let sy = dy * inv_s;
             let sz = dz * inv_s;
-            // Inverse of small-angle matrix [1, -rz, ry; rz, 1, -rx; -ry, rx, 1]
-            // uses transpose for small angles (matching PROJ).
+            // Inverse of small-angle matrix [1, -rz, ry; rz, 1, -rx; -ry, rx,
+            // 1] uses transpose for small angles (matching PROJ).
             (
                 sx + rz * sy - ry * sz,
                 -rz * sx + sy + rx * sz,

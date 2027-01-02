@@ -141,12 +141,7 @@ impl Coord4D {
 ///
 /// impl Coord for Pt {
 ///     fn to_coord4d(&self) -> Coord4D { Coord4D::xy(self.lon, self.lat) }
-///     fn from_coord4d(c: Coord4D) -> Self {
-///         Self {
-///             lon: c.x,
-///             lat: c.y,
-///         }
-///     }
+///     fn from_coord4d(c: Coord4D) -> Self { Self { lon: c.x, lat: c.y } }
 /// }
 /// ```
 pub trait Coord: Sized {

@@ -4,9 +4,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, overload
 
-import numpy as np
+from ._core import angle_to_dms as _angle_to_dms
+from ._core import dms_to_angle as _dms_to_angle
 
 if TYPE_CHECKING:
+    import numpy as np
     from numpy.typing import ArrayLike, NDArray
 
     FloatArray = NDArray[np.float64]
@@ -31,16 +33,7 @@ def angle_to_dms(
     tuple[float, float, float] or tuple[NDArray[np.float64], ...]
         Signed ``(deg, min, sec)`` components.
     """
-    deg = np.trunc(angle)
-    minutes = np.trunc((angle - deg) * 60.0)
-    sec = (angle - deg - minutes / 60.0) * 3600.0
-    if np.ndim(angle) == 0:
-        return float(deg), float(minutes), float(sec)
-    return (
-        np.asarray(deg, dtype=np.float64),
-        np.asarray(minutes, dtype=np.float64),
-        np.asarray(sec, dtype=np.float64),
-    )
+    return _angle_to_dms(angle)
 
 
 @overload
@@ -64,14 +57,7 @@ def dms_to_angle(
     float or NDArray[np.float64]
         Angle in decimal degrees.
     """
-    out = (
-        np.asarray(deg, dtype=np.float64)
-        + np.asarray(minutes, dtype=np.float64) / 60.0
-        + np.asarray(sec, dtype=np.float64) / 3600.0
-    )
-    if np.ndim(deg) == 0 and np.ndim(minutes) == 0 and np.ndim(sec) == 0:
-        return float(out)
-    return out
+    return _dms_to_angle(deg, minutes, sec)
 
 
 __all__ = [

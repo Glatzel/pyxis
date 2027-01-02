@@ -230,3 +230,123 @@ where
         )),
     }
 }
+
+pub fn map_1_to_3<'py, F>(
+    py: Python<'py>,
+    x_obj: &Bound<'py, PyAny>,
+    f: F,
+) -> PyResult<(Py<PyAny>, Py<PyAny>, Py<PyAny>)>
+where
+    F: Fn(f64) -> (f64, f64, f64) + Sync + Send,
+{
+    match extract_input(py, x_obj, true)? {
+        BufferOrScalar::Scalar(x) => {
+            let (a, b, c) = f(x);
+            Ok((
+                a.into_pyobject(py)?.into_any().unbind(),
+                b.into_pyobject(py)?.into_any().unbind(),
+                c.into_pyobject(py)?.into_any().unbind(),
+            ))
+        }
+        BufferOrScalar::Array(arr) => {
+            let shape = arr.shape().to_vec();
+            let a_arr = PyArrayDyn::<f64>::zeros(py, shape.as_slice(), false);
+            let b_arr = PyArrayDyn::<f64>::zeros(py, shape.as_slice(), false);
+            let c_arr = PyArrayDyn::<f64>::zeros(py, shape.as_slice(), false);
+            let src = unsafe { arr.as_slice() }
+                .map_err(|_| PyValueError::new_err("array must be C-contiguous"))?;
+            let as_ = unsafe { a_arr.as_slice_mut() }
+                .map_err(|_| PyValueError::new_err("array must be C-contiguous"))?;
+            let bs_ = unsafe { b_arr.as_slice_mut() }
+                .map_err(|_| PyValueError::new_err("array must be C-contiguous"))?;
+            let cs_ = unsafe { c_arr.as_slice_mut() }
+                .map_err(|_| PyValueError::new_err("array must be C-contiguous"))?;
+            py.detach(|| {
+                if src.len() >= PARALLEL_THRESHOLD {
+                    src.par_iter()
+                        .zip(as_.par_iter_mut())
+                        .zip(bs_.par_iter_mut())
+                        .zip(cs_.par_iter_mut())
+                        .for_each(|(((x, a), b), c)| {
+                            (*a, *b, *c) = f(*x);
+                        });
+                } else {
+                    for (((x, a), b), c) in src
+                        .iter()
+                        .zip(as_.iter_mut())
+                        .zip(bs_.iter_mut())
+                        .zip(cs_.iter_mut())
+                    {
+                        (*a, *b, *c) = f(*x);
+                    }
+                }
+            });
+            Ok((
+                a_arr.into_any().unbind(),
+                b_arr.into_any().unbind(),
+                c_arr.into_any().unbind(),
+            ))
+        }
+    }
+}
+
+pub fn map_3_to_1<'py, F>(
+    py: Python<'py>,
+    x_obj: &Bound<'py, PyAny>,
+    y_obj: &Bound<'py, PyAny>,
+    z_obj: &Bound<'py, PyAny>,
+    f: F,
+) -> PyResult<Py<PyAny>>
+where
+    F: Fn(f64, f64, f64) -> f64 + Sync + Send,
+{
+    match (
+        extract_input(py, x_obj, true)?,
+        extract_input(py, y_obj, true)?,
+        extract_input(py, z_obj, true)?,
+    ) {
+        (
+            BufferOrScalar::Scalar(x),
+            BufferOrScalar::Scalar(y),
+            BufferOrScalar::Scalar(z),
+        ) => Ok(f(x, y, z).into_pyobject(py)?.into_any().unbind()),
+        (
+            BufferOrScalar::Array(x_arr),
+            BufferOrScalar::Array(y_arr),
+            BufferOrScalar::Array(z_arr),
+        ) => {
+            if x_arr.shape() != y_arr.shape() || x_arr.shape() != z_arr.shape() {
+                return Err(PyValueError::new_err(format!(
+                    "mismatched array shapes: {:?}, {:?}, {:?}",
+                    x_arr.shape(),
+                    y_arr.shape(),
+                    z_arr.shape()
+                )));
+            }
+            let xs = unsafe { x_arr.as_slice_mut() }
+                .map_err(|_| PyValueError::new_err("x array must be C-contiguous"))?;
+            let ys = unsafe { y_arr.as_slice() }
+                .map_err(|_| PyValueError::new_err("y array must be C-contiguous"))?;
+            let zs = unsafe { z_arr.as_slice() }
+                .map_err(|_| PyValueError::new_err("z array must be C-contiguous"))?;
+            py.detach(|| {
+                if xs.len() >= PARALLEL_THRESHOLD {
+                    xs.par_iter_mut()
+                        .zip(ys.par_iter())
+                        .zip(zs.par_iter())
+                        .for_each(|((x, y), z)| {
+                            *x = f(*x, *y, *z);
+                        });
+                } else {
+                    for ((x, y), z) in xs.iter_mut().zip(ys.iter()).zip(zs.iter()) {
+                        *x = f(*x, *y, *z);
+                    }
+                }
+            });
+            Ok(x_arr.into_any().unbind())
+        }
+        _ => Err(PyTypeError::new_err(
+            "x, y, and z must all be scalars or all be arrays",
+        )),
+    }
+}

@@ -5,9 +5,6 @@ authors = [{ name = "Glatzel", email = "893016099@qq.com" }]
 dependencies = ["numpy"]
 dynamic = ["version"]
 
-[project.optional-dependencies]
-fit = ["scipy"]
-
 [build-system]
 requires = ["maturin>=1.0,<2.0"]
 build-backend = "maturin"

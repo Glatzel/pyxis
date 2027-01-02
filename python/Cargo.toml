@@ -11,6 +11,7 @@ name = "_core"
 numpy = "0.30.0"
 pyo3 = { version = "0.30.1", features = ["abi3-py313", "extension-module"] }
 pyxis = { path = "../rust/crates/pyxis" }
+pyxis-fit = { path = "../rust/crates/pyxis-fit" }
 pyxis-proj = { path = "../rust/crates/pyxis-proj" }
 rayon = "1.12.0"
 

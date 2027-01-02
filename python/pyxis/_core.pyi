@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from typing import TypeAlias, overload
 
 import numpy as np
@@ -8,6 +9,71 @@ FloatArray: TypeAlias = NDArray[np.float64]
 class PyxisError(ValueError): ...
 
 class ProjError(PyxisError): ...
+
+class FitError(PyxisError): ...
+
+@overload
+def angle_to_dms(angle: float) -> tuple[float, float, float]: ...
+@overload
+def angle_to_dms(angle: ArrayLike) -> tuple[FloatArray, FloatArray, FloatArray]: ...
+@overload
+def dms_to_angle(deg: float, minutes: float, sec: float) -> float: ...
+@overload
+def dms_to_angle(deg: ArrayLike, minutes: ArrayLike, sec: ArrayLike) -> FloatArray: ...
+
+class HelmertFitResult:
+    @property
+    def params(self) -> FloatArray: ...
+    @property
+    def residuals(self) -> FloatArray: ...
+    @property
+    def rmse(self) -> float: ...
+    @property
+    def max_residual(self) -> float: ...
+    @property
+    def objective(self) -> float: ...
+    @property
+    def evaluations(self) -> int: ...
+
+def fit_helmert3(
+    source_points: ArrayLike,
+    target_points: ArrayLike,
+    initial_guess: Sequence[float] | ArrayLike | None = None,
+    *,
+    convention: str = "position_vector",
+    exact: bool = False,
+    ftol: float = 1e-12,
+    xtol: float = 1e-12,
+    gtol: float = 1e-12,
+    max_iterations: int | None = None,
+    center_points: bool = True,
+) -> HelmertFitResult: ...
+def fit_helmert6(
+    source_points: ArrayLike,
+    target_points: ArrayLike,
+    initial_guess: Sequence[float] | ArrayLike | None = None,
+    *,
+    convention: str = "position_vector",
+    exact: bool = False,
+    ftol: float = 1e-12,
+    xtol: float = 1e-12,
+    gtol: float = 1e-12,
+    max_iterations: int | None = None,
+    center_points: bool = True,
+) -> HelmertFitResult: ...
+def fit_helmert7(
+    source_points: ArrayLike,
+    target_points: ArrayLike,
+    initial_guess: Sequence[float] | ArrayLike | None = None,
+    *,
+    convention: str = "position_vector",
+    exact: bool = False,
+    ftol: float = 1e-12,
+    xtol: float = 1e-12,
+    gtol: float = 1e-12,
+    max_iterations: int | None = None,
+    center_points: bool = True,
+) -> HelmertFitResult: ...
 
 class Ellipsoid:
     def __init__(self, semi_major_axis: float, inverse_flattening: float) -> None: ...

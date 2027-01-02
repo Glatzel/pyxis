@@ -1,8 +1,10 @@
+mod angle;
 mod array;
 mod crypto;
 mod datum_compensate;
 mod ellipsoid;
 mod error;
+mod fit;
 mod gauss_kruger;
 mod geodetic;
 mod migrate;
@@ -16,6 +18,17 @@ fn _core(py: Python<'_>, m: &Bound<'_, PyModule>) -> PyResult<()> {
     // Exceptions
     m.add("PyxisError", py.get_type::<error::PyxisError>())?;
     m.add("ProjError", py.get_type::<error::ProjError>())?;
+    m.add("FitError", py.get_type::<error::FitError>())?;
+
+    // Angle
+    m.add_function(wrap_pyfunction!(angle::angle_to_dms, m)?)?;
+    m.add_function(wrap_pyfunction!(angle::dms_to_angle, m)?)?;
+
+    // Fit / Residuals
+    m.add_class::<fit::PyHelmertFitResult>()?;
+    m.add_function(wrap_pyfunction!(fit::fit_helmert3, m)?)?;
+    m.add_function(wrap_pyfunction!(fit::fit_helmert6, m)?)?;
+    m.add_function(wrap_pyfunction!(fit::fit_helmert7, m)?)?;
 
     // Ellipsoid & Gauss-Kruger & Geodetic
     m.add_class::<ellipsoid::PyEllipsoid>()?;

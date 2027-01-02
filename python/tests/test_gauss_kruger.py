@@ -4,7 +4,7 @@ import pyxis
 
 
 def test_gauss_kruger_scalar_and_factors():
-    gk = pyxis.GaussKruger(pyxis.Ellipsoid.grs80(), 118.5, 500_000.0, 0.0)
+    gk = pyxis.geodetic.GaussKruger(pyxis.geodetic.Ellipsoid.grs80(), 118.5, 500_000.0, 0.0)
     e, n = gk.forward(118.19868034481004, 25.502591181714727)
     assert e == pytest.approx(469_706.56912942487, abs=1e-8)
     assert n == pytest.approx(2_821_763.831232311, abs=1e-8)
@@ -20,13 +20,13 @@ def test_gauss_kruger_scalar_and_factors():
 
 
 def test_gauss_kruger_zones_and_arrays():
-    assert pyxis.zone_from_lon_3deg(117.0) == 39
-    assert pyxis.zone_from_lon_6deg(117.0) == 20
+    assert pyxis.geodetic.zone_from_lon_3deg(117.0) == 39
+    assert pyxis.geodetic.zone_from_lon_6deg(117.0) == 20
 
-    gk3 = pyxis.GaussKruger.zone_3deg(pyxis.Ellipsoid.cgcs2000(), 39)
+    gk3 = pyxis.geodetic.GaussKruger.zone_3deg(pyxis.geodetic.Ellipsoid.cgcs2000(), 39)
     assert gk3.central_meridian_deg == pytest.approx(117.0)
 
-    gk6 = pyxis.GaussKruger.zone_6deg(pyxis.Ellipsoid.cgcs2000(), 20, with_zone_prefix=True)
+    gk6 = pyxis.geodetic.GaussKruger.zone_6deg(pyxis.geodetic.Ellipsoid.cgcs2000(), 20, with_zone_prefix=True)
     assert gk6.false_easting == pytest.approx(20_500_000.0)
 
     lons = np.array([[117.0, 117.5], [116.5, 118.0]], dtype=np.float64)

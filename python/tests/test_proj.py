@@ -4,8 +4,8 @@ import pyxis
 
 
 def test_transformer_crs_and_always_xy():
-    t_latlon = pyxis.Transformer.from_crs("EPSG:4326", "EPSG:3857")
-    t_xy = pyxis.Transformer.from_crs("EPSG:4326", "EPSG:3857", always_xy=True)
+    t_latlon = pyxis.proj.Transformer.from_crs("EPSG:4326", "EPSG:3857")
+    t_xy = pyxis.proj.Transformer.from_crs("EPSG:4326", "EPSG:3857", always_xy=True)
     assert t_xy.src_crs == "EPSG:4326"
     assert t_xy.dst_crs == "EPSG:3857"
     assert t_xy.always_xy is True
@@ -19,7 +19,7 @@ def test_transformer_crs_and_always_xy():
 
 
 def test_transformer_zero_copy_batch_and_3d():
-    t_gk = pyxis.Transformer.from_crs("EPSG:4326", "EPSG:4496", always_xy=True)
+    t_gk = pyxis.proj.Transformer.from_crs("EPSG:4326", "EPSG:4496", always_xy=True)
     xs = np.array([120.0, 121.0], dtype=np.float64)
     ys = np.array([30.0, 31.0], dtype=np.float64)
 
@@ -35,13 +35,13 @@ def test_transformer_zero_copy_batch_and_3d():
         t_gk.transform(a, a, copy=False)
 
     # 3D ECEF
-    t_ecef = pyxis.Transformer.from_crs("EPSG:4326", "EPSG:4978", always_xy=True)
+    t_ecef = pyxis.proj.Transformer.from_crs("EPSG:4326", "EPSG:4978", always_xy=True)
     x, y, z = t_ecef.transform(120.0, 30.0, 10.0)
     assert (x, y, z) == pytest.approx((-2_764_132.649773435, 4_787_618.188267582, 3_170_378.735383637), abs=1e-6)
 
 
 def test_pipeline_and_registry():
-    pipe = pyxis.Pipeline.from_proj_str(
+    pipe = pyxis.proj.Pipeline.from_proj_str(
         "+proj=pipeline +step +proj=push +v_3 +step +proj=cart +ellps=WGS84 "
         "+step +proj=cart +inv +ellps=WGS84 +step +proj=pop +v_3"
     )
@@ -49,10 +49,10 @@ def test_pipeline_and_registry():
     lon, lat, h = pipe.transform(np.radians(120.0), np.radians(30.0), 50.0)
     assert (lon, lat, h) == pytest.approx((np.radians(120.0), np.radians(30.0), 50.0), abs=1e-11)
 
-    assert "tmerc" in pyxis.supported_operations()
-    assert "WGS84" in pyxis.supported_ellipsoids()
-    assert "us-ft" in pyxis.supported_units()
-    assert "greenwich" in pyxis.supported_prime_meridians()
+    assert "tmerc" in pyxis.proj.supported_operations()
+    assert "WGS84" in pyxis.proj.supported_ellipsoids()
+    assert "us-ft" in pyxis.proj.supported_units()
+    assert "greenwich" in pyxis.proj.supported_prime_meridians()
 
     with pytest.raises(pyxis.ProjError):
-        pyxis.Transformer.from_crs("EPSG:9999999", "EPSG:4326")
+        pyxis.proj.Transformer.from_crs("EPSG:9999999", "EPSG:4326")

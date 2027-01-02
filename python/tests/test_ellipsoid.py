@@ -4,7 +4,7 @@ import pyxis
 
 
 def test_ellipsoid_presets_and_properties():
-    wgs84 = pyxis.Ellipsoid.wgs84()
+    wgs84 = pyxis.geodetic.Ellipsoid.wgs84()
     assert wgs84.semi_major_axis == pytest.approx(6_378_137.0)
     assert wgs84.inverse_flattening == pytest.approx(298.257223563)
     assert wgs84.semi_minor_axis == pytest.approx(6_356_752.314245, abs=1e-6)
@@ -13,17 +13,17 @@ def test_ellipsoid_presets_and_properties():
     assert wgs84.second_eccentricity2 > wgs84.eccentricity2
     assert wgs84.flattening == pytest.approx(1.0 / 298.257223563)
 
-    assert pyxis.Ellipsoid.cgcs2000() == pyxis.Ellipsoid.grs80()
-    assert pyxis.Ellipsoid.krasovsky_1940().semi_major_axis == pytest.approx(6_378_245.0)
-    assert pyxis.Ellipsoid.iag75().semi_major_axis == pytest.approx(6_378_140.0)
-    assert pyxis.Ellipsoid.wgs72().semi_major_axis == pytest.approx(6_378_135.0)
+    assert pyxis.geodetic.Ellipsoid.cgcs2000() == pyxis.geodetic.Ellipsoid.grs80()
+    assert pyxis.geodetic.Ellipsoid.krasovsky_1940().semi_major_axis == pytest.approx(6_378_245.0)
+    assert pyxis.geodetic.Ellipsoid.iag75().semi_major_axis == pytest.approx(6_378_140.0)
+    assert pyxis.geodetic.Ellipsoid.wgs72().semi_major_axis == pytest.approx(6_378_135.0)
 
 
 def test_ellipsoid_constructors_and_radii():
-    e = pyxis.Ellipsoid.from_semi_axes(6_378_137.0, 6_356_752.314245)
+    e = pyxis.geodetic.Ellipsoid.from_semi_axes(6_378_137.0, 6_356_752.314245)
     assert e.eccentricity == pytest.approx(0.081819190842622, abs=1e-6)
 
-    s = pyxis.Ellipsoid.sphere(6_371_000.0)
+    s = pyxis.geodetic.Ellipsoid.sphere(6_371_000.0)
     assert s.eccentricity == 0.0
     assert s.flattening == 0.0
 
@@ -34,4 +34,4 @@ def test_ellipsoid_constructors_and_radii():
     assert radii[0] < e.semi_major_axis
 
     with pytest.raises(pyxis.PyxisError):
-        pyxis.Ellipsoid(0.0, 298.257)
+        pyxis.geodetic.Ellipsoid(0.0, 298.257)

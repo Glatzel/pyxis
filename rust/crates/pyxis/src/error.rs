@@ -18,7 +18,8 @@ use mischief_api::IDiagnosis;
 /// # Examples
 ///
 /// ```
-/// use pyxis::{PyxisError, crypto::CryptoSpace};
+/// use pyxis::PyxisError;
+/// use pyxis::crypto::CryptoSpace;
 ///
 /// let err = "invalid".parse::<CryptoSpace>().unwrap_err();
 /// assert!(matches!(err, PyxisError::InvalidCryptoSpace { .. }));
@@ -35,28 +36,32 @@ pub enum PyxisError {
         input: String,
     },
 
-    /// Invalid parameters were supplied when constructing an [`crate::Ellipsoid`].
+    /// Invalid parameters were supplied when constructing an
+    /// [`crate::Ellipsoid`].
     #[diagnosis(description = "invalid ellipsoid parameters: {reason}")]
     InvalidEllipsoid {
         /// Description of the invalid ellipsoid parameter.
         reason: &'static str,
     },
 
-    /// Invalid parameters were supplied when constructing a [`crate::DatumCompensate`].
+    /// Invalid parameters were supplied when constructing a
+    /// [`crate::DatumCompensate`].
     #[diagnosis(description = "invalid datum compensation parameters: {reason}")]
     InvalidDatumCompensate {
         /// Description of the invalid datum compensation parameter.
         reason: &'static str,
     },
 
-    /// Invalid parameters were supplied when constructing a [`crate::GaussKruger`] projection.
+    /// Invalid parameters were supplied when constructing a
+    /// [`crate::GaussKruger`] projection.
     #[diagnosis(description = "invalid Gauss-Krüger parameters: {reason}")]
     InvalidGaussKruger {
         /// Description of the invalid projection parameter.
         reason: &'static str,
     },
 
-    /// Iterative solver did not reach the requested tolerance within `max_iter` iterations.
+    /// Iterative solver did not reach the requested tolerance within `max_iter`
+    /// iterations.
     #[diagnosis(description = "iterative solver did not converge within {max_iter} iterations")]
     ConvergenceFailed {
         /// Maximum number of iterations attempted.

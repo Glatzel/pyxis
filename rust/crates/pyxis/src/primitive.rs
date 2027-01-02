@@ -1,4 +1,5 @@
-//! Defines sealed floating-point traits ([`GeoFloat`], [`GeoWorkFloat`]) for coordinate and geodetic math.
+//! Defines sealed floating-point traits ([`GeoFloat`], [`GeoWorkFloat`]) for
+//! coordinate and geodetic math.
 //!
 //! # Examples
 //!
@@ -19,7 +20,8 @@ mod sealed {
     impl Sealed for f64 {}
 }
 
-/// Represents a high-precision working floating-point type (`f64` now; designed for future `f128`).
+/// Represents a high-precision working floating-point type (`f64` now; designed
+/// for future `f128`).
 ///
 /// Types like `f32` (and future `f16`) promote to `Work = f64` for
 /// precision-critical geodetic and projection calculations, while `f64` (and
@@ -30,15 +32,14 @@ mod sealed {
 /// ```
 /// use pyxis::GeoWorkFloat;
 ///
-/// fn square<W: GeoWorkFloat>(x: W) -> W {
-///     x * x
-/// }
+/// fn square<W: GeoWorkFloat>(x: W) -> W { x * x }
 ///
 /// assert_eq!(square(3.0_f64), 9.0);
 /// ```
 pub trait GeoWorkFloat: GeoFloat<Work = Self> {}
 
-/// Defines a sealed floating-point trait for `pyxis` coordinate and geodetic calculations.
+/// Defines a sealed floating-point trait for `pyxis` coordinate and geodetic
+/// calculations.
 ///
 /// Associated [`Self::Work`] specifies the minimum working precision used for
 /// intermediate geodetic computations:

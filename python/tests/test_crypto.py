@@ -52,4 +52,3 @@ def test_exact_roundtrip(src, dst):
     rec_lon, rec_lat = pyxis.crypto(enc_lon, enc_lat, dst, src, True)
     assert rec_lon == pytest.approx(lon, abs=1e-12)
     assert rec_lat == pytest.approx(lat, abs=1e-12)
-

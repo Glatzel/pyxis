@@ -1,4 +1,5 @@
-//! Converts 2D coordinates between absolute and rotated local frames ([`rel_2d`], [`abs_2d`], [`origin_2d`]).
+//! Converts 2D coordinates between absolute and rotated local frames
+//! ([`rel_2d`], [`abs_2d`], [`origin_2d`]).
 //!
 //! # Examples
 //!
@@ -13,7 +14,8 @@
 
 use crate::{GeoFloat, Rotation2D};
 
-/// Converts absolute coordinates `(abs_x, abs_y)` into local coordinates relative to `(origin_x, origin_y)`.
+/// Converts absolute coordinates `(abs_x, abs_y)` into local coordinates
+/// relative to `(origin_x, origin_y)`.
 ///
 /// # Arguments
 ///
@@ -21,7 +23,8 @@ use crate::{GeoFloat, Rotation2D};
 /// * `origin_y` - Origin Y coordinate in the absolute frame.
 /// * `abs_x` - Target X coordinate in the absolute frame.
 /// * `abs_y` - Target Y coordinate in the absolute frame.
-/// * `rotation` - Orientation of the local frame relative to the absolute frame.
+/// * `rotation` - Orientation of the local frame relative to the absolute
+///   frame.
 ///
 /// # Returns
 ///
@@ -34,7 +37,8 @@ use crate::{GeoFloat, Rotation2D};
 /// # Examples
 ///
 /// ```
-/// use pyxis::{Rotation2D, migrate::rel_2d};
+/// use pyxis::Rotation2D;
+/// use pyxis::migrate::rel_2d;
 ///
 /// let r = Rotation2D::from_degrees(150.0_f64);
 /// let (rx, ry) = rel_2d(10.0, 20.0, 2.0, -1.0, r);
@@ -51,7 +55,8 @@ pub fn rel_2d<T: GeoFloat>(
     rotation.rotate_inverse(abs_x - origin_x, abs_y - origin_y)
 }
 
-/// Converts local relative coordinates `(rel_x, rel_y)` into absolute coordinates.
+/// Converts local relative coordinates `(rel_x, rel_y)` into absolute
+/// coordinates.
 ///
 /// # Arguments
 ///
@@ -59,7 +64,8 @@ pub fn rel_2d<T: GeoFloat>(
 /// * `origin_y` - Origin Y coordinate in the absolute frame.
 /// * `rel_x` - X coordinate in the local frame.
 /// * `rel_y` - Y coordinate in the local frame.
-/// * `rotation` - Orientation of the local frame relative to the absolute frame.
+/// * `rotation` - Orientation of the local frame relative to the absolute
+///   frame.
 ///
 /// # Returns
 ///
@@ -72,7 +78,8 @@ pub fn rel_2d<T: GeoFloat>(
 /// # Examples
 ///
 /// ```
-/// use pyxis::{Rotation2D, migrate::abs_2d};
+/// use pyxis::Rotation2D;
+/// use pyxis::migrate::abs_2d;
 ///
 /// let r = Rotation2D::from_degrees(150.0_f64);
 /// let (ax, ay) = abs_2d(10.0, 20.0, 2.0, -1.0, r);
@@ -90,7 +97,8 @@ pub fn abs_2d<T: GeoFloat>(
     (dx + origin_x, dy + origin_y)
 }
 
-/// Computes the frame origin `(origin_x, origin_y)` from an absolute point and its local coordinates.
+/// Computes the frame origin `(origin_x, origin_y)` from an absolute point and
+/// its local coordinates.
 ///
 /// # Arguments
 ///
@@ -98,7 +106,8 @@ pub fn abs_2d<T: GeoFloat>(
 /// * `abs_y` - Point Y coordinate in the absolute frame.
 /// * `rel_x` - Point X coordinate in the local frame.
 /// * `rel_y` - Point Y coordinate in the local frame.
-/// * `rotation` - Orientation of the local frame relative to the absolute frame.
+/// * `rotation` - Orientation of the local frame relative to the absolute
+///   frame.
 ///
 /// # Returns
 ///
@@ -111,7 +120,8 @@ pub fn abs_2d<T: GeoFloat>(
 /// # Examples
 ///
 /// ```
-/// use pyxis::{Rotation2D, migrate::origin_2d};
+/// use pyxis::Rotation2D;
+/// use pyxis::migrate::origin_2d;
 ///
 /// let r = Rotation2D::from_degrees(150.0_f64);
 /// let (ox, oy) = origin_2d(10.0, 20.0, 2.0, -1.0, r);

@@ -1,9 +1,12 @@
-//! Converts coordinates between 2D/3D Cartesian, polar, cylindrical, and spherical systems.
+//! Converts coordinates between 2D/3D Cartesian, polar, cylindrical, and
+//! spherical systems.
 //!
 //! # Notes
 //!
 //! * All angles are in radians.
-//! * Spherical coordinates use `(u, v, r)` where `u` is azimuth in the x-y plane, `v` is polar angle from the `+z` axis, and `r` is 3D radial distance.
+//! * Spherical coordinates use `(u, v, r)` where `u` is azimuth in the x-y
+//!   plane, `v` is polar angle from the `+z` axis, and `r` is 3D radial
+//!   distance.
 //!
 //! # Examples
 //!
@@ -53,7 +56,8 @@ pub fn polar_to_cartesian<T: GeoFloat>(r: T, theta: T) -> (T, T) {
 ///
 /// # Returns
 ///
-/// A tuple `(r, theta)` representing the polar coordinates (`theta` in radians).
+/// A tuple `(r, theta)` representing the polar coordinates (`theta` in
+/// radians).
 ///
 /// # Examples
 ///
@@ -66,7 +70,8 @@ pub fn polar_to_cartesian<T: GeoFloat>(r: T, theta: T) -> (T, T) {
 /// ```
 pub fn cartesian_to_polar<T: GeoFloat>(x: T, y: T) -> (T, T) { (x.hypot(y), y.atan2(x)) }
 
-/// Converts Cartesian coordinates `(x, y, z)` to cylindrical coordinates `(r, u, z)`.
+/// Converts Cartesian coordinates `(x, y, z)` to cylindrical coordinates `(r,
+/// u, z)`.
 ///
 /// # Arguments
 ///
@@ -76,7 +81,8 @@ pub fn cartesian_to_polar<T: GeoFloat>(x: T, y: T) -> (T, T) { (x.hypot(y), y.at
 ///
 /// # Returns
 ///
-/// A tuple `(r, u, z)` where `r` is the radial distance in the x-y plane, `u` is the azimuthal angle in radians, and `z` is unchanged.
+/// A tuple `(r, u, z)` where `r` is the radial distance in the x-y plane, `u`
+/// is the azimuthal angle in radians, and `z` is unchanged.
 ///
 /// # Examples
 ///
@@ -92,7 +98,8 @@ pub fn cartesian_to_cylindrical<T: GeoFloat>(x: T, y: T, z: T) -> (T, T, T) {
     (x.hypot(y), y.atan2(x), z)
 }
 
-/// Converts Cartesian coordinates `(x, y, z)` to spherical coordinates `(u, v, r)`.
+/// Converts Cartesian coordinates `(x, y, z)` to spherical coordinates `(u, v,
+/// r)`.
 ///
 /// # Arguments
 ///
@@ -102,7 +109,9 @@ pub fn cartesian_to_cylindrical<T: GeoFloat>(x: T, y: T, z: T) -> (T, T, T) {
 ///
 /// # Returns
 ///
-/// A tuple `(u, v, r)` where `u` is the azimuthal angle in the x-y plane (radians), `v` is the polar angle from `+z` (radians), and `r` is the radial distance from the origin.
+/// A tuple `(u, v, r)` where `u` is the azimuthal angle in the x-y plane
+/// (radians), `v` is the polar angle from `+z` (radians), and `r` is the radial
+/// distance from the origin.
 ///
 /// # Examples
 ///
@@ -120,7 +129,8 @@ pub fn cartesian_to_spherical<T: GeoFloat>(x: T, y: T, z: T) -> (T, T, T) {
     (y.atan2(x), rho.atan2(z), r)
 }
 
-/// Converts cylindrical coordinates `(r, u, z)` to Cartesian coordinates `(x, y, z)`.
+/// Converts cylindrical coordinates `(r, u, z)` to Cartesian coordinates `(x,
+/// y, z)`.
 ///
 /// # Arguments
 ///
@@ -147,7 +157,8 @@ pub fn cylindrical_to_cartesian<T: GeoFloat>(r: T, u: T, z: T) -> (T, T, T) {
     (r * cos_u, r * sin_u, z)
 }
 
-/// Converts cylindrical coordinates `(r, u, z)` to spherical coordinates `(u, v, r)`.
+/// Converts cylindrical coordinates `(r, u, z)` to spherical coordinates `(u,
+/// v, r)`.
 ///
 /// # Arguments
 ///
@@ -157,7 +168,8 @@ pub fn cylindrical_to_cartesian<T: GeoFloat>(r: T, u: T, z: T) -> (T, T, T) {
 ///
 /// # Returns
 ///
-/// A tuple `(u, v, r)` where `u` is azimuth (radians), `v` is polar angle from `+z` (radians), and `r` is the 3D radial distance from the origin.
+/// A tuple `(u, v, r)` where `u` is azimuth (radians), `v` is polar angle from
+/// `+z` (radians), and `r` is the 3D radial distance from the origin.
 ///
 /// # Examples
 ///
@@ -173,7 +185,8 @@ pub fn cylindrical_to_spherical<T: GeoFloat>(r: T, u: T, z: T) -> (T, T, T) {
     (u, r.atan2(z), r.hypot(z))
 }
 
-/// Converts spherical coordinates `(u, v, r)` to Cartesian coordinates `(x, y, z)`.
+/// Converts spherical coordinates `(u, v, r)` to Cartesian coordinates `(x, y,
+/// z)`.
 ///
 /// # Arguments
 ///
@@ -190,7 +203,11 @@ pub fn cylindrical_to_spherical<T: GeoFloat>(r: T, u: T, z: T) -> (T, T, T) {
 /// ```
 /// use pyxis::spherical_to_cartesian;
 ///
-/// let (x, y, z) = spherical_to_cartesian(1.2315037123408519_f64, 2.5695540653144073, 6.660330322138685);
+/// let (x, y, z) = spherical_to_cartesian(
+///     1.2315037123408519_f64,
+///     2.5695540653144073,
+///     6.660330322138685,
+/// );
 /// assert!((x - 1.2).abs() < 1e-15);
 /// assert!((y - 3.4).abs() < 1e-15);
 /// assert!((z + 5.6).abs() < 1e-15);
@@ -201,7 +218,8 @@ pub fn spherical_to_cartesian<T: GeoFloat>(u: T, v: T, r: T) -> (T, T, T) {
     (r * sin_v * cos_u, r * sin_v * sin_u, r * cos_v)
 }
 
-/// Converts spherical coordinates `(u, v, r)` to cylindrical coordinates `(r, u, z)`.
+/// Converts spherical coordinates `(u, v, r)` to cylindrical coordinates `(r,
+/// u, z)`.
 ///
 /// # Arguments
 ///
@@ -211,14 +229,19 @@ pub fn spherical_to_cartesian<T: GeoFloat>(u: T, v: T, r: T) -> (T, T, T) {
 ///
 /// # Returns
 ///
-/// A tuple `(r, u, z)` where `r` is the radial distance in the x-y plane, `u` is azimuth (radians), and `z` is the Cartesian z-coordinate.
+/// A tuple `(r, u, z)` where `r` is the radial distance in the x-y plane, `u`
+/// is azimuth (radians), and `z` is the Cartesian z-coordinate.
 ///
 /// # Examples
 ///
 /// ```
 /// use pyxis::spherical_to_cylindrical;
 ///
-/// let (r, u, z) = spherical_to_cylindrical(1.2315037123408519_f64, 2.5695540653144073, 6.660330322138685);
+/// let (r, u, z) = spherical_to_cylindrical(
+///     1.2315037123408519_f64,
+///     2.5695540653144073,
+///     6.660330322138685,
+/// );
 /// assert!((r - 3.605551275463989).abs() < 1e-15);
 /// assert!((u - 1.2315037123408519).abs() < 1e-15);
 /// assert!((z + 5.6).abs() < 1e-15);

@@ -1,4 +1,5 @@
-//! Provides Chinese coordinate obfuscation conversions (`WGS84`, `GCJ02`, `BD09`) and haversine distance.
+//! Provides Chinese coordinate obfuscation conversions (`WGS84`, `GCJ02`,
+//! `BD09`) and haversine distance.
 //!
 //! # References
 //!
@@ -26,7 +27,8 @@ use core::str::FromStr;
 use crate::PyxisError;
 use crate::primitive::{GeoFloat, GeoWorkFloat, num};
 
-/// Identifies supported Chinese coordinate systems for nonlinear coordinate obfuscation.
+/// Identifies supported Chinese coordinate systems for nonlinear coordinate
+/// obfuscation.
 ///
 /// # Examples
 ///
@@ -42,7 +44,8 @@ use crate::primitive::{GeoFloat, GeoWorkFloat, num};
 pub enum CryptoSpace {
     /// Baidu Maps coordinate system (`BD09`).
     BD09,
-    /// Chinese national obfuscated coordinate system (`GCJ02`, Mars coordinates).
+    /// Chinese national obfuscated coordinate system (`GCJ02`, Mars
+    /// coordinates).
     GCJ02,
     /// World Geodetic System 1984 (`WGS84`).
     WGS84,
@@ -56,7 +59,9 @@ impl CryptoSpace {
     /// * `to` - Target coordinate system.
     /// * `lon` - Input longitude in degrees.
     /// * `lat` - Input latitude in degrees.
-    /// * `exact` - When `true`, inverse conversions (`GCJ02 -> WGS84`, `BD09 -> GCJ02`, `BD09 -> WGS84`) use fixed-point iteration for near-machine-epsilon round-trip accuracy.
+    /// * `exact` - When `true`, inverse conversions (`GCJ02 -> WGS84`, `BD09 ->
+    ///   GCJ02`, `BD09 -> WGS84`) use fixed-point iteration for
+    ///   near-machine-epsilon round-trip accuracy.
     ///
     /// # Returns
     ///
@@ -116,25 +121,30 @@ impl fmt::Display for CryptoSpace {
     }
 }
 
-/// Specifies the convergence criterion for [`crypto_exact`] and [`try_crypto_exact`].
+/// Specifies the convergence criterion for [`crypto_exact`] and
+/// [`try_crypto_exact`].
 ///
 /// # Examples
 ///
 /// ```
 /// use pyxis::crypto::CryptoThresholdMode;
 ///
-/// let mode = CryptoThresholdMode::Distance { semi_major_axis: 6_378_137.0 };
+/// let mode = CryptoThresholdMode::Distance {
+///     semi_major_axis: 6_378_137.0,
+/// };
 /// assert_eq!(mode.to_string(), "Distance{semi_major_axis: 6378137}");
 /// ```
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum CryptoThresholdMode<T> {
-    /// Terminates when step displacement via [`haversine_distance`] is below `threshold` in meters.
+    /// Terminates when step displacement via [`haversine_distance`] is below
+    /// `threshold` in meters.
     Distance {
         /// Reference semi-major axis in meters.
         semi_major_axis: T,
     },
-    /// Terminates when both longitude and latitude residuals are below `threshold` in degrees.
+    /// Terminates when both longitude and latitude residuals are below
+    /// `threshold` in degrees.
     LonLat,
 }
 
@@ -149,7 +159,8 @@ impl<T: fmt::Display> fmt::Display for CryptoThresholdMode<T> {
     }
 }
 
-/// Returns `true` if `(lon, lat)` falls inside the approximate bounding box of China.
+/// Returns `true` if `(lon, lat)` falls inside the approximate bounding box of
+/// China.
 ///
 /// # Arguments
 ///
@@ -215,8 +226,7 @@ fn delta_work<W: GeoWorkFloat>(lon: W, lat: W) -> (W, W) {
 
     magic = W::ONE - ee * magic * magic;
     let sqrt_magic = magic.sqrt();
-    d_lat =
-        (d_lat * num!(W, 180.0)) / ((earth_r * (W::ONE - ee)) / (magic * sqrt_magic) * W::PI());
+    d_lat = (d_lat * num!(W, 180.0)) / ((earth_r * (W::ONE - ee)) / (magic * sqrt_magic) * W::PI());
     d_lon = (d_lon * num!(W, 180.0)) / (earth_r / sqrt_magic * rad_lat.cos() * W::PI());
     (d_lon, d_lat)
 }
@@ -312,8 +322,8 @@ pub fn bd09_to_wgs84<T: GeoFloat>(bd09_lon: T, bd09_lat: T) -> (T, T) {
 
 fn gcj02_to_bd09_work<W: GeoWorkFloat>(gcj02_lon: W, gcj02_lat: W) -> (W, W) {
     let x_pi = W::PI() * num!(W, 3000.0) / num!(W, 180.0);
-    let z =
-        (gcj02_lon.powi(2) + gcj02_lat.powi(2)).sqrt() + num!(W, 0.00002) * (gcj02_lat * x_pi).sin();
+    let z = (gcj02_lon.powi(2) + gcj02_lat.powi(2)).sqrt()
+        + num!(W, 0.00002) * (gcj02_lat * x_pi).sin();
     let theta = gcj02_lat.atan2(gcj02_lon) + num!(W, 0.000003) * (gcj02_lon * x_pi).cos();
     (
         z * theta.cos() + num!(W, 0.0065),
@@ -529,9 +539,7 @@ where
             {
                 return ((tmp_lon, tmp_lat), true);
             }
-            CryptoThresholdMode::LonLat
-                if d_lon.abs() < threshold && d_lat.abs() < threshold =>
-            {
+            CryptoThresholdMode::LonLat if d_lon.abs() < threshold && d_lat.abs() < threshold => {
                 return ((tmp_lon, tmp_lat), true);
             }
             _ => (),
@@ -541,15 +549,19 @@ where
     ((dst_lon, dst_lat), false)
 }
 
-/// Refines an approximate inverse coordinate conversion using fixed-point iteration.
+/// Refines an approximate inverse coordinate conversion using fixed-point
+/// iteration.
 ///
 /// # Arguments
 ///
 /// * `src_lon` - Source longitude in degrees.
 /// * `src_lat` - Source latitude in degrees.
-/// * `forward_fn` - Forward mapping from `dst -> src` (e.g. [`wgs84_to_bd09`] when inverting `BD09 -> WGS84`).
-/// * `approx_inverse_fn` - Approximate inverse mapping from `src -> dst` (e.g. [`bd09_to_wgs84`]).
-/// * `threshold` - Convergence threshold in meters or degrees according to `threshold_mode`.
+/// * `forward_fn` - Forward mapping from `dst -> src` (e.g. [`wgs84_to_bd09`]
+///   when inverting `BD09 -> WGS84`).
+/// * `approx_inverse_fn` - Approximate inverse mapping from `src -> dst` (e.g.
+///   [`bd09_to_wgs84`]).
+/// * `threshold` - Convergence threshold in meters or degrees according to
+///   `threshold_mode`.
 /// * `threshold_mode` - Convergence criterion ([`CryptoThresholdMode`]).
 /// * `max_iter` - Maximum number of fixed-point iterations.
 ///
@@ -601,7 +613,8 @@ where
     .0
 }
 
-/// Refines an approximate inverse coordinate conversion using fixed-point iteration fallibly.
+/// Refines an approximate inverse coordinate conversion using fixed-point
+/// iteration fallibly.
 ///
 /// # Arguments
 ///
@@ -609,7 +622,8 @@ where
 /// * `src_lat` - Source latitude in degrees.
 /// * `forward_fn` - Forward mapping from `dst -> src`.
 /// * `approx_inverse_fn` - Approximate inverse mapping from `src -> dst`.
-/// * `threshold` - Convergence threshold in meters or degrees according to `threshold_mode`.
+/// * `threshold` - Convergence threshold in meters or degrees according to
+///   `threshold_mode`.
 /// * `threshold_mode` - Convergence criterion ([`CryptoThresholdMode`]).
 /// * `max_iter` - Maximum number of fixed-point iterations.
 ///
@@ -650,8 +664,15 @@ where
 /// use pyxis::crypto::{CryptoThresholdMode, gcj02_to_wgs84, try_crypto_exact, wgs84_to_gcj02};
 ///
 /// let err = try_crypto_exact(
-///     120.0, 30.0, wgs84_to_gcj02, gcj02_to_wgs84, 1e-13, &CryptoThresholdMode::LonLat, 0,
-/// ).unwrap_err();
+///     120.0,
+///     30.0,
+///     wgs84_to_gcj02,
+///     gcj02_to_wgs84,
+///     1e-13,
+///     &CryptoThresholdMode::LonLat,
+///     0,
+/// )
+/// .unwrap_err();
 /// assert_eq!(err, PyxisError::ConvergenceFailed { max_iter: 0 });
 /// ```
 pub fn try_crypto_exact<T, F, FI>(
@@ -716,7 +737,8 @@ fn haversine_distance_work<W: GeoWorkFloat>(
 /// * `lat_a` - First point latitude in degrees.
 /// * `lon_b` - Second point longitude in degrees.
 /// * `lat_b` - Second point latitude in degrees.
-/// * `semi_major_axis` - Sphere radius (or ellipsoid semi-major axis) in meters.
+/// * `semi_major_axis` - Sphere radius (or ellipsoid semi-major axis) in
+///   meters.
 ///
 /// # Returns
 ///

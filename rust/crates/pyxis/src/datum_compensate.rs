@@ -1,4 +1,5 @@
-//! Converts projected XY coordinates between a height compensation plane and the sea-level plane.
+//! Converts projected XY coordinates between a height compensation plane and
+//! the sea-level plane.
 //!
 //! # Examples
 //!
@@ -14,7 +15,8 @@
 
 use crate::{GeoFloat, GeoWorkFloat, PyxisError};
 
-/// Converts projected XY coordinates between a height compensation plane and the sea-level plane.
+/// Converts projected XY coordinates between a height compensation plane and
+/// the sea-level plane.
 ///
 /// # References
 ///
@@ -107,7 +109,8 @@ impl<W: GeoWorkFloat> DatumCompensate<W> {
         })
     }
 
-    /// Converts projected coordinates `(xc, yc)` from the height compensation plane to the sea-level plane.
+    /// Converts projected coordinates `(xc, yc)` from the height compensation
+    /// plane to the sea-level plane.
     ///
     /// # Arguments
     ///
@@ -137,7 +140,8 @@ impl<W: GeoWorkFloat> DatumCompensate<W> {
         (T::from_work(x), T::from_work(y))
     }
 
-    /// Converts projected coordinates `(x, y)` from the sea-level plane back to the height compensation plane.
+    /// Converts projected coordinates `(x, y)` from the sea-level plane back to
+    /// the height compensation plane.
     ///
     /// # Arguments
     ///

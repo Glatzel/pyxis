@@ -25,7 +25,8 @@ static COORDS: LazyLock<Vec<(f64, f64)>> = LazyLock::new(|| {
 
     coordinates
 });
-static GRS1980_F64: std::sync::LazyLock<Ellipsoid<f64>> = std::sync::LazyLock::new(Ellipsoid::grs80);
+static GRS1980_F64: std::sync::LazyLock<Ellipsoid<f64>> =
+    std::sync::LazyLock::new(Ellipsoid::grs80);
 
 fn bench_crypto(c: &mut Criterion) {
     let mut group = c.benchmark_group("crypto");

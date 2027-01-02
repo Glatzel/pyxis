@@ -5,9 +5,9 @@ edition.workspace = true
 
 [features]
 default = ["std"]
-std = ["num-traits/std", "mischief-api/std"]
 libm = ["num-traits/libm"]
 serde = ["dep:serde"]
+std = ["mischief-api/std", "num-traits/std"]
 
 [[bench]]
 harness = false

@@ -194,9 +194,7 @@ mod tests {
 
     #[test]
     fn test_into_mischief_report() {
-        fn inner() -> Result<(), ProjError> {
-            Err(ProjError::new("custom error".to_string()))
-        }
+        fn inner() -> Result<(), ProjError> { Err(ProjError::new("custom error".to_string())) }
         fn outer() -> mischief::Result<()> {
             inner()?;
             Ok(())

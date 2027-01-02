@@ -1,13 +1,16 @@
-//! Projects geodetic coordinates using the Gauss-Krüger (Transverse Mercator) projection.
+//! Projects geodetic coordinates using the Gauss-Krüger (Transverse Mercator)
+//! projection.
 //!
 //! # Notes
 //!
-//! * Coordinates follow `(easting, northing)` = `(x, y)` order, matching PROJ (`+proj=tmerc`), [`crate::DatumCompensate`], and `pyxis-cli`.
+//! * Coordinates follow `(easting, northing)` = `(x, y)` order, matching PROJ
+//!   (`+proj=tmerc`), [`crate::DatumCompensate`], and `pyxis-cli`.
 //! * Chinese surveying literature often writes `(X = Northing, Y = Easting)`.
 //!
 //! # References
 //!
-//! * Karney, C. F. F. (2011). Transverse Mercator with an accuracy of a few nanometers. Journal of Geodesy, 85(8), 475–485.
+//! * Karney, C. F. F. (2011). Transverse Mercator with an accuracy of a few
+//!   nanometers. Journal of Geodesy, 85(8), 475–485.
 //!
 //! # Examples
 //!
@@ -24,7 +27,8 @@
 use crate::primitive::num;
 use crate::{Ellipsoid, GeoFloat, GeoWorkFloat, PyxisError};
 
-/// Holds projected coordinates and local distortion factors returned by [`GaussKruger::forward_with_factors`].
+/// Holds projected coordinates and local distortion factors returned by
+/// [`GaussKruger::forward_with_factors`].
 ///
 /// # Examples
 ///
@@ -46,7 +50,8 @@ pub struct ProjectionResult<T> {
     pub northing: T,
     /// Meridian convergence `γ` in degrees.
     pub convergence: T,
-    /// Point scale factor `k` (dimensionless; equals `scale_factor` on the central meridian).
+    /// Point scale factor `k` (dimensionless; equals `scale_factor` on the
+    /// central meridian).
     pub scale: T,
 }
 
@@ -88,17 +93,23 @@ impl<W: GeoWorkFloat> TryFrom<GaussKrugerParams<W>> for GaussKruger<W> {
     }
 }
 
-/// Projects coordinates using the 6th-order Krüger `n`-series Gauss-Krüger (Transverse Mercator) projection.
+/// Projects coordinates using the 6th-order Krüger `n`-series Gauss-Krüger
+/// (Transverse Mercator) projection.
 ///
 /// # Notes
 ///
-/// * Output coordinates use `(easting, northing)` = `(x, y)` order, matching PROJ (`+proj=tmerc`), [`crate::DatumCompensate`], and `pyxis-cli`.
+/// * Output coordinates use `(easting, northing)` = `(x, y)` order, matching
+///   PROJ (`+proj=tmerc`), [`crate::DatumCompensate`], and `pyxis-cli`.
 /// * Chinese surveying literature often writes `(X = Northing, Y = Easting)`.
-/// * All series coefficients and intermediate math run in `W: GeoWorkFloat` (`f64` by default; designed for future `f128`), while [`Self::forward`], [`Self::forward_with_factors`], and [`Self::inverse`] accept any `T: GeoFloat<Work = W>`.
+/// * All series coefficients and intermediate math run in `W: GeoWorkFloat`
+///   (`f64` by default; designed for future `f128`), while [`Self::forward`],
+///   [`Self::forward_with_factors`], and [`Self::inverse`] accept any `T:
+///   GeoFloat<Work = W>`.
 ///
 /// # References
 ///
-/// * Karney, C. F. F. (2011). Transverse Mercator with an accuracy of a few nanometers. Journal of Geodesy, 85(8), 475–485.
+/// * Karney, C. F. F. (2011). Transverse Mercator with an accuracy of a few
+///   nanometers. Journal of Geodesy, 85(8), 475–485.
 ///
 /// # Examples
 ///
@@ -157,45 +168,33 @@ fn krueger_series<W: GeoWorkFloat>(ellipsoid: &Ellipsoid<W>) -> (W, [W; 6], [W; 
     let n6 = n3 * n3;
 
     let rectifying_radius = (ellipsoid.semi_major_axis() / (W::ONE + n))
-        * (W::ONE
-            + n2 / num!(W, 4)
-            + n4 / num!(W, 64)
-            + n6 / num!(W, 256));
+        * (W::ONE + n2 / num!(W, 4) + n4 / num!(W, 64) + n6 / num!(W, 256));
 
     let alpha = [
-        n * num!(W, 1) / num!(W, 2)
-            - n2 * num!(W, 2) / num!(W, 3)
+        n * num!(W, 1) / num!(W, 2) - n2 * num!(W, 2) / num!(W, 3)
             + n3 * num!(W, 5) / num!(W, 16)
             + n4 * num!(W, 41) / num!(W, 180)
             - n5 * num!(W, 127) / num!(W, 288)
             + n6 * num!(W, 7891) / num!(W, 37800),
-        n2 * num!(W, 13) / num!(W, 48)
-            - n3 * num!(W, 3) / num!(W, 5)
+        n2 * num!(W, 13) / num!(W, 48) - n3 * num!(W, 3) / num!(W, 5)
             + n4 * num!(W, 557) / num!(W, 1440)
             + n5 * num!(W, 281) / num!(W, 630)
             - n6 * num!(W, 1_983_433) / num!(W, 1_935_360),
-        n3 * num!(W, 61) / num!(W, 240)
-            - n4 * num!(W, 103) / num!(W, 140)
+        n3 * num!(W, 61) / num!(W, 240) - n4 * num!(W, 103) / num!(W, 140)
             + n5 * num!(W, 15061) / num!(W, 26880)
             + n6 * num!(W, 167_603) / num!(W, 181_440),
-        n4 * num!(W, 49561) / num!(W, 161_280)
-            - n5 * num!(W, 179) / num!(W, 168)
+        n4 * num!(W, 49561) / num!(W, 161_280) - n5 * num!(W, 179) / num!(W, 168)
             + n6 * num!(W, 6_601_661) / num!(W, 7_257_600),
-        n5 * num!(W, 34729) / num!(W, 80640)
-            - n6 * num!(W, 3_418_889) / num!(W, 1_995_840),
+        n5 * num!(W, 34729) / num!(W, 80640) - n6 * num!(W, 3_418_889) / num!(W, 1_995_840),
         n6 * num!(W, 212_378_941) / num!(W, 319_334_400),
     ];
 
     let beta = [
-        n * num!(W, 1) / num!(W, 2)
-            - n2 * num!(W, 2) / num!(W, 3)
-            + n3 * num!(W, 37) / num!(W, 96)
+        n * num!(W, 1) / num!(W, 2) - n2 * num!(W, 2) / num!(W, 3) + n3 * num!(W, 37) / num!(W, 96)
             - n4 / num!(W, 360)
             - n5 * num!(W, 81) / num!(W, 512)
             + n6 * num!(W, 96199) / num!(W, 604_800),
-        n2 / num!(W, 48)
-            + n3 / num!(W, 15)
-            - n4 * num!(W, 437) / num!(W, 1440)
+        n2 / num!(W, 48) + n3 / num!(W, 15) - n4 * num!(W, 437) / num!(W, 1440)
             + n5 * num!(W, 46) / num!(W, 105)
             - n6 * num!(W, 1_118_711) / num!(W, 3_870_720),
         n3 * num!(W, 17) / num!(W, 480)
@@ -205,8 +204,7 @@ fn krueger_series<W: GeoWorkFloat>(ellipsoid: &Ellipsoid<W>) -> (W, [W; 6], [W; 
         n4 * num!(W, 4397) / num!(W, 161_280)
             - n5 * num!(W, 11) / num!(W, 504)
             - n6 * num!(W, 830_251) / num!(W, 7_257_600),
-        n5 * num!(W, 4583) / num!(W, 161_280)
-            - n6 * num!(W, 108_847) / num!(W, 3_991_680),
+        n5 * num!(W, 4583) / num!(W, 161_280) - n6 * num!(W, 108_847) / num!(W, 3_991_680),
         n6 * num!(W, 20_648_693) / num!(W, 638_668_800),
     ];
 
@@ -221,11 +219,13 @@ impl<W: GeoWorkFloat> GaussKruger<W> {
     /// * `ellipsoid` - Reference [`Ellipsoid`].
     /// * `central_meridian_deg` - Central meridian longitude in degrees.
     /// * `false_easting` - False easting in meters (typically `500_000.0`).
-    /// * `false_northing` - False northing in meters (`0.0` in Northern Hemisphere).
+    /// * `false_northing` - False northing in meters (`0.0` in Northern
+    ///   Hemisphere).
     ///
     /// # Errors
     ///
-    /// Returns [`PyxisError::InvalidGaussKruger`] if any parameter is non-finite.
+    /// Returns [`PyxisError::InvalidGaussKruger`] if any parameter is
+    /// non-finite.
     ///
     /// # Examples
     ///
@@ -251,7 +251,8 @@ impl<W: GeoWorkFloat> GaussKruger<W> {
         )
     }
 
-    /// Creates a Transverse Mercator / Gauss-Krüger projection with a custom central-meridian `scale_factor`.
+    /// Creates a Transverse Mercator / Gauss-Krüger projection with a custom
+    /// central-meridian `scale_factor`.
     ///
     /// # Arguments
     ///
@@ -259,12 +260,13 @@ impl<W: GeoWorkFloat> GaussKruger<W> {
     /// * `central_meridian_deg` - Central meridian longitude in degrees.
     /// * `false_easting` - False easting in meters.
     /// * `false_northing` - False northing in meters.
-    /// * `scale_factor` - Scale factor on the central meridian (`1.0` for Gauss-Krüger, `0.9996` for UTM).
+    /// * `scale_factor` - Scale factor on the central meridian (`1.0` for
+    ///   Gauss-Krüger, `0.9996` for UTM).
     ///
     /// # Errors
     ///
-    /// Returns [`PyxisError::InvalidGaussKruger`] if any parameter is non-finite
-    /// or `scale_factor <= 0`.
+    /// Returns [`PyxisError::InvalidGaussKruger`] if any parameter is
+    /// non-finite or `scale_factor <= 0`.
     ///
     /// # Examples
     ///
@@ -327,11 +329,13 @@ impl<W: GeoWorkFloat> GaussKruger<W> {
     ///
     /// * `ellipsoid` - Reference [`Ellipsoid`].
     /// * `zone` - 3-degree zone number in `1..=120`.
-    /// * `with_zone_prefix` - Prepends `zone * 1_000_000` to `false_easting` when `true`.
+    /// * `with_zone_prefix` - Prepends `zone * 1_000_000` to `false_easting`
+    ///   when `true`.
     ///
     /// # Errors
     ///
-    /// Returns [`PyxisError::InvalidGaussKruger`] if `zone` is outside `1..=120`.
+    /// Returns [`PyxisError::InvalidGaussKruger`] if `zone` is outside
+    /// `1..=120`.
     ///
     /// # Examples
     ///
@@ -369,11 +373,13 @@ impl<W: GeoWorkFloat> GaussKruger<W> {
     ///
     /// * `ellipsoid` - Reference [`Ellipsoid`].
     /// * `zone` - 6-degree zone number in `1..=60`.
-    /// * `with_zone_prefix` - Prepends `zone * 1_000_000` to `false_easting` when `true`.
+    /// * `with_zone_prefix` - Prepends `zone * 1_000_000` to `false_easting`
+    ///   when `true`.
     ///
     /// # Errors
     ///
-    /// Returns [`PyxisError::InvalidGaussKruger`] if `zone` is outside `1..=60`.
+    /// Returns [`PyxisError::InvalidGaussKruger`] if `zone` is outside
+    /// `1..=60`.
     ///
     /// # Examples
     ///
@@ -588,7 +594,8 @@ impl<W: GeoWorkFloat> GaussKruger<W> {
         (T::from_work(res.easting), T::from_work(res.northing))
     }
 
-    /// Projects geodetic `(lon_deg, lat_deg)` and computes meridian convergence and point scale factor.
+    /// Projects geodetic `(lon_deg, lat_deg)` and computes meridian convergence
+    /// and point scale factor.
     ///
     /// # Arguments
     ///
@@ -597,7 +604,8 @@ impl<W: GeoWorkFloat> GaussKruger<W> {
     ///
     /// # Returns
     ///
-    /// A [`ProjectionResult`] containing easting, northing, convergence (degrees), and point scale factor.
+    /// A [`ProjectionResult`] containing easting, northing, convergence
+    /// (degrees), and point scale factor.
     ///
     /// # Examples
     ///
@@ -682,7 +690,8 @@ impl<W: GeoWorkFloat> GaussKruger<W> {
         (lon_deg, lat_deg)
     }
 
-    /// Inverse-projects `(easting, northing)` back to geodetic `(lon_deg, lat_deg)`.
+    /// Inverse-projects `(easting, northing)` back to geodetic `(lon_deg,
+    /// lat_deg)`.
     ///
     /// # Arguments
     ///
@@ -728,7 +737,8 @@ fn zone_from_lon_3deg_work<W: GeoWorkFloat>(lon_deg: W) -> u16 {
     }
 }
 
-/// Returns the 3-degree Gauss-Krüger zone number (`1..=120`) containing `lon_deg`.
+/// Returns the 3-degree Gauss-Krüger zone number (`1..=120`) containing
+/// `lon_deg`.
 ///
 /// # Arguments
 ///
@@ -756,7 +766,8 @@ fn zone_from_lon_6deg_work<W: GeoWorkFloat>(lon_deg: W) -> u16 {
     if idx > 60 { 60 } else { idx }
 }
 
-/// Returns the 6-degree Gauss-Krüger zone number (`1..=60`) containing `lon_deg`.
+/// Returns the 6-degree Gauss-Krüger zone number (`1..=60`) containing
+/// `lon_deg`.
 ///
 /// # Arguments
 ///
@@ -791,7 +802,8 @@ mod tests {
         assert_approx_eq!(f64, lon, 118.19868034481004, epsilon = 1e-11);
         assert_approx_eq!(f64, lat, 25.502591181714727, epsilon = 1e-11);
 
-        // 2. Sydney UTM Zone 56S (WGS84, lon_0=153, k=0.9996, E0=500000, N0=10000000)
+        // 2. Sydney UTM Zone 56S (WGS84, lon_0=153, k=0.9996, E0=500000,
+        //    N0=10000000)
         let utm_56s =
             GaussKruger::with_scale(Ellipsoid::wgs84(), 153.0, 500_000.0, 10_000_000.0, 0.9996)
                 .unwrap();

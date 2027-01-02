@@ -9,12 +9,12 @@ fn get_crypto_fn(
     to: &str,
     exact: bool,
 ) -> Result<impl Fn(f64, f64) -> (f64, f64), PyErr> {
-    let from_space = from
-        .parse::<CryptoSpace>()
-        .map_err(|_| pyo3::exceptions::PyTypeError::new_err(format!("Unsupported input: from: {from}, to: {to}")))?;
-    let to_space = to
-        .parse::<CryptoSpace>()
-        .map_err(|_| pyo3::exceptions::PyTypeError::new_err(format!("Unsupported input: from: {from}, to: {to}")))?;
+    let from_space = from.parse::<CryptoSpace>().map_err(|_| {
+        pyo3::exceptions::PyTypeError::new_err(format!("Unsupported input: from: {from}, to: {to}"))
+    })?;
+    let to_space = to.parse::<CryptoSpace>().map_err(|_| {
+        pyo3::exceptions::PyTypeError::new_err(format!("Unsupported input: from: {from}, to: {to}"))
+    })?;
     if from_space == to_space {
         return Err(pyo3::exceptions::PyTypeError::new_err(format!(
             "Unsupported input: from: {from}, to: {to}"

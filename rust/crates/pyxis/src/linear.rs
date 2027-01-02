@@ -1,4 +1,5 @@
-//! Provides 2D linear rotation primitives ([`Rotation2D`], [`rotate_matrix_2d`], [`rotate_2d`]).
+//! Provides 2D linear rotation primitives ([`Rotation2D`],
+//! [`rotate_matrix_2d`], [`rotate_2d`]).
 //!
 //! # Examples
 //!
@@ -46,6 +47,7 @@ impl<T: GeoFloat> Rotation2D<T> {
     ///
     /// ```
     /// use core::f64::consts::FRAC_PI_2;
+    ///
     /// use pyxis::Rotation2D;
     ///
     /// let rot = Rotation2D::from_radians(FRAC_PI_2);
@@ -148,7 +150,8 @@ impl<T: GeoFloat> Rotation2D<T> {
         (self.cos * x + self.sin * y, -self.sin * x + self.cos * y)
     }
 
-    /// Converts this rotation to a 2x2 rotation matrix `[[cos, -sin], [sin, cos]]`.
+    /// Converts this rotation to a 2x2 rotation matrix `[[cos, -sin], [sin,
+    /// cos]]`.
     ///
     /// # Examples
     ///
@@ -158,9 +161,7 @@ impl<T: GeoFloat> Rotation2D<T> {
     /// let m = Rotation2D::from_degrees(0.0_f64).to_matrix();
     /// assert_eq!(m, [[1.0, -0.0], [0.0, 1.0]]);
     /// ```
-    pub fn to_matrix(&self) -> [[T; 2]; 2] {
-        [[self.cos, -self.sin], [self.sin, self.cos]]
-    }
+    pub fn to_matrix(&self) -> [[T; 2]; 2] { [[self.cos, -self.sin], [self.sin, self.cos]] }
 }
 
 /// Creates a 2x2 rotation matrix for a given angle in radians.
@@ -171,7 +172,8 @@ impl<T: GeoFloat> Rotation2D<T> {
 ///
 /// # Returns
 ///
-/// A 2x2 matrix `[[cos(radians), -sin(radians)], [sin(radians), cos(radians)]]`.
+/// A 2x2 matrix `[[cos(radians), -sin(radians)], [sin(radians),
+/// cos(radians)]]`.
 ///
 /// # Examples
 ///

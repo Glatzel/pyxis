@@ -38,7 +38,9 @@ impl<W: GeoWorkFloat> TryFrom<EllipsoidParams<W>> for Ellipsoid<W> {
     }
 }
 
-/// Represents a reference ellipsoid with semi-major axis `a`, semi-minor axis `b`, eccentricity `e`, squared eccentricity `e²`, flattening `f`, and inverse flattening `1/f`.
+/// Represents a reference ellipsoid with semi-major axis `a`, semi-minor axis
+/// `b`, eccentricity `e`, squared eccentricity `e²`, flattening `f`, and
+/// inverse flattening `1/f`.
 ///
 /// # Notes
 ///
@@ -78,14 +80,17 @@ pub struct Ellipsoid<W: GeoWorkFloat = f64> {
 }
 
 impl<W: GeoWorkFloat> Ellipsoid<W> {
-    /// Creates a new [`Ellipsoid`] from semi-major axis (`a`) and inverse flattening (`1/f`).
+    /// Creates a new [`Ellipsoid`] from semi-major axis (`a`) and inverse
+    /// flattening (`1/f`).
     ///
     /// Pass `W::infinity()` for `inverse_flattening` to construct a sphere.
     ///
     /// # Arguments
     ///
-    /// * `semi_major_axis` - Semi-major axis `a` in meters; must be finite and positive.
-    /// * `inverse_flattening` - Inverse flattening `1/f`; must be `> 1.0` or `+inf`.
+    /// * `semi_major_axis` - Semi-major axis `a` in meters; must be finite and
+    ///   positive.
+    /// * `inverse_flattening` - Inverse flattening `1/f`; must be `> 1.0` or
+    ///   `+inf`.
     ///
     /// # Returns
     ///
@@ -159,12 +164,15 @@ impl<W: GeoWorkFloat> Ellipsoid<W> {
         })
     }
 
-    /// Creates an [`Ellipsoid`] from semi-major axis (`a`) and semi-minor axis (`b`).
+    /// Creates an [`Ellipsoid`] from semi-major axis (`a`) and semi-minor axis
+    /// (`b`).
     ///
     /// # Arguments
     ///
-    /// * `semi_major_axis` - Semi-major axis `a` in meters; must be finite and positive.
-    /// * `semi_minor_axis` - Semi-minor axis `b` in meters; must be finite, positive, and `<= semi_major_axis`.
+    /// * `semi_major_axis` - Semi-major axis `a` in meters; must be finite and
+    ///   positive.
+    /// * `semi_minor_axis` - Semi-minor axis `b` in meters; must be finite,
+    ///   positive, and `<= semi_major_axis`.
     ///
     /// # Returns
     ///
@@ -235,7 +243,8 @@ impl<W: GeoWorkFloat> Ellipsoid<W> {
     ///
     /// # Errors
     ///
-    /// Returns [`PyxisError::InvalidEllipsoid`] if `radius` is not finite and positive.
+    /// Returns [`PyxisError::InvalidEllipsoid`] if `radius` is not finite and
+    /// positive.
     ///
     /// # Examples
     ///
@@ -250,7 +259,8 @@ impl<W: GeoWorkFloat> Ellipsoid<W> {
         Self::from_semi_major_and_invf(radius, W::infinity())
     }
 
-    /// Creates the `WGS84` reference ellipsoid (`a = 6378137.0`, `1/f = 298.257223563`).
+    /// Creates the `WGS84` reference ellipsoid (`a = 6378137.0`, `1/f =
+    /// 298.257223563`).
     ///
     /// # Examples
     ///
@@ -268,7 +278,8 @@ impl<W: GeoWorkFloat> Ellipsoid<W> {
         .expect("valid WGS84 constants")
     }
 
-    /// Creates the `CGCS2000` reference ellipsoid (`a = 6378137.0`, `1/f = 298.257222101`).
+    /// Creates the `CGCS2000` reference ellipsoid (`a = 6378137.0`, `1/f =
+    /// 298.257222101`).
     ///
     /// # Examples
     ///
@@ -286,7 +297,8 @@ impl<W: GeoWorkFloat> Ellipsoid<W> {
         .expect("valid CGCS2000 constants")
     }
 
-    /// Creates the `GRS80` reference ellipsoid (`a = 6378137.0`, `1/f = 298.257222101`).
+    /// Creates the `GRS80` reference ellipsoid (`a = 6378137.0`, `1/f =
+    /// 298.257222101`).
     ///
     /// # Examples
     ///
@@ -304,7 +316,8 @@ impl<W: GeoWorkFloat> Ellipsoid<W> {
         .expect("valid GRS80 constants")
     }
 
-    /// Creates the Krasovsky 1940 reference ellipsoid (`a = 6378245.0`, `1/f = 298.3`).
+    /// Creates the Krasovsky 1940 reference ellipsoid (`a = 6378245.0`, `1/f =
+    /// 298.3`).
     ///
     /// # Examples
     ///
@@ -315,14 +328,12 @@ impl<W: GeoWorkFloat> Ellipsoid<W> {
     /// assert_eq!(e.semi_major_axis(), 6_378_245.0);
     /// ```
     pub fn krasovsky_1940() -> Self {
-        Self::from_semi_major_and_invf(
-            num!(W, 6_378_245),
-            num!(W, 2_983_i64) / num!(W, 10_i64),
-        )
-        .expect("valid Krasovsky 1940 constants")
+        Self::from_semi_major_and_invf(num!(W, 6_378_245), num!(W, 2_983_i64) / num!(W, 10_i64))
+            .expect("valid Krasovsky 1940 constants")
     }
 
-    /// Creates the `IAG75` reference ellipsoid (`a = 6378140.0`, `1/f = 298.257`).
+    /// Creates the `IAG75` reference ellipsoid (`a = 6378140.0`, `1/f =
+    /// 298.257`).
     ///
     /// # Examples
     ///
@@ -340,7 +351,8 @@ impl<W: GeoWorkFloat> Ellipsoid<W> {
         .expect("valid IAG75 constants")
     }
 
-    /// Creates the `WGS72` reference ellipsoid (`a = 6378135.0`, `1/f = 298.26`).
+    /// Creates the `WGS72` reference ellipsoid (`a = 6378135.0`, `1/f =
+    /// 298.26`).
     ///
     /// # Examples
     ///
@@ -351,11 +363,8 @@ impl<W: GeoWorkFloat> Ellipsoid<W> {
     /// assert_eq!(e.semi_major_axis(), 6_378_135.0);
     /// ```
     pub fn wgs72() -> Self {
-        Self::from_semi_major_and_invf(
-            num!(W, 6_378_135),
-            num!(W, 29_826_i64) / num!(W, 100_i64),
-        )
-        .expect("valid WGS72 constants")
+        Self::from_semi_major_and_invf(num!(W, 6_378_135), num!(W, 29_826_i64) / num!(W, 100_i64))
+            .expect("valid WGS72 constants")
     }
 
     /// Returns the semi-major axis `a` in meters.
@@ -433,11 +442,15 @@ impl<W: GeoWorkFloat> Ellipsoid<W> {
     /// ```
     /// use pyxis::Ellipsoid;
     ///
-    /// assert_eq!(Ellipsoid::<f64>::wgs84().inverse_flattening(), 298.257223563);
+    /// assert_eq!(
+    ///     Ellipsoid::<f64>::wgs84().inverse_flattening(),
+    ///     298.257223563
+    /// );
     /// ```
     pub const fn inverse_flattening(&self) -> W { self.inverse_flattening }
 
-    /// Computes the radius of curvature in the prime vertical `N(lat_rad)` in meters.
+    /// Computes the radius of curvature in the prime vertical `N(lat_rad)` in
+    /// meters.
     ///
     /// # Arguments
     ///
@@ -475,9 +488,7 @@ impl<W: GeoWorkFloat> Ellipsoid<W> {
     pub fn meridian_radius<T: GeoFloat<Work = W>>(&self, lat_rad: T) -> T {
         let sin_lat = lat_rad.to_work().sin();
         let denom = W::ONE - self.eccentricity2 * sin_lat * sin_lat;
-        T::from_work(
-            self.semi_major_axis * (W::ONE - self.eccentricity2) / (denom * denom.sqrt()),
-        )
+        T::from_work(self.semi_major_axis * (W::ONE - self.eccentricity2) / (denom * denom.sqrt()))
     }
 }
 

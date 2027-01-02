@@ -1,9 +1,10 @@
-//! Converts between geodetic `(lon, lat, height)` and `ECEF` Cartesian `(x, y, z)` coordinates.
+//! Converts between geodetic `(lon, lat, height)` and `ECEF` Cartesian `(x, y,
+//! z)` coordinates.
 //!
 //! # Examples
 //!
 //! ```
-//! use pyxis::{Ellipsoid, geodetic_to_ecef, ecef_to_geodetic};
+//! use pyxis::{Ellipsoid, ecef_to_geodetic, geodetic_to_ecef};
 //!
 //! let e = Ellipsoid::wgs84();
 //! let (x, y, z) = geodetic_to_ecef(48.8566_f64, 2.3522, 35.0, &e);
@@ -35,7 +36,8 @@ fn geodetic_to_ecef_work<W: GeoWorkFloat>(
     (x, y, z)
 }
 
-/// Converts geodetic coordinates `(lon, lat, height)` to `ECEF` Cartesian coordinates `(x, y, z)`.
+/// Converts geodetic coordinates `(lon, lat, height)` to `ECEF` Cartesian
+/// coordinates `(x, y, z)`.
 ///
 /// # Arguments
 ///
@@ -70,11 +72,13 @@ pub fn geodetic_to_ecef<T: GeoFloat>(
     height: T,
     ellipsoid: &Ellipsoid<T::Work>,
 ) -> (T, T, T) {
-    let (x, y, z) = geodetic_to_ecef_work(lon.to_work(), lat.to_work(), height.to_work(), ellipsoid);
+    let (x, y, z) =
+        geodetic_to_ecef_work(lon.to_work(), lat.to_work(), height.to_work(), ellipsoid);
     (T::from_work(x), T::from_work(y), T::from_work(z))
 }
 
-/// Converts geodetic coordinates `(lon, lat, height)` to `ECEF` Cartesian coordinates `(x, y, z)`.
+/// Converts geodetic coordinates `(lon, lat, height)` to `ECEF` Cartesian
+/// coordinates `(x, y, z)`.
 ///
 /// This is an alias for [`geodetic_to_ecef`].
 ///
@@ -177,7 +181,8 @@ fn ecef_to_geodetic_work<W: GeoWorkFloat>(
     )
 }
 
-/// Converts `ECEF` Cartesian coordinates `(x, y, z)` to geodetic coordinates `(lon, lat, height)`.
+/// Converts `ECEF` Cartesian coordinates `(x, y, z)` to geodetic coordinates
+/// `(lon, lat, height)`.
 ///
 /// # Arguments
 ///
@@ -229,7 +234,8 @@ pub fn ecef_to_geodetic<T: GeoFloat>(
     (T::from_work(lon), T::from_work(lat), T::from_work(h))
 }
 
-/// Converts `ECEF` Cartesian coordinates `(x, y, z)` to geodetic coordinates `(lon, lat, height)` fallibly.
+/// Converts `ECEF` Cartesian coordinates `(x, y, z)` to geodetic coordinates
+/// `(lon, lat, height)` fallibly.
 ///
 /// # Arguments
 ///
@@ -246,7 +252,8 @@ pub fn ecef_to_geodetic<T: GeoFloat>(
 ///
 /// # Errors
 ///
-/// Returns [`PyxisError::ConvergenceFailed`] if the solver does not converge within `max_iter` iterations.
+/// Returns [`PyxisError::ConvergenceFailed`] if the solver does not converge
+/// within `max_iter` iterations.
 ///
 /// # Examples
 ///
@@ -274,7 +281,15 @@ pub fn ecef_to_geodetic<T: GeoFloat>(
 /// ```
 /// use pyxis::{Ellipsoid, PyxisError, try_ecef_to_geodetic};
 ///
-/// let err = try_ecef_to_geodetic(4192979.0, 4799159.0, 260022.0, &Ellipsoid::wgs84(), 1e-12, 0).unwrap_err();
+/// let err = try_ecef_to_geodetic(
+///     4192979.0,
+///     4799159.0,
+///     260022.0,
+///     &Ellipsoid::wgs84(),
+///     1e-12,
+///     0,
+/// )
+/// .unwrap_err();
 /// assert_eq!(err, PyxisError::ConvergenceFailed { max_iter: 0 });
 /// ```
 pub fn try_ecef_to_geodetic<T: GeoFloat>(
@@ -300,7 +315,8 @@ pub fn try_ecef_to_geodetic<T: GeoFloat>(
     }
 }
 
-/// Converts `ECEF` Cartesian coordinates `(x, y, z)` to geodetic coordinates `(lon, lat, height)`.
+/// Converts `ECEF` Cartesian coordinates `(x, y, z)` to geodetic coordinates
+/// `(lon, lat, height)`.
 ///
 /// This is an alias for [`ecef_to_geodetic`].
 ///

@@ -24,6 +24,7 @@
 ## Build, Lint, Doc, and Test Commands
 
 ### Rust Workspace (`rust/`)
+
 ```bash
 cd rust
 # no_std check for pyxis
@@ -35,6 +36,7 @@ pixi run bash -c 'export PROJ_ROOT=$CONDA_PREFIX LD_LIBRARY_PATH=$CONDA_PREFIX/l
 ```
 
 ### Python Package (`python/`)
+
 ```bash
 cd python
 pixi run cargo clippy --all-targets
@@ -43,6 +45,7 @@ pixi run pytest tests
 ```
 
 ### CLI Tools (`tools/pyxis-cli/`, `tools/gnss-receiver/`)
+
 ```bash
 cd tools/pyxis-cli
 pixi run bash -c 'export PROJ_ROOT=$CONDA_PREFIX LD_LIBRARY_PATH=$CONDA_PREFIX/lib; cargo clippy --all-targets && cargo test'

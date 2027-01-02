@@ -7,9 +7,8 @@ Read this when starting a branch, changing validation, or preparing a PR. Root
 
 | Request | Branch | Worktree | Pull request |
 | --- | --- | --- | --- |
-| `TODO.md` bracketed ID | `task/<lowercase-id>-<slug>` | `.worktrees/<lowercase-id>-<slug>` | Reference ID; remove from [TODO.md](../TODO.md) only when complete. |
 | GitHub issue number | `fix/<number>-<slug>` | `.worktrees/fix-<number>-<slug>` | Read that issue via `gh issue view <number>`; include `Fixes #<number>`. |
-| Request not in `TODO.md` | `feat/<slug>` or `chore/<slug>` | `.worktrees/<slug>` | Leave [TODO.md](../TODO.md) untouched unless requested. |
+| General feature or chore | `feat/<slug>` or `chore/<slug>` | `.worktrees/<slug>` | Summarize scope, validation, and links in the PR body. |
 
 ```bash
 git fetch origin

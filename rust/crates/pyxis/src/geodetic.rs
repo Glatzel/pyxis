@@ -20,7 +20,7 @@ use crate::{Ellipsoid, GeoFloat, PyxisError};
 /// ```
 /// use float_cmp::assert_approx_eq;
 /// use pyxis::Ellipsoid;
-/// let ellipsoid = Ellipsoid::from_semi_major_and_invf(6378137.0, 298.257223563);
+/// let ellipsoid = Ellipsoid::wgs84();
 /// let (x, y, z) = pyxis::geodetic_to_ecef(48.8566, 2.3522, 35.0, &ellipsoid);
 /// assert_approx_eq!(f64, x, 4192979.6198897623, epsilon = 1e-9);
 /// assert_approx_eq!(f64, y, 4799159.563725418, epsilon = 1e-9);
@@ -127,7 +127,7 @@ fn ecef_to_geodetic_impl<T: GeoFloat>(
 /// use float_cmp::assert_approx_eq;
 /// use pyxis::Ellipsoid;
 ///
-/// let ellipsoid = Ellipsoid::from_semi_major_and_invf(6378137.0, 298.257223563);
+/// let ellipsoid = Ellipsoid::wgs84();
 /// let (lon, lat, h) = pyxis::ecef_to_geodetic(
 ///     4192979.6198897623,
 ///     4799159.563725418,
@@ -189,7 +189,7 @@ mod tests {
 
     use super::*;
 
-    fn wgs84_f64() -> Ellipsoid<f64> { Ellipsoid::from_semi_major_and_invf(6378137.0, 298.257223563) }
+    fn wgs84_f64() -> Ellipsoid<f64> { Ellipsoid::wgs84() }
 
     #[test]
     fn test_poles_and_origin() {
@@ -221,7 +221,7 @@ mod tests {
 
     #[test]
     fn test_f32_roundtrip() {
-        let e = Ellipsoid::from_semi_major_and_invf(6378137.0_f32, 298.25722);
+        let e = Ellipsoid::from_semi_major_and_invf(6378137.0_f32, 298.25722).unwrap();
         let (x, y, z) = geodetic_to_ecef(120.0_f32, 30.0_f32, 50.0_f32, &e);
         let (lon, lat, h) = ecef_to_geodetic(x, y, z, &e, 1e-6_f32, 25);
         assert_approx_eq!(f32, lon, 120.0, epsilon = 1e-4);

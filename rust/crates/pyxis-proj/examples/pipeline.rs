@@ -61,7 +61,11 @@ fn static_typed_pipeline() -> mischief::Result<()> {
 }
 
 #[test]
-fn test_proj_string_pipeline() -> mischief::Result<()> { proj_string_pipeline() }
+fn test_proj_string_pipeline() -> mischief::Result<()> {
+    proj_string_pipeline()
+}
 
 #[test]
-fn test_static_typed_pipeline() -> mischief::Result<()> { static_typed_pipeline() }
+fn test_static_typed_pipeline() -> mischief::Result<()> {
+    static_typed_pipeline()
+}

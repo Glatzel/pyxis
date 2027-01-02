@@ -10,11 +10,12 @@ Phased roadmap for replacing C++ PROJ with pure-Rust `pyxis-proj` across the Pyx
 - Automated differential parity & coverage generator (`pyxis-proj-parity` -> `docs/reference/proj-coverage.{md,json}`).
 - Migrated `tools/pyxis-cli` and `tools/pyxis-gnss` from FFI `proj` to `pyxis-proj`.
 
-## Phase 2: Full EPSG Catalog, WKT2/PROJJSON & Planner
+## Phase 2: Full EPSG Catalog, WKT2/PROJJSON & Planner (Completed)
 
-- Code-generated compact authority catalog from `proj.db` (offline script in `rust/scripts/` — all EPSG/ESRI CRSs + transformation rules) plus optional runtime `proj.db` reader behind a feature flag.
-- ISO-19111 WKT1, WKT2, and PROJJSON parsers and serializers.
-- Area-of-use operation ranking in `Transformer`.
+- Code-generated compact authority catalog (`full-catalog` feature, enabled by default) from PROJ `9.9.1` `proj.db` via `rust/scripts/gen_proj_catalog.py` covering EPSG + ESRI geodetic/projected CRSs, Helmert datum transformations, and prime-meridian longitude rotations (`EPSG:9601`).
+- Runtime read-only SQLite `ProjDbCatalog` (`proj-db` feature, enabled by default, backed by `rusqlite` bundled).
+- `#![no_std]` WKT1/WKT2 (`parse::wkt`) and `serde`-backed PROJJSON (`parse::projjson`) parsers and serializers (including `BOUNDCRS`, `COMPOUNDCRS`, `DYNAMIC`, and ellipsoid/PM names).
+- Area-of-use (`Area`) bounding-box ranking, `RankedTransform` candidate inspection, datum-sibling/prime-meridian/WGS84 hub chaining, and zero-Helmert fast-path in `Transformer`.
 
 ## Phase 3: Projection Breadth & `.gie` Conformance
 

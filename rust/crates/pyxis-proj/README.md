@@ -4,10 +4,10 @@ Pure-Rust, `#![no_std]` (`alloc`) PROJ-compatible coordinate transformation engi
 
 ## Features
 
-- **Pure Rust & `#![no_std]`**: Zero C/C++ or `libproj` runtime dependencies (`default = ["std"]`, `libm`, `serde`).
+- **Zero `libproj` & `#![no_std]` Capable**: Zero `libproj` runtime dependencies (`default = ["std", "full-catalog", "proj-db"]`; disable `proj-db` for 100% pure-Rust `#![no_std]` with `libm` and optional `serde`).
 - **Idiomatic Rust API**: `transform` / `transform_mut` / `transform_iter` (and `inverse*` equivalents) across scalars, AoS slices, and zero-copy columnar batches (`CoordBatchMut`).
-- **Pipelines & PROJ Strings**: `+proj=pipeline +step ...` with `push`/`pop` stack support.
-- **Built-in Catalog**: Common EPSG CRSs (`EPSG:4326`, `EPSG:3857`, `EPSG:4978`, `EPSG:4490..=4554`, `EPSG:32601..=32760`, `EPSG:2230`, `EPSG:26946`).
+- **Pipelines & CRS Parsers**: `+proj=pipeline +step ...` with `push`/`pop` stack support, `#![no_std]` WKT1/WKT2, and `serde` PROJJSON parsers/serializers.
+- **Built-in & Runtime Catalogs + AOI Planner**: Feature-gated `full-catalog` (generated from PROJ `9.9.1` `proj.db`), runtime SQLite `ProjDbCatalog` (`proj-db` feature, backed by `rusqlite`), datum-sibling/prime-meridian/WGS84 hub chaining, and area-of-use (`Area`) ranking (`candidate_transforms()`).
 
 ## Examples
 

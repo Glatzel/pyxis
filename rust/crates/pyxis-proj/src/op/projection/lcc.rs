@@ -217,7 +217,9 @@ impl LambertConformalConic {
 }
 
 impl Operation for LambertConformalConic {
-    fn meta(&self) -> &'static OpMeta { &META }
+    fn meta(&self) -> &'static OpMeta {
+        &META
+    }
 
     #[inline]
     fn forward_one(&self, c: Coord4D) -> Result<Coord4D, PyxisProjError> {

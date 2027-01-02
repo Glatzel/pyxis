@@ -11,7 +11,9 @@ struct GpsPoint {
 impl Coord for GpsPoint {
     const HAS_Z: bool = true;
 
-    fn to_coord4d(&self) -> Coord4D { Coord4D::xyz(self.lon, self.lat, self.alt) }
+    fn to_coord4d(&self) -> Coord4D {
+        Coord4D::xyz(self.lon, self.lat, self.alt)
+    }
 
     fn from_coord4d(c: Coord4D) -> Self {
         Self {
@@ -91,10 +93,16 @@ fn convert_columnar_batch() -> mischief::Result<()> {
 }
 
 #[test]
-fn test_convert_scalar() -> mischief::Result<()> { convert_scalar() }
+fn test_convert_scalar() -> mischief::Result<()> {
+    convert_scalar()
+}
 
 #[test]
-fn test_convert_aos_batch() -> mischief::Result<()> { convert_aos_batch() }
+fn test_convert_aos_batch() -> mischief::Result<()> {
+    convert_aos_batch()
+}
 
 #[test]
-fn test_convert_columnar_batch() -> mischief::Result<()> { convert_columnar_batch() }
+fn test_convert_columnar_batch() -> mischief::Result<()> {
+    convert_columnar_batch()
+}

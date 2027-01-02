@@ -11,6 +11,7 @@ use num_traits::Float as _;
 use pyxis::Ellipsoid;
 
 use crate::coord::Direction;
+use crate::crs::ProjectionSpec;
 use crate::op::Operation;
 use crate::op::conversion::{AxisSwap, Cartesian, LongLat, Noop, UnitConvert};
 use crate::op::datum::{Helmert, HelmertConvention, Molodensky};
@@ -30,7 +31,9 @@ pub struct ProjParams {
 impl ProjParams {
     /// Returns `true` if `+key` is present (with or without `=value`).
     #[must_use]
-    pub fn has(&self, key: &str) -> bool { self.entries.contains_key(key) }
+    pub fn has(&self, key: &str) -> bool {
+        self.entries.contains_key(key)
+    }
 
     /// Returns the string value of `+key` if present.
     #[must_use]
@@ -684,4 +687,160 @@ pub fn build_operation(
         }
     };
     Ok(op)
+}
+
+/// Extracts a structured [`ProjectionSpec`] from a `+proj=<id>` CRS string,
+/// returning `Ok(None)` for non-projection operations (e.g. `longlat`, `cart`).
+///
+/// # Errors
+///
+/// Returns [`PyxisProjError`] if projection parameters are invalid.
+pub fn extract_projection_spec(
+    proj_id: &str,
+    params: &ProjParams,
+) -> Result<Option<ProjectionSpec>, PyxisProjError> {
+    let to_meter = params.resolve_to_meter()?;
+    let spec = match proj_id {
+        "tmerc" | "etmerc" => ProjectionSpec::TransverseMercator {
+            lon_0_deg: params.get_angle_deg("lon_0")?.unwrap_or(0.0),
+            lat_0_deg: params.get_angle_deg("lat_0")?.unwrap_or(0.0),
+            k_0: params
+                .get_f64("k_0")?
+                .or(params.get_f64("k")?)
+                .unwrap_or(1.0),
+            x_0: params.get_f64("x_0")?.unwrap_or(0.0),
+            y_0: params.get_f64("y_0")?.unwrap_or(0.0),
+            to_meter,
+        },
+        "utm" => {
+            let zone_f =
+                params
+                    .get_f64("zone")?
+                    .ok_or_else(|| PyxisProjError::InvalidParameter {
+                        param: "zone",
+                        reason: "UTM requires '+zone=<1..=60>'".into(),
+                    })?;
+            let zone = if (1.0..=60.0).contains(&zone_f) && zone_f.fract() == 0.0 {
+                zone_f as u8
+            } else {
+                return Err(PyxisProjError::InvalidParameter {
+                    param: "zone",
+                    reason: format!("invalid UTM zone {zone_f}"),
+                });
+            };
+            ProjectionSpec::Utm {
+                zone,
+                south: params.has("south"),
+                to_meter,
+            }
+        }
+        "lcc" => {
+            let lon_0_deg = params.get_angle_deg("lon_0")?.unwrap_or(0.0);
+            let lat_0_deg = params.get_angle_deg("lat_0")?.unwrap_or(0.0);
+            let lat_1 = params.get_angle_deg("lat_1")?;
+            let lat_2 = params.get_angle_deg("lat_2")?;
+            let x_0 = params.get_f64("x_0")?.unwrap_or(0.0);
+            let y_0 = params.get_f64("y_0")?.unwrap_or(0.0);
+            match (lat_1, lat_2) {
+                (Some(l1), Some(l2)) if (l1 - l2).abs() >= 1e-10 => {
+                    ProjectionSpec::LambertConformalConic2Sp {
+                        lon_0_deg,
+                        lat_0_deg,
+                        lat_1_deg: l1,
+                        lat_2_deg: l2,
+                        x_0,
+                        y_0,
+                        to_meter,
+                    }
+                }
+                (Some(l1), _) => ProjectionSpec::LambertConformalConic1Sp {
+                    lon_0_deg,
+                    lat_0_deg: l1,
+                    k_0: params
+                        .get_f64("k_0")?
+                        .or(params.get_f64("k")?)
+                        .unwrap_or(1.0),
+                    x_0,
+                    y_0,
+                    to_meter,
+                },
+                (None, _) => ProjectionSpec::LambertConformalConic1Sp {
+                    lon_0_deg,
+                    lat_0_deg,
+                    k_0: params
+                        .get_f64("k_0")?
+                        .or(params.get_f64("k")?)
+                        .unwrap_or(1.0),
+                    x_0,
+                    y_0,
+                    to_meter,
+                },
+            }
+        }
+        "merc" => {
+            let lon_0_deg = params.get_angle_deg("lon_0")?.unwrap_or(0.0);
+            let x_0 = params.get_f64("x_0")?.unwrap_or(0.0);
+            let y_0 = params.get_f64("y_0")?.unwrap_or(0.0);
+            if let Some(lat_ts_deg) = params.get_angle_deg("lat_ts")? {
+                ProjectionSpec::Mercator2Sp {
+                    lon_0_deg,
+                    lat_ts_deg,
+                    x_0,
+                    y_0,
+                    to_meter,
+                }
+            } else {
+                ProjectionSpec::Mercator1Sp {
+                    lon_0_deg,
+                    k_0: params
+                        .get_f64("k_0")?
+                        .or(params.get_f64("k")?)
+                        .unwrap_or(1.0),
+                    x_0,
+                    y_0,
+                    to_meter,
+                }
+            }
+        }
+        "webmerc" => ProjectionSpec::WebMercator {
+            lon_0_deg: params.get_angle_deg("lon_0")?.unwrap_or(0.0),
+            x_0: params.get_f64("x_0")?.unwrap_or(0.0),
+            y_0: params.get_f64("y_0")?.unwrap_or(0.0),
+            to_meter,
+        },
+        "laea" => ProjectionSpec::LambertAzimuthalEqualArea {
+            lon_0_deg: params.get_angle_deg("lon_0")?.unwrap_or(0.0),
+            lat_0_deg: params.get_angle_deg("lat_0")?.unwrap_or(0.0),
+            x_0: params.get_f64("x_0")?.unwrap_or(0.0),
+            y_0: params.get_f64("y_0")?.unwrap_or(0.0),
+            to_meter,
+        },
+        "stere" => ProjectionSpec::Stereographic {
+            lon_0_deg: params.get_angle_deg("lon_0")?.unwrap_or(0.0),
+            lat_0_deg: params.get_angle_deg("lat_0")?.unwrap_or(0.0),
+            lat_ts_deg: params.get_angle_deg("lat_ts")?,
+            k_0: params
+                .get_f64("k_0")?
+                .or(params.get_f64("k")?)
+                .unwrap_or(1.0),
+            x_0: params.get_f64("x_0")?.unwrap_or(0.0),
+            y_0: params.get_f64("y_0")?.unwrap_or(0.0),
+            to_meter,
+        },
+        "aea" => {
+            let lat_1_deg = params.get_angle_deg("lat_1")?.unwrap_or(0.0);
+            let lat_2_deg = params.get_angle_deg("lat_2")?.unwrap_or(lat_1_deg);
+            ProjectionSpec::AlbersEqualArea {
+                lon_0_deg: params.get_angle_deg("lon_0")?.unwrap_or(0.0),
+                lat_0_deg: params.get_angle_deg("lat_0")?.unwrap_or(0.0),
+                lat_1_deg,
+                lat_2_deg,
+                x_0: params.get_f64("x_0")?.unwrap_or(0.0),
+                y_0: params.get_f64("y_0")?.unwrap_or(0.0),
+                to_meter,
+            }
+        }
+        _ => return Ok(None),
+    };
+    Ok(Some(spec))
 }

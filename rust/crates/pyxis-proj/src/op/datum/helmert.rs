@@ -168,7 +168,9 @@ impl Helmert {
 }
 
 impl Operation for Helmert {
-    fn meta(&self) -> &'static OpMeta { &META }
+    fn meta(&self) -> &'static OpMeta {
+        &META
+    }
 
     #[inline]
     fn forward_one(&self, c: Coord4D) -> Result<Coord4D, PyxisProjError> {

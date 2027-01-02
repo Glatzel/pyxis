@@ -31,15 +31,21 @@ pub struct Cartesian {
 impl Cartesian {
     /// Creates a [`Cartesian`] conversion on `ellipsoid`.
     #[must_use]
-    pub const fn new(ellipsoid: Ellipsoid<f64>) -> Self { Self { ellipsoid } }
+    pub const fn new(ellipsoid: Ellipsoid<f64>) -> Self {
+        Self { ellipsoid }
+    }
 
     /// Returns the reference ellipsoid.
     #[must_use]
-    pub const fn ellipsoid(&self) -> Ellipsoid<f64> { self.ellipsoid }
+    pub const fn ellipsoid(&self) -> Ellipsoid<f64> {
+        self.ellipsoid
+    }
 }
 
 impl Operation for Cartesian {
-    fn meta(&self) -> &'static OpMeta { &META }
+    fn meta(&self) -> &'static OpMeta {
+        &META
+    }
 
     #[inline]
     fn forward_one(&self, c: Coord4D) -> Result<Coord4D, PyxisProjError> {

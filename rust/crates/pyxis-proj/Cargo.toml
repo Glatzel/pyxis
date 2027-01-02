@@ -4,10 +4,12 @@ version.workspace = true
 edition.workspace = true
 
 [features]
-default = ["std"]
+default = ["std", "full-catalog", "proj-db"]
+full-catalog = []
 libm = ["num-traits/libm", "pyxis/libm"]
-serde = ["dep:serde", "pyxis/serde"]
-std = ["mischief-api/std", "num-traits/std", "pyxis/std"]
+proj-db = ["std", "dep:rusqlite"]
+serde = ["dep:serde", "dep:serde_json", "pyxis/serde"]
+std = ["mischief-api/std", "num-traits/std", "pyxis/std", "serde?/std", "serde_json?/std"]
 
 [[example]]
 name = "convert"
@@ -29,7 +31,9 @@ test = true
 mischief-api = { workspace = true, default-features = false }
 num-traits = { workspace = true, default-features = false }
 pyxis = { workspace = true, default-features = false }
+rusqlite = { workspace = true, optional = true }
 serde = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
 
 [dev-dependencies]
 float-cmp.workspace = true

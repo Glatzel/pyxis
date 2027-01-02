@@ -143,7 +143,9 @@ impl AlbersEqualArea {
 }
 
 impl Operation for AlbersEqualArea {
-    fn meta(&self) -> &'static OpMeta { &META }
+    fn meta(&self) -> &'static OpMeta {
+        &META
+    }
 
     fn forward_one(&self, c: Coord4D) -> Result<Coord4D, PyxisProjError> {
         let dlon = wrap_lon_rad(c.x - self.lon_0);

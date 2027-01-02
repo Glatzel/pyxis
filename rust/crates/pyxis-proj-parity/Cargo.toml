@@ -6,9 +6,9 @@ publish = false
 
 [dependencies]
 mischief = { workspace = true, features = ["fancy"] }
-pyxis-proj = { workspace = true, features = ["serde", "std"] }
-serde.workspace = true
-serde_json.workspace = true
+pyxis-proj = { workspace = true, features = ["full-catalog", "serde", "std"] }
+serde = { workspace = true, features = ["std"] }
+serde_json = { workspace = true, features = ["std"] }
 
 [dev-dependencies]
 float-cmp.workspace = true

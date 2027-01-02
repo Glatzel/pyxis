@@ -1089,11 +1089,11 @@ dependencies = [
  "float-cmp",
  "insta",
  "mischief",
+ "mischief-api",
  "num_enum",
  "proj-sys",
  "serde",
  "strum",
- "thiserror",
 ]
 
 [[package]]
@@ -1519,27 +1519,6 @@ dependencies = [
  "icu_segmenter",
  "smawk",
  "unicode-width",
-]
-
-[[package]]
-name = "thiserror"
-version = "2.0.31"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "57fbff919f794f6ba95147b59dae8081ef492bc1074df2c8b37ce353e448a76c"
-dependencies = [
- "thiserror-impl",
-]
-
-[[package]]
-name = "thiserror-impl"
-version = "2.0.31"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "297f3dfdf5dc109245ee931890ac18b1c6f7402c64f9d30f011c9130f85afe1e"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 3.0.15",
- "unicode-ident",
 ]
 
 [[package]]

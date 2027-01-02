@@ -14,7 +14,7 @@ num_enum.workspace = true
 proj-sys.workspace = true
 serde = { workspace = true, optional = true }
 strum.workspace = true
-thiserror.workspace = true
+mischief-api.workspace = true
 
 [dev-dependencies]
 clerk = { workspace = true, features = ["tracing"] }

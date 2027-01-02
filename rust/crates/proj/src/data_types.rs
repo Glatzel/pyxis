@@ -12,6 +12,6 @@ pub(crate) mod logging;
 pub(crate) mod transformation;
 
 pub use derivatives::Factors;
-pub(crate) use errors::*;
+pub use errors::{ProjError, ProjErrorCode};
 pub(crate) use infos::*;
 pub(crate) use list_structures::*;

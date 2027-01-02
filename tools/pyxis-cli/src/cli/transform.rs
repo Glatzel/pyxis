@@ -178,7 +178,7 @@ pub fn execute(
                 x0,
                 y0,
             } => {
-                ctx.datum_compensate(*hb, *r, *x0, *y0);
+                ctx.datum_compensate(*hb, *r, *x0, *y0)?;
                 let record = Record {
                     idx: (i + 1) as u8,
                     method: "datum compensate".to_string(),

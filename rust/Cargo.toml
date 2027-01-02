@@ -12,6 +12,7 @@ proj-sys = { path = "./crates/proj-sys" }
 clerk = { git = "https://github.com/Glatzel/toolbox", tag = "v2026.12.1" }
 envoy = { git = "https://github.com/Glatzel/toolbox", tag = "v2026.12.1" }
 mischief = { git = "https://github.com/Glatzel/toolbox", tag = "v2026.12.1" }
+mischief-api = { git = "https://github.com/Glatzel/toolbox", tag = "v2026.12.1" }
 
 bindgen = "0.73.2"
 criterion = { package = "codspeed-criterion-compat", version = "6.2.0" }
@@ -20,12 +21,12 @@ float-cmp = "0.10.0"
 insta = "1.49.0"
 libc = "0.2.192"
 num_enum = "0.7.7"
-num-traits = "0.2.19"
+num-traits = { version = "0.2.19", default-features = false }
 proptest = "1.12.0"
 rstest = "0.29.1"
 serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.158"
 strum = { version = "0.28", features = ["derive"] }
-thiserror = "2.0.31"
 
 [profile.dev.package]
 insta.opt-level = 3

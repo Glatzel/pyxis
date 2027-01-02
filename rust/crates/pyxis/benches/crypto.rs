@@ -26,7 +26,7 @@ static COORDS: LazyLock<Vec<(f64, f64)>> = LazyLock::new(|| {
     coordinates
 });
 static GRS1980_F64: std::sync::LazyLock<Ellipsoid<f64>> =
-    std::sync::LazyLock::new(|| Ellipsoid::from_semi_major_and_invf(6378137.0, 298.257222101));
+    std::sync::LazyLock::new(Ellipsoid::grs80);
 
 fn bench_crypto(c: &mut Criterion) {
     let mut group = c.benchmark_group("crypto");
@@ -62,8 +62,8 @@ fn bench_crypto_exact_lonlat(c: &mut Criterion) {
                     crypto_exact(
                         black_box(p.0),
                         black_box(p.1),
-                        &bd09_to_gcj02,
                         &gcj02_to_bd09,
+                        &bd09_to_gcj02,
                         threshold,
                         &CryptoThresholdMode::LonLat,
                         1000,
@@ -77,8 +77,8 @@ fn bench_crypto_exact_lonlat(c: &mut Criterion) {
                     crypto_exact(
                         black_box(p.0),
                         black_box(p.1),
-                        &bd09_to_wgs84,
                         &wgs84_to_bd09,
+                        &bd09_to_wgs84,
                         threshold,
                         &CryptoThresholdMode::LonLat,
                         1000,
@@ -92,8 +92,8 @@ fn bench_crypto_exact_lonlat(c: &mut Criterion) {
                     crypto_exact(
                         black_box(p.0),
                         black_box(p.1),
-                        &gcj02_to_wgs84,
                         &wgs84_to_gcj02,
+                        &gcj02_to_wgs84,
                         threshold,
                         &CryptoThresholdMode::LonLat,
                         1000,
@@ -118,8 +118,8 @@ fn bench_crypto_exact_distance(c: &mut Criterion) {
                     crypto_exact(
                         black_box(p.0),
                         black_box(p.1),
-                        &bd09_to_gcj02,
                         &gcj02_to_bd09,
+                        &bd09_to_gcj02,
                         threshold,
                         &mode,
                         1000,
@@ -133,8 +133,8 @@ fn bench_crypto_exact_distance(c: &mut Criterion) {
                     crypto_exact(
                         black_box(p.0),
                         black_box(p.1),
-                        &bd09_to_wgs84,
                         &wgs84_to_bd09,
+                        &bd09_to_wgs84,
                         threshold,
                         &mode,
                         1000,
@@ -148,8 +148,8 @@ fn bench_crypto_exact_distance(c: &mut Criterion) {
                     crypto_exact(
                         black_box(p.0),
                         black_box(p.1),
-                        &gcj02_to_wgs84,
                         &wgs84_to_gcj02,
+                        &gcj02_to_wgs84,
                         threshold,
                         &mode,
                         1000,

@@ -37,14 +37,14 @@
 # ---
 # name: test_convert[True-BD09-GCJ02][BD09-GCJ02-True]
   tuple(
-    120.00641036625308,
-    30.006360087351922,
+    119.99359128468193,
+    29.99366167706121,
   )
 # ---
 # name: test_convert[True-BD09-WGS84][BD09-WGS84-True]
   tuple(
-    120.01108287854399,
-    30.003897602175986,
+    119.98895950232533,
+    29.99616077102414,
   )
 # ---
 # name: test_convert[True-GCJ02-BD09][GCJ02-BD09-True]
@@ -55,8 +55,8 @@
 # ---
 # name: test_convert[True-GCJ02-WGS84][GCJ02-WGS84-True]
   tuple(
-    120.00467242479846,
-    29.997548436345706,
+    119.99535131317866,
+    30.00247978818955,
   )
 # ---
 # name: test_convert[True-WGS84-BD09][WGS84-BD09-True]
@@ -109,14 +109,14 @@
 # ---
 # name: test_convert_array[True-BD09-GCJ02][BD09-GCJ02-True]
   tuple(
-    array([120.00641037, 121.00656364]),
-    array([30.00636009, 31.00582178]),
+    array([119.99359128, 120.99346429]),
+    array([29.99366168, 30.99406063]),
   )
 # ---
 # name: test_convert_array[True-BD09-WGS84][BD09-WGS84-True]
   tuple(
-    array([120.01108288, 121.01096195]),
-    array([30.0038976, 31.0036165]),
+    array([119.9889595 , 120.98914006]),
+    array([29.99616077, 30.9962464 ]),
   )
 # ---
 # name: test_convert_array[True-GCJ02-BD09][GCJ02-BD09-True]
@@ -127,8 +127,8 @@
 # ---
 # name: test_convert_array[True-GCJ02-WGS84][GCJ02-WGS84-True]
   tuple(
-    array([120.00467242, 121.00438022]),
-    array([29.99754844, 30.99786128]),
+    array([119.99535131, 120.99565153]),
+    array([30.00247979, 31.00216267]),
   )
 # ---
 # name: test_convert_array[True-WGS84-BD09][WGS84-BD09-True]

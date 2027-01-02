@@ -2,4 +2,4 @@
 source: tests/test_crypto.rs
 expression: "String::from_utf8_lossy(cmd.get_output().stdout.as_slice())"
 ---
-longitude: 120.00641036625308, latitude: 30.006360087351922, elevation: 0
+longitude: 119.99359128468193, latitude: 29.99366167706121, elevation: 0

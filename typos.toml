@@ -1,6 +1,23 @@
-files.extend-exclude = ["CHANGELOG.md", "docs/reference/proj-coverage.json", "docs/reference/proj-coverage.md", "lcov.info", "*.junit.xml", "rust/crates/pyxis-nmea/external/**"]
+[files]
+extend-exclude = [
+  # Auto-generated release changelog containing historical commit and PR titles.
+  "CHANGELOG.md",
+  # Auto-generated PROJ 9.9.1 coverage reports containing upstream PROJ IDs (`lsat`, `som`, `bess_nam`, `Winkel Tripel`).
+  "docs/reference/proj-coverage.json",
+  "docs/reference/proj-coverage.md",
+  # Generated coverage and JUnit test report artifacts.
+  "lcov.info",
+  "*.junit.xml",
+  # Third-party AeroRust/nmea git submodule used only for test and benchmark fixtures.
+  "rust/crates/pyxis-nmea/external/**",
+]
 
 [default.extend-identifiers]
-consts = "consts"
+# Rust TUI library crate (`ratatui`) used by `tools/pyxis-gnss`.
 ratatui = "ratatui"
+# NumPy `ndarray.flags.writeable` attribute name read in `python/src/array.rs`.
 writeable = "writeable"
+
+[default.extend-words]
+# NMEA 0183 True Heading and Status sentence (`$--THS`, `Identifier::THS`, `Ths`, `mod ths`, `test_ths`).
+ths = "ths"

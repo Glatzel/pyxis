@@ -9,7 +9,7 @@ use core::str::FromStr;
 /// - https://blog.csdn.net/coolypf/article/details/8569813
 /// - https://github.com/Artoria2e5/PRCoords/blob/master/js/PRCoords.js
 use crate::PyxisError;
-use crate::primitive::{GeoFloat, num};
+use crate::primitive::{GeoFloat, GeoWorkFloat, num};
 
 /// Supported Chinese coordinate systems for nonlinear coordinate obfuscation.
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
@@ -95,52 +95,62 @@ pub fn is_in_china<T: GeoFloat>(lon: T, lat: T) -> bool {
     lon >= num!(72.004) && lon <= num!(137.8347) && lat >= num!(0.8293) && lat <= num!(55.8271)
 }
 
-fn transform<T: GeoFloat>(x: T, y: T) -> (T, T) {
+fn transform_work<W: GeoWorkFloat>(x: W, y: W) -> (W, W) {
     let xy = x * y;
     let abs_x = x.abs().sqrt();
-    let x_pi = x * T::PI();
-    let y_pi = y * T::PI();
-    let d: T = num!(20.0) * (num!(6.0) * x_pi).sin() + num!(20.0) * (T::TWO * x_pi).sin();
+    let x_pi = x * W::PI();
+    let y_pi = y * W::PI();
+    let d: W = num!(W, 20.0) * (num!(W, 6.0) * x_pi).sin() + num!(W, 20.0) * (W::TWO * x_pi).sin();
 
     let mut lat = d;
     let mut lon = d;
 
-    lat += num!(20.0) * y_pi.sin()
-        + num!(40.0) * (y_pi / num!(3.0)).sin()
-        + num!(160.0) * (y_pi / num!(12.0)).sin()
-        + num!(320.0) * (y_pi / num!(30.0)).sin();
-    lon += num!(20.0) * x_pi.sin()
-        + num!(40.0) * (x_pi / num!(3.0)).sin()
-        + num!(150.0) * (x_pi / num!(12.0)).sin()
-        + num!(300.0) * (x_pi / num!(30.0)).sin();
+    lat += num!(W, 20.0) * y_pi.sin()
+        + num!(W, 40.0) * (y_pi / num!(W, 3.0)).sin()
+        + num!(W, 160.0) * (y_pi / num!(W, 12.0)).sin()
+        + num!(W, 320.0) * (y_pi / num!(W, 30.0)).sin();
+    lon += num!(W, 20.0) * x_pi.sin()
+        + num!(W, 40.0) * (x_pi / num!(W, 3.0)).sin()
+        + num!(W, 150.0) * (x_pi / num!(W, 12.0)).sin()
+        + num!(W, 300.0) * (x_pi / num!(W, 30.0)).sin();
 
-    lat *= num!(2.0) / num!(3.0);
-    lon *= num!(2.0) / num!(3.0);
+    lat *= num!(W, 2.0) / num!(W, 3.0);
+    lon *= num!(W, 2.0) / num!(W, 3.0);
 
-    lat += num!(-100.0)
-        + T::TWO * x
-        + num!(3.0) * y
-        + num!(0.2) * y.powi(2)
-        + num!(0.1) * xy
-        + num!(0.2) * abs_x;
-    lon +=
-        num!(300.0) + x + T::TWO * y + num!(0.1) * x.powi(2) + num!(0.1) * xy + num!(0.1) * abs_x;
+    lat += num!(W, -100.0)
+        + W::TWO * x
+        + num!(W, 3.0) * y
+        + num!(W, 0.2) * y.powi(2)
+        + num!(W, 0.1) * xy
+        + num!(W, 0.2) * abs_x;
+    lon += num!(W, 300.0)
+        + x
+        + W::TWO * y
+        + num!(W, 0.1) * x.powi(2)
+        + num!(W, 0.1) * xy
+        + num!(W, 0.1) * abs_x;
 
     (lon, lat)
 }
 
-fn delta<T: GeoFloat>(lon: T, lat: T) -> (T, T) {
-    let (mut d_lon, mut d_lat) = transform(lon - num!(105.0), lat - num!(35.0));
-    let rad_lat = lat / num!(180.0) * T::PI();
+fn delta_work<W: GeoWorkFloat>(lon: W, lat: W) -> (W, W) {
+    let (mut d_lon, mut d_lat) = transform_work(lon - num!(W, 105.0), lat - num!(W, 35.0));
+    let rad_lat = lat / num!(W, 180.0) * W::PI();
     let mut magic = rad_lat.sin();
-    let ee = num!(0.006_694_380_022_900_787);
-    let earth_r = num!(6378137.0);
+    let ee = num!(W, 0.006_694_380_022_900_787);
+    let earth_r = num!(W, 6378137.0);
 
-    magic = T::ONE - ee * magic * magic;
+    magic = W::ONE - ee * magic * magic;
     let sqrt_magic = magic.sqrt();
-    d_lat = (d_lat * num!(180.0)) / ((earth_r * (T::ONE - ee)) / (magic * sqrt_magic) * T::PI());
-    d_lon = (d_lon * num!(180.0)) / (earth_r / sqrt_magic * rad_lat.cos() * T::PI());
+    d_lat =
+        (d_lat * num!(W, 180.0)) / ((earth_r * (W::ONE - ee)) / (magic * sqrt_magic) * W::PI());
+    d_lon = (d_lon * num!(W, 180.0)) / (earth_r / sqrt_magic * rad_lat.cos() * W::PI());
     (d_lon, d_lat)
+}
+
+fn delta<T: GeoFloat>(lon: T, lat: T) -> (T, T) {
+    let (d_lon, d_lat) = delta_work(lon.to_work(), lat.to_work());
+    (T::from_work(d_lon), T::from_work(d_lat))
 }
 
 /// Converts coordinates from `BD09` to `GCJ02` coordinate system.
@@ -161,15 +171,18 @@ fn delta<T: GeoFloat>(lon: T, lat: T) -> (T, T) {
 /// let p = bd09_to_gcj02(120.0, 30.0);
 /// println!("{},{}", p.0, p.1);
 /// ```
+fn bd09_to_gcj02_work<W: GeoWorkFloat>(bd09_lon: W, bd09_lat: W) -> (W, W) {
+    let x_pi = W::PI() * num!(W, 3000.0) / num!(W, 180.0);
+    let x = bd09_lon - num!(W, 0.0065);
+    let y = bd09_lat - num!(W, 0.006);
+    let z = (x.powi(2) + y.powi(2)).sqrt() - num!(W, 0.00002) * (y * x_pi).sin();
+    let theta = y.atan2(x) - num!(W, 0.000003) * (x * x_pi).cos();
+    (z * theta.cos(), z * theta.sin())
+}
+
 pub fn bd09_to_gcj02<T: GeoFloat>(bd09_lon: T, bd09_lat: T) -> (T, T) {
-    let x_pi = T::PI() * num!(3000.0) / num!(180.0);
-    let x = bd09_lon - num!(0.0065);
-    let y = bd09_lat - num!(0.006);
-    let z = (x.powi(2) + y.powi(2)).sqrt() - num!(0.00002) * (y * x_pi).sin();
-    let theta = y.atan2(x) - num!(0.000003) * (x * x_pi).cos();
-    let gcj02_lon = z * theta.cos();
-    let gcj02_lat = z * theta.sin();
-    (gcj02_lon, gcj02_lat)
+    let (lon, lat) = bd09_to_gcj02_work(bd09_lon.to_work(), bd09_lat.to_work());
+    (T::from_work(lon), T::from_work(lat))
 }
 
 /// Converts coordinates from `GCJ02` to `WGS84` coordinate system.
@@ -236,14 +249,20 @@ pub fn bd09_to_wgs84<T: GeoFloat>(bd09_lon: T, bd09_lat: T) -> (T, T) {
 /// let p = gcj02_to_bd09(120.0, 30.0);
 /// println!("{},{}", p.0, p.1);
 /// ```
-pub fn gcj02_to_bd09<T: GeoFloat>(gcj02_lon: T, gcj02_lat: T) -> (T, T) {
-    let x_pi = T::PI() * num!(3000.0) / num!(180.0);
+fn gcj02_to_bd09_work<W: GeoWorkFloat>(gcj02_lon: W, gcj02_lat: W) -> (W, W) {
+    let x_pi = W::PI() * num!(W, 3000.0) / num!(W, 180.0);
     let z =
-        (gcj02_lon.powi(2) + gcj02_lat.powi(2)).sqrt() + num!(0.00002) * (gcj02_lat * x_pi).sin();
-    let theta = gcj02_lat.atan2(gcj02_lon) + num!(0.000003) * (gcj02_lon * x_pi).cos();
-    let bd09_lon = z * theta.cos() + num!(0.0065);
-    let bd09_lat = z * theta.sin() + num!(0.006);
-    (bd09_lon, bd09_lat)
+        (gcj02_lon.powi(2) + gcj02_lat.powi(2)).sqrt() + num!(W, 0.00002) * (gcj02_lat * x_pi).sin();
+    let theta = gcj02_lat.atan2(gcj02_lon) + num!(W, 0.000003) * (gcj02_lon * x_pi).cos();
+    (
+        z * theta.cos() + num!(W, 0.0065),
+        z * theta.sin() + num!(W, 0.006),
+    )
+}
+
+pub fn gcj02_to_bd09<T: GeoFloat>(gcj02_lon: T, gcj02_lat: T) -> (T, T) {
+    let (lon, lat) = gcj02_to_bd09_work(gcj02_lon.to_work(), gcj02_lat.to_work());
+    (T::from_work(lon), T::from_work(lat))
 }
 
 /// Converts coordinates from `WGS84` to `GCJ02` coordinate system.
@@ -294,41 +313,47 @@ pub fn wgs84_to_bd09<T: GeoFloat>(wgs84_lon: T, wgs84_lat: T) -> (T, T) {
 
 /// Converts coordinates from `GCJ02` to `WGS84` using fixed-point iteration.
 pub fn gcj02_to_wgs84_exact<T: GeoFloat>(gcj02_lon: T, gcj02_lat: T) -> (T, T) {
-    crypto_exact(
-        gcj02_lon,
-        gcj02_lat,
-        wgs84_to_gcj02,
-        gcj02_to_wgs84,
-        T::epsilon() * num!(16.0),
+    use num_traits::Float as _;
+    let (lon, lat) = crypto_exact(
+        gcj02_lon.to_work(),
+        gcj02_lat.to_work(),
+        wgs84_to_gcj02::<T::Work>,
+        gcj02_to_wgs84::<T::Work>,
+        T::Work::epsilon() * num!(T::Work, 16.0),
         &CryptoThresholdMode::LonLat,
         100,
-    )
+    );
+    (T::from_work(lon), T::from_work(lat))
 }
 
 /// Converts coordinates from `BD09` to `GCJ02` using fixed-point iteration.
 pub fn bd09_to_gcj02_exact<T: GeoFloat>(bd09_lon: T, bd09_lat: T) -> (T, T) {
-    crypto_exact(
-        bd09_lon,
-        bd09_lat,
-        gcj02_to_bd09,
-        bd09_to_gcj02,
-        T::epsilon() * num!(16.0),
+    use num_traits::Float as _;
+    let (lon, lat) = crypto_exact(
+        bd09_lon.to_work(),
+        bd09_lat.to_work(),
+        gcj02_to_bd09::<T::Work>,
+        bd09_to_gcj02::<T::Work>,
+        T::Work::epsilon() * num!(T::Work, 16.0),
         &CryptoThresholdMode::LonLat,
         100,
-    )
+    );
+    (T::from_work(lon), T::from_work(lat))
 }
 
 /// Converts coordinates from `BD09` to `WGS84` using fixed-point iteration.
 pub fn bd09_to_wgs84_exact<T: GeoFloat>(bd09_lon: T, bd09_lat: T) -> (T, T) {
-    crypto_exact(
-        bd09_lon,
-        bd09_lat,
-        wgs84_to_bd09,
-        bd09_to_wgs84,
-        T::epsilon() * num!(16.0),
+    use num_traits::Float as _;
+    let (lon, lat) = crypto_exact(
+        bd09_lon.to_work(),
+        bd09_lat.to_work(),
+        wgs84_to_bd09::<T::Work>,
+        bd09_to_wgs84::<T::Work>,
+        T::Work::epsilon() * num!(T::Work, 16.0),
         &CryptoThresholdMode::LonLat,
         100,
-    )
+    );
+    (T::from_work(lon), T::from_work(lat))
 }
 
 fn crypto_exact_impl<T, F, FI>(
@@ -455,6 +480,30 @@ where
     }
 }
 
+fn haversine_distance_work<W: GeoWorkFloat>(
+    lon_a: W,
+    lat_a: W,
+    lon_b: W,
+    lat_b: W,
+    semi_major_axis: W,
+) -> W {
+    let lat1_rad = lat_a.to_radians();
+    let lon1_rad = lon_a.to_radians();
+    let lat2_rad = lat_b.to_radians();
+    let lon2_rad = lon_b.to_radians();
+
+    let delta_lat = lat2_rad - lat1_rad;
+    let delta_lon = lon2_rad - lon1_rad;
+
+    let a = ((delta_lat / W::TWO).sin().powi(2)
+        + lat1_rad.cos() * lat2_rad.cos() * (delta_lon / W::TWO).sin().powi(2))
+    .max(W::zero())
+    .min(W::ONE);
+    let c = W::TWO * a.sqrt().atan2((W::ONE - a).sqrt());
+
+    semi_major_axis * c
+}
+
 /// Calculates the great-circle haversine distance between `(lon_a, lat_a)` and
 /// `(lon_b, lat_b)` in meters (for `semi_major_axis` in meters).
 pub fn haversine_distance<T: GeoFloat>(
@@ -464,21 +513,13 @@ pub fn haversine_distance<T: GeoFloat>(
     lat_b: T,
     semi_major_axis: T,
 ) -> T {
-    let lat1_rad = lat_a.to_radians();
-    let lon1_rad = lon_a.to_radians();
-    let lat2_rad = lat_b.to_radians();
-    let lon2_rad = lon_b.to_radians();
-
-    let delta_lat = lat2_rad - lat1_rad;
-    let delta_lon = lon2_rad - lon1_rad;
-
-    let a = ((delta_lat / T::TWO).sin().powi(2)
-        + lat1_rad.cos() * lat2_rad.cos() * (delta_lon / T::TWO).sin().powi(2))
-    .max(T::zero())
-    .min(T::ONE);
-    let c = T::TWO * a.sqrt().atan2((T::ONE - a).sqrt());
-
-    semi_major_axis * c
+    T::from_work(haversine_distance_work(
+        lon_a.to_work(),
+        lat_a.to_work(),
+        lon_b.to_work(),
+        lat_b.to_work(),
+        semi_major_axis.to_work(),
+    ))
 }
 
 #[cfg(test)]

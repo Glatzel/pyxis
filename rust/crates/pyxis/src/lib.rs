@@ -27,5 +27,5 @@ pub use ellipsoid::*;
 pub use error::PyxisError;
 pub use geodetic::*;
 pub use linear::*;
-pub use primitive::GeoFloat;
+pub use primitive::{GeoFloat, GeoWorkFloat};
 pub use space::*;

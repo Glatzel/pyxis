@@ -1,4 +1,4 @@
-use crate::{GeoFloat, PyxisError};
+use crate::{GeoFloat, GeoWorkFloat, PyxisError};
 
 /// Converts projected XY coordinates between the height compensation plane and
 /// the sea level plane.
@@ -20,14 +20,14 @@ use crate::{GeoFloat, PyxisError};
 /// ```
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub struct DatumCompensate<T: GeoFloat> {
-    x0: T,
-    y0: T,
-    factor: T,
-    ratio: T,
+pub struct DatumCompensate<W: GeoWorkFloat = f64> {
+    x0: W,
+    y0: W,
+    factor: W,
+    ratio: W,
 }
 
-impl<T: GeoFloat> DatumCompensate<T> {
+impl<W: GeoWorkFloat> DatumCompensate<W> {
     /// Creates a new `DatumCompensate` processor.
     ///
     /// # Arguments
@@ -40,24 +40,24 @@ impl<T: GeoFloat> DatumCompensate<T> {
     ///
     /// Returns [`PyxisError::InvalidDatumCompensate`] if any parameter is
     /// non-finite, `radius <= 0`, or `radius + hb <= 0`.
-    pub fn new(hb: T, radius: T, x0: T, y0: T) -> Result<Self, PyxisError> {
+    pub fn new(hb: W, radius: W, x0: W, y0: W) -> Result<Self, PyxisError> {
         if !hb.is_finite() || !radius.is_finite() || !x0.is_finite() || !y0.is_finite() {
             return Err(PyxisError::InvalidDatumCompensate {
                 reason: "parameters must be finite",
             });
         }
-        if radius <= T::zero() {
+        if radius <= W::zero() {
             return Err(PyxisError::InvalidDatumCompensate {
                 reason: "radius must be positive",
             });
         }
-        if radius + hb <= T::zero() {
+        if radius + hb <= W::zero() {
             return Err(PyxisError::InvalidDatumCompensate {
                 reason: "radius + hb must be positive",
             });
         }
         let ratio = hb / radius;
-        let factor = ratio / (T::ONE + ratio);
+        let factor = ratio / (W::ONE + ratio);
         Ok(Self {
             x0,
             y0,
@@ -68,18 +68,22 @@ impl<T: GeoFloat> DatumCompensate<T> {
 
     /// Converts projected coordinates `(xc, yc)` from the height compensation
     /// plane to the sea level plane.
-    pub fn transform(&self, xc: T, yc: T) -> (T, T) {
+    pub fn transform<T: GeoFloat<Work = W>>(&self, xc: T, yc: T) -> (T, T) {
+        let xc = xc.to_work();
+        let yc = yc.to_work();
         let x = xc - self.factor * (xc - self.x0);
         let y = yc - self.factor * (yc - self.y0);
-        (x, y)
+        (T::from_work(x), T::from_work(y))
     }
 
     /// Converts projected coordinates `(x, y)` from the sea level plane back
     /// to the height compensation plane.
-    pub fn inverse(&self, x: T, y: T) -> (T, T) {
+    pub fn inverse<T: GeoFloat<Work = W>>(&self, x: T, y: T) -> (T, T) {
+        let x = x.to_work();
+        let y = y.to_work();
         let xc = x + self.ratio * (x - self.x0);
         let yc = y + self.ratio * (y - self.y0);
-        (xc, yc)
+        (T::from_work(xc), T::from_work(yc))
     }
 }
 
@@ -104,6 +108,15 @@ mod tests {
             DatumCompensate::new(f64::NAN, 6_378_137.0, 0.0, 0.0),
             Err(PyxisError::InvalidDatumCompensate { .. })
         ));
+    }
+
+    #[test]
+    fn test_f32_with_f64_processor() {
+        let p = DatumCompensate::new(400.0, 6_378_137.0, 500_000.0, 0.0).unwrap();
+        let sea = p.transform(469704.66_f32, 2821940.8_f32);
+        let back = p.inverse(sea.0, sea.1);
+        assert_approx_eq!(f32, back.0, 469704.66_f32, epsilon = 0.5);
+        assert_approx_eq!(f32, back.1, 2821940.8_f32, epsilon = 0.5);
     }
 
     proptest! {

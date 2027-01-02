@@ -1,0 +1,4 @@
+[submodule "rust/crates/pyxis-nmea/external/nmea"]
+	path = rust/crates/pyxis-nmea/external/nmea
+	url = https://github.com/AeroRust/nmea
+	shallow = true

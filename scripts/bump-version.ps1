@@ -33,3 +33,8 @@ Write-Host "Updated pyxis-cli version to $version"
 Set-Location tools/pyxis-cli
 cargo update
 Set-Location $PSScriptRoot/..
+
+# fuzz-pyxis-nmea
+Set-Location fuzz/fuzz-pyxis-nmea
+cargo update
+Set-Location $PSScriptRoot/..

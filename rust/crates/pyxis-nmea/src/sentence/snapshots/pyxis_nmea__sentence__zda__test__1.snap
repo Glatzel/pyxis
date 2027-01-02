@@ -1,0 +1,12 @@
+---
+source: crates/pyxis-nmea/src/sentence/zda.rs
+expression: zda
+---
+{
+  "time": "16:00:12.71",
+  "day": 11,
+  "month": 3,
+  "year": 2004,
+  "ltzh": -1,
+  "ltzn": 0
+}

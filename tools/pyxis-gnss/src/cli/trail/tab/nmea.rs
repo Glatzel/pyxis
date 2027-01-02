@@ -1,9 +1,9 @@
 use std::collections::VecDeque;
 
 use crossterm::event::KeyEvent;
+use pyxis_nmea::common::{Identifier, Talker};
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
-use rax_nmea::common::{Identifier, Talker};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub struct TabNmea;

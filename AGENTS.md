@@ -7,11 +7,12 @@
 - `rust/` — Pure-Rust workspace (edition 2024, resolver 3):
   - `rust/crates/pyxis` — Pure-Rust, `#![no_std]` (`alloc` + optional `std`/`libm`/`serde`) coordinate & geodetic library (`angle`, `crypto`, `datum_compensate`, `ellipsoid`, `gauss_kruger`, `geodetic`, `linear`, `migrate`, `space`, `error`).
   - `rust/crates/pyxis-fit` — Pure-Rust, `#![no_std]` (`alloc`) `faer`-backed nonlinear least-squares fitting library (3/6/7-parameter Helmert transforms).
+  - `rust/crates/pyxis-nmea` — Pure-Rust, `#![no_std]` (`alloc`) NMEA 0183 sentence parser built on `rax`.
   - `rust/crates/pyxis-proj` — Pure-Rust, `#![no_std]` (`alloc`) PROJ-compatible coordinate transformation engine built on `pyxis` (coverage tracked in `docs/reference/proj-coverage.md`).
   - `rust/crates/pyxis-proj-parity` — Internal golden-vector test suite (frozen from PROJ `9.9.1`) and generator for `docs/reference/proj-coverage.{md,json}`.
 - `python/` — PyO3 + `numpy` + `rayon` Python extension (`pyxis-py` / `pyxis`) and `pytest` suite (managed with `pixi`).
 - `tools/pyxis-cli/` — CLI tool (`pyxis`) built on `pyxis` and `pyxis-proj`.
-- `tools/pyxis-gnss/` — TUI/CLI GNSS receiver tool built on `pyxis`, `pyxis-proj`, `rax-nmea`, and `ratatui`.
+- `tools/pyxis-gnss/` — TUI/CLI GNSS receiver tool built on `pyxis`, `pyxis-proj`, `pyxis-nmea`, and `ratatui`.
 
 ## Environment Setup
 
@@ -28,6 +29,7 @@ cd rust
 # no_std checks
 cargo check -p pyxis --no-default-features --features libm
 cargo check -p pyxis-fit --no-default-features --features libm
+cargo check -p pyxis-nmea --no-default-features
 cargo check -p pyxis-proj --no-default-features --features libm
 # Full workspace
 cargo clippy --workspace --all-targets --all-features
@@ -57,7 +59,7 @@ cargo clippy --all-targets
 
 ## Error Handling Conventions
 
-- **Libraries (`pyxis`, `pyxis-fit`, `pyxis-proj`)**: Use `mischief-api` with `#[derive(IDiagnosis)]` and `#[diagnosis(display, error)]` on public error enums (`PyxisError`, `FitError`, `PyxisProjError`). Never depend on `thiserror` or internal `mischief-core`/`mischief-macros`/`mischief-render` crates.
+- **Libraries (`pyxis`, `pyxis-fit`, `pyxis-nmea`, `pyxis-proj`)**: Use `mischief-api` with `#[derive(IDiagnosis)]` and `#[diagnosis(display, error)]` on public error enums (`PyxisError`, `FitError`, `PyxisNmeaError`, `PyxisProjError`). Never depend on `thiserror` or internal `mischief-core`/`mischief-macros`/`mischief-render` crates.
 - **CLIs, examples, and tests**: Use `mischief::Result<T>` (`mischief::Report`).
 - Only attach `#[diagnosis(code)]` when wrapping a real external/FFI/system error code; do not invent synthetic error codes for internal Rust variants.
 
